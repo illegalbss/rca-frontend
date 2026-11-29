@@ -183,6 +183,20 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('a[href="ict-clubs.html"]').forEach(a => a.remove());
   }
 
+  // "Class Results" (view-only broadsheet) sits under Class Review on every
+  // page's menu — added here once instead of in each page's HTML. Subject
+  // teachers never get it (the server refuses them results anyway).
+  document.querySelectorAll('.sidebar-link[href="class-review.html"]').forEach(cr => {
+    if (cr.parentNode.querySelector('.sidebar-link[href="class-results.html"]')) return;
+    const a = document.createElement('a');
+    a.href = 'class-results.html';
+    a.className = 'sidebar-link' + (/class-results\.html$/.test(location.pathname) ? ' active' : '');
+    a.setAttribute('data-roles', 'ict_admin,head_teacher,class_teacher,proprietor');
+    a.innerHTML = '<i class="icon">&#9675;</i> Class Results';
+    cr.insertAdjacentElement('afterend', a);
+    if (/class-results\.html$/.test(location.pathname)) cr.classList.remove('active');
+  });
+
   document.querySelectorAll('.sidebar-link[data-roles]').forEach(link => {
     const allowedRoles = link.getAttribute('data-roles').split(',');
     if (allowedRoles.includes('all')) return;

@@ -1,0 +1,57 @@
+/* ============================================
+   CLASS RESULTS (broadsheet, view only)
+   ============================================ */
+.cr-intro { font-size: var(--fs-sm); color: var(--color-text-muted); margin: 0 0 var(--space-md); line-height: 1.5; }
+
+.cr-toolbar { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: flex-end; margin-bottom: var(--space-md); }
+.cr-toolbar .form-group { margin: 0; min-width: 150px; }
+.cr-toolbar label { display: block; font-size: var(--fs-sm); font-weight: 600; color: var(--color-text-muted); margin-bottom: var(--space-xs); }
+.cr-actions { margin-left: auto; }
+
+.cr-banner { border-radius: 10px; padding: 10px 14px; font-size: 0.85rem; margin-bottom: var(--space-md); line-height: 1.5; }
+.cr-banner ul { margin: 6px 0 0; padding-left: 18px; }
+.cr-ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+.cr-warn { background: #fffbeb; border: 1px solid #fde68a; color: #78350f; }
+.cr-who { color: #92400e; }
+.cr-error { color: #b91c1c; font-size: 0.9rem; }
+.cr-muted { color: var(--color-text-muted); font-size: 0.9rem; }
+
+.cr-sheet-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); padding: var(--space-md); }
+.cr-sheet-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: var(--space-sm); }
+.cr-sheet-head h3 { margin: 0; font-size: 1rem; color: var(--color-primary); }
+.cr-hint { font-size: 0.75rem; color: var(--color-text-muted); }
+
+/* The broadsheet scrolls sideways inside its card (many subjects); the
+   pupil name column stays visible while scrolling. */
+.cr-sheet-scroll { overflow: auto; max-height: 70vh; border: 1px solid #e5e7eb; border-radius: 8px; }
+.cr-table { border-collapse: separate; border-spacing: 0; font-size: 0.78rem; min-width: 100%; }
+.cr-table th, .cr-table td { border-right: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding: 5px 6px; text-align: center; white-space: nowrap; }
+.cr-table thead th { background: #6B0F1A; color: #fff; font-size: 0.68rem; position: sticky; top: 0; z-index: 2; }
+.cr-table thead tr:nth-child(2) th { top: 26px; background: #8B1A28; }
+.cr-table th.cr-subj { white-space: normal; min-width: 96px; max-width: 120px; line-height: 1.2; }
+.cr-table th.cr-extra { background: #6b7280; }
+.cr-table .cr-sn { width: 34px; }
+.cr-table .cr-name { text-align: left; position: sticky; left: 0; background: #fff; z-index: 1; min-width: 160px; white-space: normal; }
+.cr-table thead .cr-name { background: #6B0F1A; z-index: 3; }
+.cr-table td.cr-name small { display: block; color: #9ca3af; font-size: 0.68rem; }
+.cr-pupil { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--color-primary); cursor: pointer; text-align: left; }
+.cr-pupil:hover { text-decoration: underline; }
+.cr-table .cr-tot { font-weight: 700; background: #faf5f5; }
+.cr-table td.cr-miss { color: #b91c1c; background: #fef2f2; font-weight: 700; }
+.cr-table .cr-sum { font-weight: 700; background: #eef3fb; }
+.cr-table thead .cr-sum { background: #13306b; }
+.cr-table tbody tr:hover td { background: #fdf6e3; }
+.cr-key { font-size: 0.72rem; color: var(--color-text-muted); margin: 8px 4px 0; }
+.cr-miss-key { color: #b91c1c; font-weight: 700; }
+
+.cr-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 12px; }
+.cr-modal-box { background: #fff; border-radius: 14px; width: 100%; max-width: 640px; max-height: 92vh; overflow: auto; padding: 18px; }
+.cr-modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
+
+@media (max-width: 600px) {
+  .cr-actions { margin-left: 0; width: 100%; }
+  .cr-actions .btn { width: 100%; }
+  .cr-toolbar .form-group { flex: 1 1 140px; min-width: 0; }
+}
+.cr-count { color: #92400e; font-size: 0.78rem; }
+.cr-banner li { margin: 3px 0; }
