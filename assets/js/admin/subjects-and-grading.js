@@ -66,8 +66,8 @@
   // uses the same lists (rca-backend src/utils/curriculum.js).
   const S = (id, name) => ({ id, name });
   window.NURSERY_CLASS_SUBJECTS = {
-    pre: [ // Pre-Nursery 1 and 2 — 11 subjects
-      S('engst', 'English Language'), S('phon', 'Phonics'), S('spell', 'Spelling'), S('writ', 'Handwriting'),
+    pre: [ // Pre-Nursery 1 and 2 — 12 subjects
+      S('engst', 'English Language'), S('mth', 'Mathematics'), S('phon', 'Phonics'), S('spell', 'Spelling'), S('writ', 'Handwriting'),
       S('rhyme', 'Rhymes'), S('igbo', 'Asusu Igbo'), S('nsci', 'Nursery Science'), S('hhab', 'Health Habit'),
       S('schab', 'Social Habit'), S('bible', 'Bible Knowledge'), S('finart', 'Fine Art')
     ],
