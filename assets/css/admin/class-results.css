@@ -55,3 +55,13 @@
 }
 .cr-count { color: #92400e; font-size: 0.78rem; }
 .cr-banner li { margin: 3px 0; }
+/* One subject at a time: CA parts, CA, Exam, Total */
+.cr-table th small { display: block; font-weight: 400; opacity: 0.85; font-size: 0.62rem; }
+.cr-subject-table td, .cr-summary-table td { font-size: 0.85rem; }
+.cr-table .cr-ca { font-weight: 700; background: #fdf6e3; }
+.cr-table thead .cr-ca { background: #a07a08; }
+.cr-table .cr-by { font-size: 0.72rem; color: var(--color-text-muted); white-space: normal; }
+.cr-row-miss td.cr-miss { font-style: italic; font-weight: 600; }
+.cr-warn-dot { color: #d97706; }
+.cr-subject-group { min-width: 240px !important; }
+.cr-subject-group select { font-weight: 600; }

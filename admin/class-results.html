@@ -138,7 +138,7 @@
       </header>
 
       <main class="admin-main">
-        <p class="cr-intro">View only. Every subject's scores for your class exactly as the subject teachers entered them — for copying onto the manual report cards. Scores can only be changed on Score Entry by the teacher who records that subject.</p>
+        <p class="cr-intro">View only. Choose a <strong>subject</strong> to see exactly how each pupil's CA was made up (Test + Assessment + Project + Mid-term), with the Exam and Total, as the subject teacher entered them. Choose <strong>Summary</strong> for each pupil's Total, Average and Position. Scores can only be changed on Score Entry by the teacher who records that subject.</p>
 
         <div class="cr-toolbar">
           <div class="form-group" id="crClassGroup" style="display:none">
@@ -157,8 +157,12 @@
               <option value="term3">Third Term</option>
             </select>
           </div>
+          <div class="form-group cr-subject-group">
+            <label for="crSubject">Subject</label>
+            <select id="crSubject" class="form-control" disabled><option>Loading…</option></select>
+          </div>
           <div class="cr-actions">
-            <button class="btn btn-primary" id="crPrintSheet" disabled>🖨 Print / PDF — Broadsheet</button>
+            <button class="btn btn-primary" id="crPrintSheet" disabled>🖨 Print / PDF</button>
           </div>
         </div>
 

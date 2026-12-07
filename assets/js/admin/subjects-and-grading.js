@@ -72,20 +72,20 @@
       S('schab', 'Social Habit'), S('bible', 'Bible Knowledge'), S('finart', 'Fine Art')
     ],
     n1: [ // Nursery 1 (1A and 1B) — 14 subjects
-      S('engst', 'English Studies'), S('mth', 'Mathematics'), S('phon', 'Phonics'), S('read', 'Reading Skill'),
+      S('engst', 'English Studies'), S('mth', 'Mathematics'), S('phon', 'Phonics'), S('read', 'Reading Skill'), S('writ', 'Writing'),
       S('rhyme', 'Rhymes'), S('igbo', 'Asusu Igbo'), S('nsci', 'Nursery Science'), S('hhab', 'Health Habit'),
       S('schab', 'Social Habit'), S('bible', 'Bible Knowledge'), S('finart', 'Fine Art'),
       S('qr', 'Quantitative Reasoning'), S('vr', 'Verbal Reasoning'), S('spell', 'Spelling')
     ],
     n2: [ // Nursery 2 — 15 subjects
-      S('engst', 'English Language'), S('mth', 'Mathematics'), S('phon', 'Phonics'), S('read', 'Reading Skill'),
+      S('engst', 'English Language'), S('mth', 'Mathematics'), S('phon', 'Phonics'), S('read', 'Reading Skill'), S('writ', 'Writing'),
       S('rhyme', 'Rhymes'), S('igbo', 'Asusu Igbo'), S('nsci', 'Nursery Science'), S('hhab', 'Health Habit'),
       S('schab', 'Social Habit'), S('bible', 'Bible Knowledge'), S('finart', 'Fine Art'),
       S('qr', 'Quantitative Reasoning'), S('vr', 'Verbal Reasoning'), S('spell', 'Spelling'), S('civ', 'Civic Education')
     ],
     n3: [ // Nursery 3 — 15 subjects
       S('engst', 'English Studies'), S('mth', 'Mathematics'), S('numth', 'Numeracy Thinking'), S('litth', 'Literacy Thinking'),
-      S('read', 'Reading Skill'), S('igbo', 'Asusu Igbo'), S('nsci', 'Nursery Science'), S('hhab', 'Health Habit'),
+      S('read', 'Reading Skill'), S('writ', 'Writing'), S('igbo', 'Asusu Igbo'), S('nsci', 'Nursery Science'), S('hhab', 'Health Habit'),
       S('schab', 'Social Habit'), S('bible', 'Bible Knowledge'), S('finart', 'Fine Art'), S('moral', 'Moral Instruction'),
       S('civ', 'Civic Education'), S('phe', 'Physical and Health Education'), S('spell', 'Spelling')
     ]

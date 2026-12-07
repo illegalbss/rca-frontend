@@ -623,6 +623,53 @@ document.addEventListener('DOMContentLoaded', async () => {
     refreshApprovalAndRender();
   });
   subjectSelect.addEventListener('change', renderTable);
+
+  /* ---- 🖨 Print score sheet: this class + subject + term, showing how each
+     CA was made up (Test + Assessment + Project + Mid-term = CA), the Exam
+     and the Total — exactly what is on screen. ---- */
+  document.getElementById('printScoreSheetBtn')?.addEventListener('click', () => {
+    const rows = [...tableBody.querySelectorAll('.score-row')].filter(r => r.style.display !== 'none');
+    if (!rows.length) { alert('There are no pupils to print for this class and subject.'); return; }
+    if (hasUnsavedChanges && !confirm('Some scores are not saved yet. The sheet will show what is on the screen now.\n\nPrint anyway? (Press Cancel, then Save Scores, to print saved scores.)')) return;
+    const e = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const val = (row, comp) => { const i = row.querySelector(`[data-component="${comp}"]`); return i && i.value !== '' ? i.value : ''; };
+    const body = rows.map((row, i) => {
+      const parts = ['test', 'assessment', 'project', 'midterm'].map(c => val(row, c));
+      const exam = val(row, 'exam');
+      const ca = row.querySelector('.ca-total-display')?.textContent.trim() || '';
+      const fin = row.querySelector('.final-score-display')?.textContent.trim() || '';
+      const grade = row.querySelector('.grade-display')?.textContent.trim() || '';
+      const empty = parts.every(x => x === '') && exam === '';
+      const name = row.querySelector('.pupil-name-cell')?.innerText.trim() || '';
+      return empty
+        ? `<tr><td>${i + 1}</td><td class="l">${e(name)}</td><td colspan="8" class="miss">Not entered yet</td></tr>`
+        : `<tr><td>${i + 1}</td><td class="l">${e(name)}</td>${parts.map(x => `<td>${e(x)}</td>`).join('')}<td class="b">${e(ca)}</td><td>${e(exam)}</td><td class="b">${e(fin)}</td><td>${e(grade)}</td></tr>`;
+    }).join('');
+    const clsLabel = classSelect.options[classSelect.selectedIndex]?.text || classSelect.value;
+    const subjLabel = subjectSelect.options[subjectSelect.selectedIndex]?.text || subjectSelect.value;
+    const termLabel = termSelect.options[termSelect.selectedIndex]?.text || termSelect.value;
+    const who = window.CURRENT_USER?.full_name || '';
+    const printed = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    const w = window.RCA_PWA?.openDocWindow ? window.RCA_PWA.openDocWindow() : window.open('', '_blank');
+    if (!w) { alert('Please allow pop-ups for this site to print.'); return; }
+    w.document.open();
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Score sheet — ${e(clsLabel)} ${e(subjLabel)}</title>
+      <style>@page{size:A4 portrait;margin:10mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Arial,sans-serif;color:#111827;margin:10px}
+      .top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #c9960c;padding-bottom:6px;margin-bottom:8px}.school{font-family:Georgia,serif;font-weight:700;color:#6B0F1A;font-size:16px;text-transform:uppercase}
+      .small{font-size:10px;color:#6b7280}h2{font-size:14px;margin:0 0 8px}table{border-collapse:collapse;width:100%;font-size:11px}th,td{border:1px solid #9ca3af;padding:4px 5px;text-align:center}
+      th{background:#6B0F1A;color:#fff;font-size:10px}th small{display:block;font-weight:400;opacity:.85}.l{text-align:left}.b{font-weight:700}.miss{color:#b91c1c;font-style:italic;background:#fef2f2}
+      tbody tr:nth-child(even) td{background:#f9fafb}.key{font-size:9px;color:#6b7280;margin-top:6px}.sign{margin-top:24px;display:flex;justify-content:space-between;font-size:11px}
+      .sign div{border-top:1px solid #111827;padding-top:3px;width:220px}.bar{margin-bottom:8px}@media print{.bar{display:none}}</style></head><body>
+      <div class="bar"><button onclick="window.print()">🖨 Print / Save as PDF</button> <button onclick="window.close()">Close</button></div>
+      <div class="top"><div><div class="school">Royal Crystal Academy</div><div class="small">Score sheet</div></div><div class="small">Printed ${printed}</div></div>
+      <h2>${e(clsLabel)} · ${e(subjLabel)} · ${e(termLabel)} ${e(window.RCA_CONFIG?.SESSION || '')}</h2>
+      <table><thead><tr><th>S/N</th><th class="l">Pupil</th><th>Test<small>10</small></th><th>Assessment<small>10</small></th><th>Project<small>10</small></th><th>Mid-term<small>10</small></th>
+        <th>CA<small>40</small></th><th>Exam<small>60</small></th><th>Total<small>100</small></th><th>Grade</th></tr></thead><tbody>${body}</tbody></table>
+      <p class="key">CA = Test + Assessment + Project + Mid-term (each out of 10, CA out of 40). Total = CA + Exam (out of 100).</p>
+      <div class="sign"><div>Recorded by: ${e(who)}</div><div>Signature &amp; date</div></div>
+      <script>window.addEventListener('load',function(){setTimeout(function(){window.print()},300)})<\/script></body></html>`);
+    w.document.close();
+  });
   termSelect.addEventListener('change', () => { refreshSubjectOptions(); refreshApprovalAndRender(); });
   searchInput.addEventListener('input', renderTable);
 
