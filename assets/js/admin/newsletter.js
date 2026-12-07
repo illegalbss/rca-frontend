@@ -244,6 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function refresh() {
     await loadNewsletters();
     renderNewsletters();
+    setupPreparedButton();
   }
 
   /* ============================================================
@@ -592,6 +593,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const list = document.getElementById('newsletterList');
     if (list) list.innerHTML = '<p style="text-align:center;color:#9ca3af;padding:40px;font-size:0.85rem">Loading…</p>';
     await refresh();
+    setupPreparedButton();
   };
+
+  /* ---- "📄 Add prepared newsletter": loads a ready-made newsletter
+     (prepared-newsletters.js) into the editor to check, then Publish.
+     Shown only while that newsletter hasn't been added yet. ---- */
+  function setupPreparedButton() {
+    const btn = document.getElementById('addPreparedNewsletterBtn');
+    if (!btn) return;
+    const { canCreate } = getAccess();
+    const titles = new Set(getNewsletters().map(n => (n.title || '').trim().toLowerCase()));
+    const next = (window.RCA_PREPARED_NEWSLETTERS || []).find(p => !titles.has(p.title.trim().toLowerCase()));
+    btn.style.display = canCreate && next ? 'inline-flex' : 'none';
+    if (!next) return;
+    btn.title = `Load "${next.title}" into the editor — check it, then press Publish`;
+    btn.onclick = () => {
+      showNewsletterModal(null);
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      set('nl_title', next.title);
+      set('nl_issue', next.issue || '');
+      set('nl_session', next.session || currentSession());
+      set('nl_author', next.author || 'The Administration');
+      const body = document.getElementById('nl_body');
+      if (body) body.innerHTML = next.body;
+      ['nl_aud_staff', 'nl_aud_parents'].forEach(id => { const c = document.getElementById(id); if (c) c.checked = true; });
+    };
+  }
 
 });
