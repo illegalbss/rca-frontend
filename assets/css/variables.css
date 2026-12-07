@@ -17,6 +17,17 @@
 
   /* ---- Neutrals ---- */
   --color-white:   #FFFFFF;
+  /* Background of cards and pop-up boxes. Many staff pages use this name;
+     it was missing, so those boxes had no background (see-through). */
+  --color-bg-card: #FFFFFF;
+  /* Also used across the staff pages but never defined (so badges,
+     banners and light panels showed no colour). Same shades the pages
+     already use elsewhere. */
+  --color-bg:      #F5F0EB;
+  --color-success: #2A9D8F;
+  --color-danger:  #E63946;
+  --color-warning: #F4A261;
+  --color-info:    #3B82F6;
   --color-off-white: #FAF9F7;
   --color-light:   #F5F0EB;
   --color-border:  #E8E0D8;
