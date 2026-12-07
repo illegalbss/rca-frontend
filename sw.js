@@ -18,7 +18,7 @@
    it can't disturb a payment or result being viewed); pwa.js then shows
    a small "new version — refresh" bar instead of reloading by force.
 */
-const VERSION = 'rca-pwa-v1';
+const VERSION = 'rca-pwa-v2';
 const PRECACHE = [
   '/offline.html',
   '/app.html',
@@ -48,7 +48,8 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;   // API, fonts, CDNs: untouched
+  if (url.origin !== self.location.origin) return;   // fonts, CDNs: untouched
+  if (url.pathname.startsWith('/api/')) return;      // the school server (via vercel.json): never cached
 
   // Pages: always from the network; offline → friendly offline page.
   if (req.mode === 'navigate') {

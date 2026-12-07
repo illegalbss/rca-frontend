@@ -15,9 +15,13 @@
     SUPABASE_URL: 'https://sftrchflhgxzenkkbqpl.supabase.co',
     SUPABASE_KEY: 'sb_publishable_tV5CjyAQRFCYuHk8_hF6zQ_JX9a7fKn',
 
-   API_URL: isLocalhost
-  ? 'http://localhost:3000/api'
-  : 'https://rca-backend-five.vercel.app/api',
+    // The server is reached through the website's own address: vercel.json
+    // forwards /api/* to rca-backend-five.vercel.app from inside Vercel.
+    // (Some internet providers stopped reaching *.vercel.app directly, which
+    // left the app unable to load.)
+    API_URL: isLocalhost
+      ? 'http://localhost:3000/api'
+      : '/api',
 
     SCHOOL_NAME:   'Royal Crystal Academy',
     // WhatsApp number parents message when they can't log in (country code, no +).
