@@ -1426,3 +1426,7 @@ strong.tone-good { color: #059669; } strong.tone-ok { color: #d97706; } strong.t
 .pp-ev-pill { font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
 @media (max-width: 700px) { .pp-ev-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 420px) { .pp-ev-grid { grid-template-columns: 1fr; } .pp-ev-actions .btn { width: 100%; } .pp-ev-item { flex-direction: column; align-items: flex-start; } }
+.pp-ev-wa { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #e2e8f0; font-size: 0.8rem; color: #475569; }
+.pp-ev-wa span { flex: 1 1 100%; }
+.pp-ev-wa .btn { border-color: #16a34a; color: #166534; }
+@media (max-width: 420px) { .pp-ev-wa .btn { width: 100%; } }

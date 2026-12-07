@@ -702,10 +702,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('evDate').value = new Date().toISOString().slice(0, 10);
     const msg = (t, good) => { const m = document.getElementById('evMsg'); m.textContent = t; m.style.color = good ? '#065f46' : '#b91c1c'; };
 
-    document.getElementById('evShowForm').addEventListener('click', () => {
+    // The form is open by default; "Hide" / "Show" folds it away.
+    const toggle = document.getElementById('evShowForm');
+    toggle.addEventListener('click', () => {
       form.style.display = form.style.display === 'none' ? '' : 'none';
-      if (form.style.display === '') form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      toggle.textContent = form.style.display === 'none' ? 'Show' : 'Hide';
     });
+    // Menu item / Quick Link "Send Payment Evidence": open Fees & Payments,
+    // make sure the form is showing and bring it into view.
+    window._ppOpenEvidence = () => {
+      showPage('payments', document.querySelector('[data-page="payments"]'));
+      document.querySelectorAll('.pp-nav-link').forEach(l => l.classList.toggle('active', l.hasAttribute('data-goto-evidence')));
+      form.style.display = ''; toggle.textContent = 'Hide';
+      setTimeout(() => document.getElementById('evidenceCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+    };
     document.getElementById('evFile').addEventListener('change', async e => {
       const f = e.target.files && e.target.files[0];
       const prev = document.getElementById('evPreview');
@@ -739,11 +749,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('evDate').value = new Date().toISOString().slice(0, 10);
         renderMyEvidence();
       } catch (err) {
-        msg(err.message + ' You can also use "Send on WhatsApp instead".');
+        msg(err.message + ' You can also send it on WhatsApp with the buttons below.');
       } finally { btn.disabled = false; btn.textContent = '📤 Send to the school'; }
     });
     // WhatsApp: the details are written for the parent; they attach the photo in WhatsApp.
-    document.getElementById('evWhatsApp').addEventListener('click', () => {
+    // Two WhatsApp numbers: the school office (ICT) and the Head Mistress.
+    const WA = {
+      office: window.RCA_CONFIG?.SCHOOL_WHATSAPP || '2349150695713',
+      head: window.RCA_CONFIG?.HEAD_MISTRESS_WHATSAPP || '2348036721390'
+    };
+    document.querySelectorAll('#evForm [data-wa]').forEach(b => b.addEventListener('click', () => {
       const child = myChildren.find(c => c.admission_no === sel.value);
       const amount = document.getElementById('evAmount').value;
       const date = document.getElementById('evDate').value;
@@ -759,9 +774,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('evRef').value.trim() ? `Reference: ${document.getElementById('evRef').value.trim()}` : '',
         `Parent: ${user.full_name || ''}`
       ].filter((l, i) => l !== '' || i === 2);
-      const num = window.RCA_CONFIG?.SCHOOL_WHATSAPP || '2349150695713';
+      const num = WA[b.dataset.wa] || WA.office;
       window.open(`https://wa.me/${num}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
-    });
+    }));
     renderMyEvidence();
   }
 

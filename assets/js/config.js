@@ -26,6 +26,8 @@
     SCHOOL_NAME:   'Royal Crystal Academy',
     // WhatsApp number parents message when they can't log in (country code, no +).
     SCHOOL_WHATSAPP: '2349150695713',
+    // Head Mistress — second WhatsApp button for payment evidence.
+    HEAD_MISTRESS_WHATSAPP: '2348036721390',
     SCHOOL_DOMAIN: 'royalcrystalacademy.com.ng',
     // A starting guess from today's date (a school year runs Sept–July);
     // staff pages replace it with the server's current school year

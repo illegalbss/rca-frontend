@@ -54,6 +54,9 @@
       <a class="pp-nav-link" data-page="payments" onclick="showPage('payments',this)">
         <span class="pp-nav-icon">&#9675;</span> Fees &amp; Payments
       </a>
+      <a class="pp-nav-link" data-goto-evidence onclick="window._ppOpenEvidence && window._ppOpenEvidence()">
+        <span class="pp-nav-icon">&#128228;</span> Send Payment Evidence
+      </a>
       <a class="pp-nav-link" data-page="results" onclick="showPage('results',this)">
         <span class="pp-nav-icon">&#9675;</span> Results
       </a>
@@ -163,6 +166,7 @@
             <div class="pp-card-body">
               <div class="pp-quick-links">
                 <button class="pp-quick-link" data-tone="blue" onclick="showPage('payments', document.querySelector('[data-page=payments]'))"><span class="pp-ql-icon">&#128179;</span>Make a Payment</button>
+                <button class="pp-quick-link" data-tone="green" onclick="window._ppOpenEvidence && window._ppOpenEvidence()"><span class="pp-ql-icon">&#128228;</span>Send Payment Evidence</button>
                 <button class="pp-quick-link" data-tone="purple" onclick="showPage('results', document.querySelector('[data-page=results]'))"><span class="pp-ql-icon">&#128220;</span>View Results</button>
                 <button class="pp-quick-link" data-tone="green" onclick="showPage('payments', document.querySelector('[data-page=payments]'))"><span class="pp-ql-icon">&#129534;</span>Download Receipts</button>
                 <button class="pp-quick-link" data-tone="gold" onclick="window._ppPrintStatement(this)"><span class="pp-ql-icon">&#128424;</span>Print Fee Statement</button>
@@ -225,11 +229,11 @@
         <div class="pp-card pp-evidence-card" id="evidenceCard">
           <div class="pp-card-header">
             <span class="pp-card-title">📤 Send Payment Evidence</span>
-            <button type="button" class="pp-card-link" id="evShowForm">Send now</button>
+            <button type="button" class="pp-card-link" id="evShowForm">Hide</button>
           </div>
           <div class="pp-card-body">
-            <p class="pp-evidence-intro">Paid by bank transfer, POS or at the bank? Send a photo or screenshot of the payment here, and the school will check it and record your payment.</p>
-            <form id="evForm" class="pp-evidence-form" style="display:none" novalidate>
+            <p class="pp-evidence-intro">Paid by bank transfer, POS or at the bank? Fill this in and add a photo or screenshot of the payment. The school will check it and record your payment.</p>
+            <form id="evForm" class="pp-evidence-form" novalidate>
               <div class="pp-ev-grid">
                 <label>Child<select id="evChild" class="form-control"></select></label>
                 <label>Term<select id="evTerm" class="form-control">
@@ -249,7 +253,11 @@
               <label>Note to the school <small>(optional)</small><textarea id="evNote" class="form-control" rows="2" maxlength="500"></textarea></label>
               <div class="pp-ev-actions">
                 <button type="submit" class="btn btn-primary" id="evSend">📤 Send to the school</button>
-                <button type="button" class="btn btn-outline" id="evWhatsApp">💬 Send on WhatsApp instead</button>
+              </div>
+              <div class="pp-ev-wa">
+                <span>Or send it on WhatsApp (attach the photo there):</span>
+                <button type="button" class="btn btn-outline" data-wa="office">💬 School office — 0915 069 5713</button>
+                <button type="button" class="btn btn-outline" data-wa="head">💬 Head Mistress — 0803 672 1390</button>
               </div>
               <p class="pp-ev-msg" id="evMsg"></p>
             </form>
