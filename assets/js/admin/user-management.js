@@ -301,14 +301,93 @@ document.addEventListener('DOMContentLoaded', async () => {
       </label>`).join('');
   }
 
+  /* ---- Subjects follow the teacher's classes ----
+     The list shows exactly the subjects of the classes chosen above, with
+     each class's own names (e.g. Nursery 3: English Studies, Numeracy
+     Thinking, …; Basic 1–6: the Basic list). A subject taught in two class
+     groups is one tick (same subject). Subjects already on the account but
+     not taught in the chosen classes are listed separately so they can be
+     unticked. Nothing is saved until "Save". */
+  function chosenClasses() {
+    const role = document.getElementById('fPrimaryRole')?.value;
+    const alsoFT = document.getElementById('fAlsoFormTeacher')?.checked;
+    const fc = (role === 'class_teacher' || (role === 'subject_teacher' && alsoFT)) ? (document.getElementById('fFormClass')?.value || '') : '';
+    const others = [...document.querySelectorAll('#fClassesCheckboxes input:checked')].map(i => i.value);
+    return [...new Set([fc, ...others].filter(Boolean))];
+  }
+  // One heading per curriculum: Pre-Nursery, Nursery 1, 2, 3, Basic 1–6.
+  function subjectGroupsFor(classes) {
+    const groups = new Map();
+    classes.forEach(c => {
+      let key, label, list;
+      if (window.isNurseryClass && window.isNurseryClass(c)) {
+        const lvl = window.nurseryLevel ? window.nurseryLevel(c) : null;
+        key = 'n:' + (lvl || c);
+        label = ({ pre: 'Pre-Nursery', n1: 'Nursery 1', n2: 'Nursery 2', n3: 'Nursery 3' })[lvl] || c;
+        list = (window.getSubjectsForClass ? window.getSubjectsForClass(c) : []) || [];
+      } else {
+        key = 'basic'; label = 'Basic 1–6';
+        // Basic: every subject, including the ones that start/stop at a term.
+        list = (window.SCHOOL_SUBJECTS || []).map(s => ({ id: s.id, name: s.name + (s.until ? ' (until 1st Term 2026/27)' : s.from ? ' (from 2nd Term 2026/27)' : '') }));
+      }
+      const g = groups.get(key) || { label, classes: [], list };
+      g.classes.push(c);
+      groups.set(key, g);
+    });
+    return [...groups.values()];
+  }
   function populateSubjectCheckboxes(containerId, checked) {
     const box = document.getElementById(containerId);
     if (!box) return;
-    box.innerHTML = allSubjects.map(s => `
+    const ticked = new Set(checked || []);
+    const classes = chosenClasses();
+    const cb = (s, on) => `
       <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;cursor:pointer">
-        <input type="checkbox" value="${s.id}" ${checked.includes(s.id) ? 'checked' : ''}> ${s.name}
-      </label>`).join('');
+        <input type="checkbox" value="${s.id}" ${on ? 'checked' : ''}> ${s.name}
+      </label>`;
+    const grid = inner => `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:4px 0 10px">${inner}</div>`;
+    box.style.display = 'block';
+    if (!classes.length) {
+      box.innerHTML = `<p style="font-size:0.78rem;color:#92400e;margin:0 0 6px">Choose the class(es) above first — the subjects of those classes will appear here.</p>` +
+        (ticked.size ? grid(allSubjects.filter(s => ticked.has(s.id)).map(s => cb(s, true)).join('')) : '');
+      return;
+    }
+    const groups = subjectGroupsFor(classes);
+    const shown = new Set();
+    let html = groups.map((g, gi) => {
+      g.list.forEach(s => shown.add(s.id));
+      return `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:${gi ? 6 : 0}px">
+          <strong style="font-size:0.8rem;color:var(--color-primary)">${g.label} subjects <span style="color:#6b7280;font-weight:400">(${g.classes.join(', ')})</span></strong>
+          <a href="#" data-tick-group="${gi}" style="font-size:0.74rem">Tick all</a></div>` +
+        grid(g.list.map(s => cb(s, ticked.has(s.id))).join(''));
+    }).join('');
+    const leftovers = [...ticked].filter(id => !shown.has(id));
+    if (leftovers.length) {
+      const name = id => (allSubjects.find(s => s.id === id) || {}).name || id;
+      html += `<strong style="font-size:0.78rem;color:#92400e">Other subjects on this account (not taught in the classes above — untick to remove)</strong>` +
+        grid(leftovers.map(id => cb({ id, name: name(id) }, true)).join(''));
+    }
+    box.innerHTML = html;
+    box.querySelectorAll('[data-tick-group]').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      const g = groups[+a.dataset.tickGroup];
+      g.list.forEach(s => box.querySelectorAll(`input[value="${s.id}"]`).forEach(i => { i.checked = true; }));
+    }));
+    // The same subject in two groups is one tick: keep copies in step.
+    box.addEventListener('change', e => {
+      const i = e.target;
+      if (i && i.type === 'checkbox') box.querySelectorAll(`input[value="${i.value}"]`).forEach(o => { o.checked = i.checked; });
+    });
   }
+  // Re-draw the subjects when the classes change, keeping what is ticked.
+  function refreshSubjectsForClasses() {
+    const now = [...new Set([...document.querySelectorAll('#fSubjectsCheckboxes input:checked')].map(i => i.value))];
+    populateSubjectCheckboxes('fSubjectsCheckboxes', now);
+  }
+  document.getElementById('fFormClass')?.addEventListener('change', refreshSubjectsForClasses);
+  document.getElementById('fClassesCheckboxes')?.addEventListener('change', refreshSubjectsForClasses);
+  document.getElementById('fAlsoFormTeacher')?.addEventListener('change', refreshSubjectsForClasses);
+  document.getElementById('fPrimaryRole')?.addEventListener('change', refreshSubjectsForClasses);
 
   function populateFormClassSelect(selected) {
     const sel = document.getElementById('fFormClass');
@@ -371,8 +450,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('fPasswordGroup').style.display = 'block';
 
     populateClassCheckboxes('fClassesCheckboxes', []);
-    populateSubjectCheckboxes('fSubjectsCheckboxes', []);
     populateFormClassSelect('');
+    populateSubjectCheckboxes('fSubjectsCheckboxes', []);
     updateRoleFieldVisibility('', false);
 
     document.getElementById('createEditModal').classList.add('open');
@@ -402,8 +481,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('fAlsoFormTeacher').checked = alsoFT;
 
     populateClassCheckboxes('fClassesCheckboxes', u.primary_role === 'class_teacher' ? linkedClasses.slice(1) : linkedClasses);
-    populateSubjectCheckboxes('fSubjectsCheckboxes', linkedSubjects);
     populateFormClassSelect(formClass);
+    populateSubjectCheckboxes('fSubjectsCheckboxes', linkedSubjects);
     updateRoleFieldVisibility(u.primary_role, alsoFT);
 
     document.getElementById('createEditModal').classList.add('open');
@@ -455,10 +534,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       const others = [...document.querySelectorAll('#fClassesCheckboxes input:checked')].map(i => i.value);
       // The form class always comes first (linked_classes[0] = form class).
       if (formClass) linkedClasses = [formClass, ...others.filter(c => c !== formClass)];
-      linkedSubjects = [...document.querySelectorAll('#fSubjectsCheckboxes input:checked')].map(i => i.value);
+      linkedSubjects = [...document.querySelectorAll('#fSubjectsCheckboxes input:checked')].map(i => i.value).filter((v, i, a) => a.indexOf(v) === i);
     } else if (role === 'subject_teacher') {
       linkedClasses  = [...document.querySelectorAll('#fClassesCheckboxes input:checked')].map(i => i.value);
-      linkedSubjects = [...document.querySelectorAll('#fSubjectsCheckboxes input:checked')].map(i => i.value);
+      linkedSubjects = [...document.querySelectorAll('#fSubjectsCheckboxes input:checked')].map(i => i.value).filter((v, i, a) => a.indexOf(v) === i);
       if (document.getElementById('fAlsoFormTeacher').checked) {
         const formClass = document.getElementById('fFormClass').value;
         if (formClass) linkedClasses = [formClass, ...linkedClasses.filter(c => c !== formClass)];
