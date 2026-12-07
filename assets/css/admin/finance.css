@@ -750,3 +750,24 @@
 @media (max-width: 480px) {
   .finance-stats { grid-template-columns: 1fr; }
 }
+
+/* ---- Payment Evidence page ---- */
+.pe-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.pe-empty { background: #fff; border-radius: 12px; padding: 28px; text-align: center; color: #64748b; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+.pe-card { display: flex; gap: 14px; background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); border-left: 4px solid #c9960c; }
+.pe-thumb { width: 110px; height: 110px; flex-shrink: 0; border-radius: 10px; background: #f3f4f6; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: zoom-in; border: 1px solid #e5e7eb; }
+.pe-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.pe-pdf, .pe-loading { font-weight: 700; color: #6b7280; }
+.pe-body { flex: 1; min-width: 0; font-size: 0.85rem; }
+.pe-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.pe-pill { margin-left: auto; font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+.pe-amount { font-family: var(--font-heading); font-size: 1.15rem; font-weight: 700; color: var(--color-primary); margin: 4px 0 2px; }
+.pe-muted { color: #64748b; font-size: 0.78rem; }
+.pe-note { font-style: italic; color: #374151; margin-top: 4px; }
+.pe-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.pe-reject { color: #b91c1c !important; border-color: #fca5a5 !important; }
+.pe-viewer { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 12px; }
+.pe-viewer-box { background: #fff; border-radius: 12px; padding: 12px; max-width: 95vw; max-height: 95vh; display: flex; flex-direction: column; }
+.pe-viewer-box img { max-width: 90vw; max-height: 80vh; object-fit: contain; }
+.pe-viewer-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+@media (max-width: 560px) { .pe-card { flex-direction: column; } .pe-thumb { width: 100%; height: 180px; } }

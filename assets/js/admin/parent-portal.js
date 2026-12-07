@@ -637,6 +637,134 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   /* ---- 4 stat cards across ALL children, computed once ---- */
+  /* ============================================
+     SEND PAYMENT EVIDENCE — a photo/screenshot/PDF of a payment goes to
+     the school (ICT Admin + accountant check it and record the payment).
+     Photos are shrunk on the phone first so they upload quickly.
+     ============================================ */
+  const EV_STATUS = {
+    pending:  { label: 'Waiting to be checked', bg: '#fef3c7', color: '#92400e' },
+    recorded: { label: 'Checked & recorded',    bg: '#d1fae5', color: '#065f46' },
+    rejected: { label: 'Not accepted',          bg: '#fee2e2', color: '#991b1b' }
+  };
+  let evFileData = null;
+
+  function shrinkImage(file) {
+    return new Promise((resolve, reject) => {
+      if (file.type === 'application/pdf') {
+        if (file.size > 1300000) { reject(new Error('That PDF is too large. Please send a screenshot instead.')); return; }
+        const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = () => reject(new Error('Could not read the file.')); r.readAsDataURL(file); return;
+      }
+      if (!/^image\//.test(file.type)) { reject(new Error('Please choose a photo, a screenshot or a PDF.')); return; }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const max = 1600, s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        let q = 0.8, data = c.toDataURL('image/jpeg', q);
+        while (data.length > 1400000 && q > 0.35) { q -= 0.15; data = c.toDataURL('image/jpeg', q); }
+        if (data.length > 1800000) { reject(new Error('That photo is too large. Please send a screenshot instead.')); return; }
+        resolve(data);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not open that photo. Please try a screenshot.')); };
+      img.src = url;
+    });
+  }
+
+  async function renderMyEvidence() {
+    const box = document.getElementById('evMine');
+    if (!box) return;
+    let r;
+    try { r = await window.RCA_API.call('/payment-evidence/mine'); }
+    catch (e) { box.innerHTML = /switched on/.test(e.message) ? `<p class="pp-ev-note">${escText(e.message)}</p>` : ''; return; }
+    const list = r.evidence || [];
+    box.innerHTML = list.length ? `<div class="pp-ev-mine-title">What you have sent</div>` + list.map(x => {
+      const st = EV_STATUS[x.status] || EV_STATUS.pending;
+      return `<div class="pp-ev-item">
+        <div><strong>${escText(x.pupil_name || x.admission_no)}</strong> · ${TERM_LABELS[x.term] || ''} · ${fmt(x.amount)}
+          <div class="pp-ev-sub">Paid ${x.paid_on ? new Date(x.paid_on).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'} · sent ${new Date(x.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}${x.review_note ? ` · <em>${escText(x.review_note)}</em>` : ''}</div></div>
+        <span class="pp-ev-pill" style="background:${st.bg};color:${st.color}">${st.label}</span>
+      </div>`;
+    }).join('') : '';
+  }
+
+  function setupPaymentEvidence() {
+    const form = document.getElementById('evForm');
+    if (!form) return;
+    const sel = document.getElementById('evChild');
+    sel.innerHTML = myChildren.length
+      ? myChildren.map(c => `<option value="${escText(c.admission_no)}">${escText(c.full_name)} (${escText(c.class_name)})</option>`).join('')
+      : '<option value="">No child linked to your account</option>';
+    document.getElementById('evTerm').value = CURRENT_TERM;
+    document.getElementById('evDate').value = new Date().toISOString().slice(0, 10);
+    const msg = (t, good) => { const m = document.getElementById('evMsg'); m.textContent = t; m.style.color = good ? '#065f46' : '#b91c1c'; };
+
+    document.getElementById('evShowForm').addEventListener('click', () => {
+      form.style.display = form.style.display === 'none' ? '' : 'none';
+      if (form.style.display === '') form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('evFile').addEventListener('change', async e => {
+      const f = e.target.files && e.target.files[0];
+      const prev = document.getElementById('evPreview');
+      evFileData = null; prev.style.display = 'none'; msg('');
+      if (!f) return;
+      try {
+        evFileData = await shrinkImage(f);
+        if (evFileData.startsWith('data:image/')) { prev.src = evFileData; prev.style.display = 'block'; }
+        else msg('PDF added ✓', true);
+      } catch (err) { e.target.value = ''; msg(err.message); }
+    });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const body = {
+        admission_no: sel.value, term: document.getElementById('evTerm').value,
+        amount: Number(document.getElementById('evAmount').value), paid_on: document.getElementById('evDate').value,
+        method: document.getElementById('evMethod').value, reference: document.getElementById('evRef').value.trim(),
+        note: document.getElementById('evNote').value.trim(), file: evFileData
+      };
+      if (!body.admission_no) { msg('No child is linked to your account yet. Please contact the school.'); return; }
+      if (!body.amount || body.amount <= 0) { msg('Enter the amount you paid.'); return; }
+      if (!body.paid_on) { msg('Enter the date you paid.'); return; }
+      if (!body.file) { msg('Add a photo or screenshot of the payment.'); return; }
+      const btn = document.getElementById('evSend');
+      btn.disabled = true; btn.textContent = 'Sending…';
+      try {
+        const r = await window.RCA_API.call('/payment-evidence', { method: 'POST', body });
+        msg('✓ ' + (r.message || 'Sent.'), true);
+        form.reset(); evFileData = null; document.getElementById('evPreview').style.display = 'none';
+        document.getElementById('evTerm').value = CURRENT_TERM;
+        document.getElementById('evDate').value = new Date().toISOString().slice(0, 10);
+        renderMyEvidence();
+      } catch (err) {
+        msg(err.message + ' You can also use "Send on WhatsApp instead".');
+      } finally { btn.disabled = false; btn.textContent = '📤 Send to the school'; }
+    });
+    // WhatsApp: the details are written for the parent; they attach the photo in WhatsApp.
+    document.getElementById('evWhatsApp').addEventListener('click', () => {
+      const child = myChildren.find(c => c.admission_no === sel.value);
+      const amount = document.getElementById('evAmount').value;
+      const date = document.getElementById('evDate').value;
+      const lines = [
+        'Hello Royal Crystal Academy 👋',
+        'I am sending proof of payment (photo attached).',
+        '',
+        child ? `Child: ${child.full_name} (${child.class_name})` : '',
+        `Term: ${TERM_LABELS[document.getElementById('evTerm').value] || ''}`,
+        amount ? `Amount paid: ₦${Number(amount).toLocaleString('en-NG')}` : 'Amount paid: ',
+        date ? `Date paid: ${new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : '',
+        `How I paid: ${document.getElementById('evMethod').value}`,
+        document.getElementById('evRef').value.trim() ? `Reference: ${document.getElementById('evRef').value.trim()}` : '',
+        `Parent: ${user.full_name || ''}`
+      ].filter((l, i) => l !== '' || i === 2);
+      const num = window.RCA_CONFIG?.SCHOOL_WHATSAPP || '2349150695713';
+      window.open(`https://wa.me/${num}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    });
+    renderMyEvidence();
+  }
+
   async function renderPaymentsOverviewStats() {
     const el = document.getElementById('payOverviewStats');
     if (!el) return;
@@ -1631,6 +1759,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderDashChildCards();
   renderChildFeeStatus();
   renderPaymentsOverviewStats();
+  setupPaymentEvidence();
   buildChildTabs('payChildTabs', 'payChildSelector', renderFeeSummary);
   buildChildTabs('resultChildTabs', 'resultChildSelector', renderResults);
   renderAttendance();

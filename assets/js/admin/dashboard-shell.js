@@ -162,7 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // settings) is for the ICT Admin and the accountant only — the Head
   // Teacher and teachers are sent to the dashboard. Parents keep their own
   // receipts. The server refuses these requests as well.
-  const MONEY_PAGE = /\/(fees|payments|finance-reports|payment-settings|receipts)\.html$/;
+  const MONEY_PAGE = /\/(fees|payments|finance-reports|payment-settings|receipts|payment-evidence)\.html$/;
   if (MONEY_PAGE.test(window.location.pathname)
       && !userRoles.some(r => r === 'ict_admin' || r === 'accountant')
       && !(/\/receipts\.html$/.test(window.location.pathname) && userRoles.includes('parent'))) {
@@ -196,6 +196,26 @@ document.addEventListener('DOMContentLoaded', () => {
     cr.insertAdjacentElement('afterend', a);
     if (/class-results\.html$/.test(location.pathname)) cr.classList.remove('active');
   });
+
+  // "Payment Evidence" (photos of payments sent by parents) sits under
+  // Record Payment for ICT Admin and the accountant only (money rule).
+  document.querySelectorAll('.sidebar-link[href="payments.html"]').forEach(pay => {
+    if (pay.parentNode.querySelector('.sidebar-link[href="payment-evidence.html"]')) return;
+    const here = /payment-evidence\.html$/.test(location.pathname);
+    const a = document.createElement('a');
+    a.href = 'payment-evidence.html';
+    a.className = 'sidebar-link' + (here ? ' active' : '');
+    a.setAttribute('data-roles', 'ict_admin,accountant');
+    a.innerHTML = '<i class="icon">&#9675;</i> Payment Evidence <span class="pe-badge" style="display:none;margin-left:6px;background:#dc2626;color:#fff;border-radius:10px;padding:0 7px;font-size:0.7rem;font-weight:700"></span>';
+    pay.insertAdjacentElement('afterend', a);
+    if (here) pay.classList.remove('active');
+  });
+  if (userRoles.some(r => r === 'ict_admin' || r === 'accountant') && window.RCA_API) {
+    window.RCA_API.call('/payment-evidence?status=pending').then(r => {
+      const n = (r && r.counts && r.counts.pending) || 0;
+      document.querySelectorAll('.pe-badge').forEach(b => { b.textContent = n; b.style.display = n ? 'inline-block' : 'none'; });
+    }).catch(() => {});
+  }
 
   document.querySelectorAll('.sidebar-link[data-roles]').forEach(link => {
     const allowedRoles = link.getAttribute('data-roles').split(',');

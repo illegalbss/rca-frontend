@@ -221,6 +221,42 @@
         <!-- Total-across-all-children stat cards -->
         <div class="pp-stats" id="payOverviewStats" style="grid-template-columns:repeat(4,1fr)"></div>
 
+        <!-- Send proof of payment (photo / screenshot / PDF) -->
+        <div class="pp-card pp-evidence-card" id="evidenceCard">
+          <div class="pp-card-header">
+            <span class="pp-card-title">📤 Send Payment Evidence</span>
+            <button type="button" class="pp-card-link" id="evShowForm">Send now</button>
+          </div>
+          <div class="pp-card-body">
+            <p class="pp-evidence-intro">Paid by bank transfer, POS or at the bank? Send a photo or screenshot of the payment here, and the school will check it and record your payment.</p>
+            <form id="evForm" class="pp-evidence-form" style="display:none" novalidate>
+              <div class="pp-ev-grid">
+                <label>Child<select id="evChild" class="form-control"></select></label>
+                <label>Term<select id="evTerm" class="form-control">
+                  <option value="term1">First Term</option><option value="term2">Second Term</option><option value="term3">Third Term</option>
+                </select></label>
+                <label>Amount paid (₦)<input id="evAmount" type="number" inputmode="numeric" min="1" class="form-control" placeholder="e.g. 35500"></label>
+                <label>Date paid<input id="evDate" type="date" class="form-control"></label>
+                <label>How you paid<select id="evMethod" class="form-control">
+                  <option>Bank transfer</option><option>Bank deposit / teller</option><option>POS</option><option>Other</option>
+                </select></label>
+                <label>Reference / teller number <small>(optional)</small><input id="evRef" class="form-control" maxlength="80"></label>
+              </div>
+              <label class="pp-ev-file">Photo or screenshot of the payment
+                <input id="evFile" type="file" accept="image/*,application/pdf" class="form-control">
+              </label>
+              <img id="evPreview" alt="" style="display:none">
+              <label>Note to the school <small>(optional)</small><textarea id="evNote" class="form-control" rows="2" maxlength="500"></textarea></label>
+              <div class="pp-ev-actions">
+                <button type="submit" class="btn btn-primary" id="evSend">📤 Send to the school</button>
+                <button type="button" class="btn btn-outline" id="evWhatsApp">💬 Send on WhatsApp instead</button>
+              </div>
+              <p class="pp-ev-msg" id="evMsg"></p>
+            </form>
+            <div id="evMine"></div>
+          </div>
+        </div>
+
         <div class="pp-payments-layout">
           <div class="pp-payments-main">
 

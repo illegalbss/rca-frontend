@@ -1407,3 +1407,22 @@ strong.tone-good { color: #059669; } strong.tone-ok { color: #d97706; } strong.t
   .pp-att-hero { flex-direction: column; text-align: center; padding: 20px 16px; border-left: 1px solid #f1f5f9; border-top: 5px solid var(--color-secondary); }
   .pp-children-row { grid-template-columns: 1fr; }
 }
+
+/* ---- Send payment evidence ---- */
+.pp-evidence-card { margin-bottom: 20px; border-left: 4px solid var(--color-secondary); }
+.pp-evidence-intro { font-size: 0.84rem; color: #475569; margin: 0 0 10px; line-height: 1.5; }
+.pp-evidence-form label { display: block; font-size: 0.78rem; font-weight: 600; color: #334155; margin-bottom: 10px; }
+.pp-evidence-form label small { font-weight: 400; color: #94a3b8; }
+.pp-evidence-form .form-control { margin-top: 4px; width: 100%; }
+.pp-ev-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+.pp-ev-file input { padding: 8px; }
+#evPreview { max-width: 220px; max-height: 260px; border-radius: 10px; border: 1px solid #e2e8f0; margin: 0 0 10px; object-fit: contain; }
+.pp-ev-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.pp-ev-msg { font-size: 0.84rem; font-weight: 600; margin: 8px 0 0; min-height: 1em; }
+.pp-ev-note { font-size: 0.8rem; color: #92400e; }
+.pp-ev-mine-title { font-family: var(--font-heading); font-size: 0.88rem; color: var(--color-primary-dark); margin: 14px 0 6px; }
+.pp-ev-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #f1f5f9; font-size: 0.84rem; }
+.pp-ev-sub { font-size: 0.74rem; color: #64748b; margin-top: 2px; }
+.pp-ev-pill { font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+@media (max-width: 700px) { .pp-ev-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 420px) { .pp-ev-grid { grid-template-columns: 1fr; } .pp-ev-actions .btn { width: 100%; } .pp-ev-item { flex-direction: column; align-items: flex-start; } }
