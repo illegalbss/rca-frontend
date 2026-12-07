@@ -1824,3 +1824,12 @@ html, body { height: 100%; }
     border-radius: 50% !important;
   }
 }
+
+/* ---- The side menu must never slide sideways ----
+   If anything in it is a little too wide (a badge, a long name) a click or
+   key press could scroll it left and cut off the start of every item.
+   "clip" (unlike "hidden") cannot be scrolled at all, and long items wrap. */
+.admin-sidebar, .admin-sidebar .sidebar-nav { overflow-x: clip; }
+.admin-sidebar .sidebar-link { min-width: 0; overflow-wrap: anywhere; }
+.admin-sidebar .sidebar-profile, .admin-sidebar .sidebar-header { min-width: 0; }
+.admin-sidebar .sidebar-profile * { min-width: 0; overflow-wrap: anywhere; }

@@ -183,6 +183,14 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('a[href="ict-clubs.html"]').forEach(a => a.remove());
   }
 
+  // The side menu must never slide sideways (it cut off the start of every
+  // item). Long items now wrap (CSS); this snaps it back if anything — a
+  // click, key press or find-in-page — ever scrolls it left.
+  document.querySelectorAll('.admin-sidebar, .admin-sidebar .sidebar-nav').forEach(el => {
+    el.scrollLeft = 0;
+    el.addEventListener('scroll', () => { if (el.scrollLeft) el.scrollLeft = 0; }, { passive: true });
+  });
+
   // "Class Results" (view-only broadsheet) sits under Class Review on every
   // page's menu — added here once instead of in each page's HTML. Subject
   // teachers never get it (the server refuses them results anyway).
