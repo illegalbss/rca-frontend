@@ -181,3 +181,30 @@
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(30,86,49,0.15);
 }
+
+/* --- Review results & comments before approving --- */
+.rv-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1100; display: flex; align-items: flex-start; justify-content: center; padding: 24px 12px; overflow-y: auto; }
+.rv-box { background: #fff; border-radius: 14px; width: 100%; max-width: 1100px; box-shadow: 0 10px 40px rgba(0,0,0,0.25); display: flex; flex-direction: column; max-height: calc(100vh - 48px); }
+.rv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 18px 20px 8px; position: relative; }
+.rv-head h3 { margin: 0; color: var(--color-primary); }
+.rv-sub { margin: 4px 0 0; font-size: 0.82rem; color: var(--color-text-muted); }
+.rv-head .modal-close { position: static; }
+.rv-links { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 20px 10px; }
+.rv-body { padding: 0 20px; overflow: auto; flex: 1; }
+.rv-table-wrap { overflow-x: auto; border: 1px solid #e5e7eb; border-radius: 10px; }
+.rv-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.rv-table th { background: #6B0F1A; color: #fff; font-size: 0.7rem; text-transform: uppercase; padding: 7px 8px; position: sticky; top: 0; }
+.rv-table td { padding: 7px 8px; border-top: 1px solid #f1f5f9; text-align: center; vertical-align: top; }
+.rv-table .l { text-align: left; }
+.rv-table td small { display: block; color: #9ca3af; font-size: 0.7rem; }
+.rv-row { cursor: pointer; }
+.rv-row:hover td, .rv-row.open td { background: #fdf6e3; }
+.rv-comment { min-width: 200px; max-width: 320px; font-size: 0.8rem; line-height: 1.4; }
+.rv-missing { color: #b91c1c; font-weight: 700; font-style: italic; }
+.rv-detail td { background: #fafafa; }
+.rv-sub-table { width: 100%; max-width: 560px; border-collapse: collapse; font-size: 0.78rem; margin: 4px 0; }
+.rv-sub-table th, .rv-sub-table td { border: 1px solid #e5e7eb; padding: 4px 6px; text-align: center; }
+.rv-sub-table th { background: #f3f4f6; color: #374151; }
+.rv-sub-table .l { text-align: left; }
+.rv-foot { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; padding: 12px 20px 16px; border-top: 1px solid #f1f5f9; }
+@media (max-width: 600px) { .rv-overlay { padding: 8px; } .rv-box { max-height: calc(100vh - 16px); } .rv-foot .btn { flex: 1 1 auto; } }

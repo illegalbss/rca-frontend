@@ -803,8 +803,12 @@ document.addEventListener('DOMContentLoaded', async () => {
      INITIALIZE
      -------------------------------------------- */
   populateClassDropdown();
-  const defaultClass = allClasses.find(c => c.startsWith('Basic')) || allClasses[0];
+  // Opened from Approvals ("Write Head Teacher comments"): ?class=…&term=…
+  const qs = new URLSearchParams(location.search);
+  const defaultClass = (qs.get('class') && allClasses.includes(qs.get('class'))) ? qs.get('class')
+    : (allClasses.find(c => c.startsWith('Basic')) || allClasses[0]);
   classSelect.value = defaultClass;
+  if (['term1', 'term2', 'term3'].includes(qs.get('term'))) termSelect.value = qs.get('term');
   populatePupilDropdown();
   renderReportCard();
 

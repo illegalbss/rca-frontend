@@ -54,6 +54,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   const y = parseInt(current, 10) || new Date().getFullYear();
   $('crSession').innerHTML = [0, 1, 2].map(i => `<option>${y - i}/${y - i + 1}</option>`).join('');
   $('crTerm').value = window.RCA_CONFIG?.CURRENT_TERM || 'term1';
+  // Opened from Approvals: ?class=…&term=…
+  { const qs = new URLSearchParams(location.search);
+    if (qs.get('class') && classes.includes(qs.get('class'))) $('crClass').value = qs.get('class');
+    if (['term1', 'term2', 'term3'].includes(qs.get('term'))) $('crTerm').value = qs.get('term'); }
 
   let view = null;      // loaded class data
   let subjectId = null; // the subject being shown (or SUMMARY)
