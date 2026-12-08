@@ -206,15 +206,23 @@
       plan.filter(p => p.pupil).forEach(p => p.rows.filter(r => !r.problems.length).forEach(r => jobs.push({ p, r })));
       if (!confirm(`Save ${jobs.length} scores for ${plan.filter(p => p.pupil).length} pupils (${termText})?\n\nExisting scores for these subjects will be replaced.`)) return;
       $('bsSave').disabled = true; $('bsCheck').disabled = true;
+      // Saved in a few big batches (one request per ~45 scores), not one by one.
       let done = 0; const failed = [];
-      const run = async ({ p, r }) => {
+      const nameOf = (adm, code) => { const j = jobs.find(x => x.p.pupil.admission_no === adm && x.r.code === code); return j ? `${j.p.pupil.full_name} — ${j.r.subject}` : `${adm} — ${code}`; };
+      $('bsStatus').textContent = `Saving… 0 of ${jobs.length}`;
+      for (let i = 0; i < jobs.length; i += 45) {
+        const chunk = jobs.slice(i, i + 45);
         try {
-          await window.RCA_API.call(`/scores/${encodeURIComponent(p.pupil.admission_no)}/${r.code}/${term}`, {
-            method: 'PUT', body: { entered: true, test: r.test, assessment: r.assessment, project: r.project, midterm: r.midterm, exam: r.exam } });
-        } catch (e) { failed.push(`${p.pupil.full_name} — ${r.subject}: ${e.message}`); }
-        done++; $('bsStatus').textContent = `Saving… ${done} of ${jobs.length}`;
-      };
-      for (let i = 0; i < jobs.length; i += 6) await Promise.all(jobs.slice(i, i + 6).map(run));
+          const out = await window.RCA_API.call('/scores/bulk', { method: 'POST', body: { term, items: chunk.map(({ p, r }) => ({
+            admission_no: p.pupil.admission_no, subject_code: r.code,
+            test: r.test, assessment: r.assessment, project: r.project, midterm: r.midterm, exam: r.exam })) } });
+          (out.failed || []).forEach(f => failed.push(`${nameOf(f.admission_no, f.subject_code)}: ${f.error}`));
+        } catch (e) {
+          chunk.forEach(({ p, r }) => failed.push(`${p.pupil.full_name} — ${r.subject}: ${e.message}`));
+        }
+        done += chunk.length; $('bsStatus').textContent = `Saving… ${done} of ${jobs.length}`;
+      }
+      $('bsSave').disabled = false;   // pressing again simply saves the same scores again
       $('bsStatus').innerHTML = failed.length
         ? `<span style="color:#b91c1c">Saved ${jobs.length - failed.length} of ${jobs.length}. Not saved:</span><br>${failed.slice(0, 15).map(esc).join('<br>')}`
         : `<span style="color:#15803d">✓ All ${jobs.length} scores saved.</span>`;
