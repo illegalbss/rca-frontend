@@ -16,6 +16,10 @@
     { id: 'politeness',          label: 'Politeness' },
     { id: 'honesty',             label: 'Honesty' },
     { id: 'cooperation',         label: 'Cooperation' },
+    // Printed on the Basic report card (Affective & Behavioural), so the
+    // form teacher must be able to rate them here too.
+    { id: 'dressing',            label: 'Dressing' },
+    { id: 'learning_ability',    label: 'Learning Ability' },
     { id: 'leadership',          label: 'Leadership' },
     { id: 'helping_others',      label: 'Helping Others' },
     { id: 'emotional_stability', label: 'Emotional Stability' },

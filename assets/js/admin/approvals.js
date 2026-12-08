@@ -137,8 +137,8 @@ document.addEventListener('DOMContentLoaded', () => {
           <button class="modal-close" id="rvClose" aria-label="Close">&times;</button>
         </div>
         <div class="rv-links">
-          <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="class-results.html?class=${encodeURIComponent(record.class_name)}&term=${term}">📊 Scores subject by subject (CA breakdown)</a>
-          <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="report-card.html?class=${encodeURIComponent(record.class_name)}&term=${term}">✏️ Report cards — write Head Teacher comments</a>
+          <a class="btn btn-outline btn-sm" href="class-results.html?class=${encodeURIComponent(record.class_name)}&term=${term}">📊 Scores subject by subject (CA breakdown)</a>
+          <a class="btn btn-outline btn-sm" href="report-card.html?class=${encodeURIComponent(record.class_name)}&term=${term}">✏️ Report cards — write Head Teacher comments</a>
         </div>
         <div id="rvBody" class="rv-body"><p style="color:#9ca3af">Loading results…</p></div>
         <div class="rv-foot">
