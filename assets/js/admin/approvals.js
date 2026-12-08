@@ -55,8 +55,8 @@ document.addEventListener('DOMContentLoaded', () => {
     records.forEach(record => {
       const info = statusInfo[record.status] || { label: record.status, tone: 'gray' };
 
-      const canApprove = userRoles.includes('head_teacher') && record.status === 'submitted';
-      const canReturn   = userRoles.includes('head_teacher') && record.status === 'submitted';
+      const canApprove = (userRoles.includes('head_teacher') || userRoles.includes('ict_admin')) && record.status === 'submitted';
+      const canReturn   = (userRoles.includes('head_teacher') || userRoles.includes('ict_admin')) && record.status === 'submitted';
 
       const card = document.createElement('div');
       card.className = 'card approval-card';
@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const fmt1 = v => (Math.round(v * 10) / 10).toString();
 
   async function openReview(record, term) {
-    const canDecide = userRoles.includes('head_teacher') && record.status === 'submitted';
+    const canDecide = (userRoles.includes('head_teacher') || userRoles.includes('ict_admin')) && record.status === 'submitted';
     const ov = document.createElement('div');
     ov.className = 'rv-overlay';
     ov.innerHTML = `<div class="rv-box">
