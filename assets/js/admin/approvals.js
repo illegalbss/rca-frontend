@@ -74,8 +74,9 @@ document.addEventListener('DOMContentLoaded', () => {
           ${record.missing_ft_comments ? `${record.missing_ft_comments} pupil${record.missing_ft_comments !== 1 ? 's' : ''} without a Form Teacher comment` : ''}${record.missing_ft_comments && record.missing_ht_comments ? ' &middot; ' : ''}${record.missing_ht_comments ? `${record.missing_ht_comments} without a Head Teacher comment` : ''}.
           These lines print blank on the report card.
         </p>` : ''}
+        ${record.status === 'returned' ? `<p style="margin:8px 0 0;padding:8px 12px;border-radius:8px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:0.8rem">&#8617; Returned${record.returned_at ? ' on ' + new Date(record.returned_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''} — waiting for the form teacher to correct and submit again.${record.return_reason ? `<br><strong>Reason:</strong> ${String(record.return_reason).replace(/</g, "&lt;").replace(/>/g, "&gt;")}` : ''}</p>` : ''}
         <div class="approval-timeline">
-          ${timelineItem('Submitted', record.submitted_by_name, record.submitted_at)}
+          ${timelineItem('Submitted', record.status === 'returned' ? null : record.submitted_by_name, record.submitted_at)}
           ${timelineItem('Approved', record.approved_by_name, record.approved_at)}
         </div>
         <div class="approval-card-actions">
@@ -228,7 +229,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const record = records.find(r => String(r.id) === id);
-    if (window.logActivity) window.logActivity('update', `Results returned for correction: ${record?.class_name} — ${termSelect.value}`, 'approvals');
     closeReturnModal();
     render();
   });

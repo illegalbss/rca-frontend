@@ -13,10 +13,10 @@
   // The real result_approvals table only tracks these four stages —
   // there's no separate "reviewed" stage and no published_by/at columns.
   window.APPROVAL_STATUSES = {
-    draft:     { label: 'Draft',     color: '#9ca3af', bg: '#f3f4f6', tone: 'gray'  },
+    draft:     { label: 'Not submitted',     color: '#9ca3af', bg: '#f3f4f6', tone: 'gray'  },
     submitted: { label: 'Submitted', color: '#92400e', bg: '#fef3c7', tone: 'amber' },
     approved:  { label: 'Approved',  color: '#065f46', bg: '#d1fae5', tone: 'teal'  },
-    returned:  { label: 'Returned',  color: '#991b1b', bg: '#fee2e2', tone: 'red'   }
+    returned:  { label: 'Returned — not submitted',  color: '#991b1b', bg: '#fee2e2', tone: 'red'   }
   };
   window.APPROVAL_STATUS_INFO = window.APPROVAL_STATUSES;
 

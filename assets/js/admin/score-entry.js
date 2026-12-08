@@ -40,6 +40,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const saveBtn            = document.getElementById('saveScoresBtn');
   const approvalBanner      = document.getElementById('approvalBanner');
   const submitForReviewBtn   = document.getElementById('submitForReviewBtn');
+  // Results are submitted per CLASS by its form teacher from Class Review
+  // (after comments + behaviour) — never from here by a subject teacher.
+  if (submitForReviewBtn) submitForReviewBtn.style.display = 'none';
 
   function getInitials(fullName) {
     return fullName.split(' ').map(p => p.charAt(0)).join('').substring(0, 2).toUpperCase();
@@ -553,7 +556,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     switch (record.status) {
       case 'draft':
-        message = 'This class/term has not been submitted for review yet.';
+        message = 'Not submitted yet. Save your scores here — the form teacher submits the whole class from Class Review when comments and behaviour are done.';
         break;
       case 'submitted':
         message = 'Submitted and awaiting head teacher approval.';
@@ -564,7 +567,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         canSubmit = false;
         break;
       case 'returned':
-        message = 'Sent back for correction. Please review and resubmit.';
+        message = 'Returned — NOT submitted. Correct what is needed and save; the form teacher will submit the class again from Class Review.' + (record.return_reason ? '<br><strong>Why it was returned:</strong> ' + String(record.return_reason).replace(/</g, '&lt;').replace(/>/g, '&gt;') : '');
         canSubmit = true;
         break;
     }

@@ -131,23 +131,74 @@ document.addEventListener('DOMContentLoaded', async () => {
     saveStatus.className = 'save-status ' + (cls || '');
   }
 
-  /* ---- Approval banner (read-only status — approval itself happens
-     on the Approvals page once a Head Teacher reviews a submitted class) ---- */
+  /* ---- Approval banner + "Submit class" ----
+     The whole class is submitted at once by its own form teacher (or an
+     admin) — never by a subject teacher. The server refuses until every
+     pupil has a comment and all behaviour ratings (GET /scores/readiness). */
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function canSubmitThisClass(className) {
+    const u = window.CURRENT_USER; if (!u) return false;
+    const roles = u.roles || [u.role];
+    if (roles.includes('ict_admin') || roles.includes('head_teacher')) return true;
+    return roles.includes('class_teacher') && (u.linked_classes || [])[0] === className;
+  }
   async function renderApprovalBanner() {
     if (!window.loadApprovals || !window.getApprovalRecord) return;
     await window.loadApprovals(termSelect.value);
     const record = window.getApprovalRecord(classSelect.value, termSelect.value);
-    const info = window.APPROVAL_STATUS_INFO[record.status];
+    const info = window.APPROVAL_STATUS_INFO[record.status] || { tone: 'gray', label: record.status };
     approvalBanner.className = `approval-banner tone-${info.tone}`;
     const messages = {
-      draft:     'No scores submitted by subject teachers yet — nothing to review.',
-      submitted: 'Subject teachers have submitted scores. Please review each pupil below; a Head Teacher will approve on the Approvals page.',
-      approved:  'Head teacher has approved these results — visible to parents and students.',
-      returned:  'Head teacher returned this for corrections. Please review and resubmit scores on the Score Entry page.'
+      draft:     'Not submitted yet. When every pupil has a comment and all behaviour ratings, press "Submit Class for Approval" below.',
+      submitted: 'Submitted — waiting for the Head Teacher / ICT Admin to approve. Scores are locked.',
+      approved:  'Approved — visible to parents.',
+      returned:  'This class was returned and is NOT submitted. Make the corrections, then press "Submit Class for Approval" again.'
     };
-    approvalBanner.innerHTML = `<strong>Status: ${info.label}.</strong> ${messages[record.status] || ''}`;
-    if (submitToHTBtn) submitToHTBtn.style.display = 'none';
+    let html = `<strong>Status: ${esc(info.label)}.</strong> ${messages[record.status] || ''}`;
+    if (record.status === 'returned' && record.return_reason) {
+      html += `<div style="margin-top:6px;padding:8px 12px;border-radius:8px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b"><strong>Why it was returned:</strong> ${esc(record.return_reason)}</div>`;
+    }
+    approvalBanner.innerHTML = html;
+    if (submitToHTBtn) {
+      const open = ['draft', 'returned'].includes(record.status);
+      submitToHTBtn.style.display = canSubmitThisClass(classSelect.value) && open ? '' : 'none';
+      submitToHTBtn.textContent = record.status === 'returned' ? 'Submit Class Again' : 'Submit Class for Approval';
+      submitToHTBtn.disabled = false;
+    }
   }
+
+  function showMissing(check, className) {
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:12px';
+    const rows = (check.problems || []).map(p => `<li style="margin:0 0 8px"><strong>${esc(p.name)}</strong><br><span style="color:#b91c1c;font-size:.85rem">Missing: ${p.missing.map(esc).join('; ')}</span></li>`).join('');
+    ov.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:560px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.3)">
+        <div style="padding:16px 18px;border-bottom:1px solid #e5e7eb"><h3 style="margin:0;font-size:1.05rem">${esc(className)} can't be submitted yet</h3>
+          <p style="margin:6px 0 0;font-size:.85rem;color:#475569">${check.error ? esc(check.error) : `${check.problems.length} of ${check.pupils} pupil${check.pupils === 1 ? '' : 's'} still need the items below. Complete them, then submit again.`}</p></div>
+        <ol style="overflow:auto;padding:14px 18px 6px 36px;margin:0">${rows}</ol>
+        <div style="padding:12px 18px;border-top:1px solid #e5e7eb;text-align:right"><button class="btn btn-primary" type="button">OK</button></div>
+      </div>`;
+    ov.querySelector('button').addEventListener('click', () => ov.remove());
+    ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+    document.body.appendChild(ov);
+  }
+
+  submitToHTBtn?.addEventListener('click', async () => {
+    const className = classSelect.value, term = termSelect.value;
+    submitToHTBtn.disabled = true;
+    try {
+      const check = await window.RCA_API.call(`/scores/readiness?class_name=${encodeURIComponent(className)}&term=${term}`);
+      if (!check.ready) { showMissing(check, className); return; }
+      const warn = (check.warnings || []).length ? '\n\n⚠ Please check:\n• ' + check.warnings.slice(0, 12).join('\n• ') : '';
+      if (!confirm(`Submit ${className} results (${check.pupils} pupils) for approval?\n\nAll comments and behaviour ratings are done.${warn}\n\nAfter submitting, scores are locked until the Head Teacher / ICT Admin approves or returns them.`)) return;
+      await window.RCA_API.call('/scores/submit', { method: 'POST', body: { class_name: className, term } });
+      alert(`${className} results submitted for approval.`);
+    } catch (e) {
+      alert('Could not submit: ' + e.message);
+    } finally {
+      submitToHTBtn.disabled = false;
+      await renderApprovalBanner();
+    }
+  });
 
   /* ---- Pupil list ---- */
   async function renderPupilList() {
