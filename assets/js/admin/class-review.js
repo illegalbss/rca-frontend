@@ -328,7 +328,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const avg = scores.length ? (scores.reduce((a, r) => a + Number(r.final_score || 0), 0) / scores.length) : 0;
 
     /* --- Behaviour traits grid --- */
-    const traitsHTML = traits.map(trait => {
+    const traitsHTML = (window.traitsForTerm ? window.traitsForTerm(termSelect.value) : traits).map(trait => {
       const current = ratingRecord.ratings[trait.id] || 0;
       const circles = [1, 2, 3, 4, 5].map(val => `
         <button class="rating-circle ${current === val ? 'active' : ''}"

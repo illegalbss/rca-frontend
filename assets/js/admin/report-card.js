@@ -295,13 +295,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     ['learning_ability', 'Learning Ability']
   ];
 
-  function renderBehaviourSection(behaviorMap) {
+  function renderBehaviourSection(behaviorMap, term) {
+    // Dressing and Learning Ability start in Second Term 2026/2027 (behavior-ratings.js 'from').
+    const live = window.traitsForTerm ? new Set(window.traitsForTerm(term).map(t => t.id)) : null;
+    const shown = CARD_TRAITS.filter(([id]) => !live || live.has(id) || !(window.BEHAVIOR_TRAITS || []).some(t => t.id === id));
     const cardIds = CARD_TRAITS.map(([id]) => id);
     const extra = traits
       .filter(t => !cardIds.includes(t.id) && behaviorMap[t.id])
       .map(t => [t.id, t.label]);
 
-    const rows = [...CARD_TRAITS, ...extra].map(([id, label]) => {
+    const rows = [...shown, ...extra].map(([id, label]) => {
       const val = behaviorMap[id] || 0;
       return `
         <div class="rc-trait-row">
@@ -621,7 +624,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
       </div>
 
-      ${isNursery ? renderNurseryRecordsSection(summary, className) : renderBehaviourSection(behaviorMap)}
+      ${isNursery ? renderNurseryRecordsSection(summary, className) : renderBehaviourSection(behaviorMap, term)}
 
       ${renderAttendanceSection(summary, classSize, className)}
 

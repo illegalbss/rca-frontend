@@ -16,10 +16,10 @@
     { id: 'politeness',          label: 'Politeness' },
     { id: 'honesty',             label: 'Honesty' },
     { id: 'cooperation',         label: 'Cooperation' },
-    // Printed on the Basic report card (Affective & Behavioural), so the
-    // form teacher must be able to rate them here too.
-    { id: 'dressing',            label: 'Dressing' },
-    { id: 'learning_ability',    label: 'Learning Ability' },
+    // Rated from Second Term 2026/2027 (First Term results were already
+    // submitted without them, so they don't show for First Term).
+    { id: 'dressing',            label: 'Dressing',         from: '2026/2027|term2' },
+    { id: 'learning_ability',    label: 'Learning Ability', from: '2026/2027|term2' },
     { id: 'leadership',          label: 'Leadership' },
     { id: 'helping_others',      label: 'Helping Others' },
     { id: 'emotional_stability', label: 'Emotional Stability' },
@@ -29,6 +29,11 @@
     { id: 'speaking',            label: 'Speaking' },
     { id: 'writing',             label: 'Writing' }
   ];
+
+  // The traits rated in a given term (some start later — see 'from').
+  window.traitsForTerm = function (term, session) {
+    return window.BEHAVIOR_TRAITS.filter(t => !t.from || !window.isSubjectActive || window.isSubjectActive(t, term, session));
+  };
 
   // Rating labels
   window.RATING_LABELS = {

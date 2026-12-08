@@ -187,12 +187,12 @@ document.addEventListener('DOMContentLoaded', () => {
         <thead><tr><th>#</th><th class="l">Pupil</th><th>Subjects</th><th>Total</th><th>Average</th><th>Position</th><th class="l">Form Teacher's comment</th><th class="l">Head Teacher's comment</th></tr></thead>
         <tbody>${rows.map((x, i) => `
           <tr class="rv-row" data-i="${i}">
-            <td>${i + 1}</td>
-            <td class="l"><strong>${escR(x.p.full_name)}</strong><small>${escR(x.p.admission_no)}</small></td>
-            <td>${x.n}</td><td><strong>${x.n ? fmt1(x.total) : '—'}</strong></td>
-            <td>${x.avg === null ? '—' : x.avg.toFixed(1)}</td><td>${x.pos ? ord(x.pos) : '—'}</td>
-            <td class="l rv-comment">${x.r.comment ? escR(x.r.comment) : missingTag}</td>
-            <td class="l rv-comment">${x.r.ht_comment ? escR(x.r.ht_comment) : missingTag}</td>
+            <td class="rv-sn">${i + 1}</td>
+            <td class="l rv-name"><strong>${escR(x.p.full_name)}</strong><small>${escR(x.p.admission_no)}</small></td>
+            <td class="rv-stat" data-label="Subjects">${x.n}</td><td class="rv-stat" data-label="Total"><strong>${x.n ? fmt1(x.total) : '—'}</strong></td>
+            <td class="rv-stat" data-label="Average">${x.avg === null ? '—' : x.avg.toFixed(1)}</td><td class="rv-stat" data-label="Position">${x.pos ? ord(x.pos) : '—'}</td>
+            <td class="l rv-comment" data-label="Form Teacher's comment">${x.r.comment ? escR(x.r.comment) : missingTag}</td>
+            <td class="l rv-comment" data-label="Head Teacher's comment">${x.r.ht_comment ? escR(x.r.ht_comment) : missingTag}</td>
           </tr>
           <tr class="rv-detail" id="rvd${i}" hidden><td colspan="8">
             ${(x.r.scores || []).length ? `<table class="rv-sub-table"><thead><tr><th class="l">Subject</th><th>CA (40)</th><th>Exam (60)</th><th>Total</th><th>Grade</th></tr></thead><tbody>

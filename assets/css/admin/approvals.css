@@ -208,3 +208,25 @@
 .rv-sub-table .l { text-align: left; }
 .rv-foot { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; padding: 12px 20px 16px; border-top: 1px solid #f1f5f9; }
 @media (max-width: 600px) { .rv-overlay { padding: 8px; } .rv-box { max-height: calc(100vh - 16px); } .rv-foot .btn { flex: 1 1 auto; } }
+
+/* Review on phones: one card per pupil (no sideways scrolling) */
+@media (max-width: 760px) {
+  .rv-links .btn { flex: 1 1 100%; white-space: normal; text-align: center; line-height: 1.3; }
+  .rv-table-wrap { border: 0; overflow: visible; }
+  .rv-table thead { display: none; }
+  .rv-table, .rv-table tbody { display: block; }
+  .rv-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 8px; padding: 12px; margin-bottom: 10px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; }
+  .rv-row td { border: 0; padding: 0; }
+  .rv-row .rv-sn { display: none; }
+  .rv-row .rv-name { grid-column: 1 / -1; font-size: 0.92rem; }
+  .rv-row .rv-stat { background: #f9fafb; border-radius: 8px; padding: 6px 4px; font-size: 0.85rem; }
+  .rv-row .rv-stat::before { content: attr(data-label); display: block; font-size: 0.62rem; color: #6b7280; text-transform: uppercase; letter-spacing: .02em; }
+  .rv-row .rv-comment { grid-column: 1 / -1; min-width: 0; max-width: none; background: #fffbeb; border-radius: 8px; padding: 8px 10px; }
+  .rv-row .rv-comment::before { content: attr(data-label); display: block; font-size: 0.66rem; font-weight: 700; color: #92400e; text-transform: uppercase; margin-bottom: 2px; }
+  .rv-row .rv-comment + .rv-comment { background: #eff6ff; }
+  .rv-row .rv-comment + .rv-comment::before { color: #1e40af; }
+  .rv-detail { display: block; margin: -4px 0 10px; }
+  .rv-detail[hidden] { display: none; }
+  .rv-detail td { display: block; padding: 8px; border-radius: 10px; }
+  .rv-sub-table { max-width: none; }
+}
