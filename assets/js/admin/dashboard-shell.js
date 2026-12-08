@@ -1,3 +1,11 @@
+// Number on the installed app's icon (0 clears it). Safe everywhere.
+window.RCA_appBadge = window.RCA_appBadge || function (n) {
+  try {
+    n = Number(n) || 0;
+    if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n).catch(() => {});
+    else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
+  } catch (e) { /* not supported */ }
+};
 /* ============================================
    EARLY CURRENT_USER — set synchronously so other scripts
    (score-entry.js, attendance.js etc.) can read it on load
@@ -414,6 +422,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function setBadge(count) {
+      window.RCA_appBadge(count);
       if (!badge) return;
       if (count > 0) { badge.textContent = count > 9 ? '9+' : count; badge.style.display = 'flex'; }
       else badge.style.display = 'none';
@@ -501,6 +510,21 @@ document.addEventListener('DOMContentLoaded', () => {
   })();
 
   /* --------------------------------------------
+     APP ICON BADGE — the installed app's icon shows the number of unread
+     messages / notifications (like WhatsApp). Checked when the app opens,
+     every minute while it is open, and whenever it comes back to the front.
+     Phones and computers that don't support badges simply ignore this.
+     -------------------------------------------- */
+  (function () {
+    async function refreshAppBadge() {
+      if (!sessionStorage.getItem('rca_token') || !window.RCA_API?.getNotifications) return;
+      try { const d = await window.RCA_API.getNotifications(); window.RCA_appBadge(d.unread_count || 0); } catch (e) { /* offline */ }
+    }
+    setInterval(() => { if (document.visibilityState === 'visible') refreshAppBadge(); }, 60000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshAppBadge(); });
+  })();
+
+  /* --------------------------------------------
      LOGOUT
      -------------------------------------------- */
   const logoutBtn = document.getElementById('logoutBtn');
@@ -516,6 +540,7 @@ document.addEventListener('DOMContentLoaded', () => {
           headers: { 'Authorization': 'Bearer ' + token }
         }).catch(() => {});
       }
+      window.RCA_appBadge(0);
       if (window.RCA_CONFIG?.clearSession) window.RCA_CONFIG.clearSession();
       else ['rca_user_id', 'rca_demo_role', 'rca_demo_email', 'rca_demo_name', 'rca_user_data', 'rca_token']
         .forEach(k => sessionStorage.removeItem(k));

@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             await window.RCA_API.markAllNotificationsRead();
             items = items.map(n => ({ ...n, is_read: true }));
             renderPanel();
-            if (dot) dot.style.display = 'none';
+            if (dot) dot.style.display = 'none'; window.RCA_appBadge && window.RCA_appBadge(0);
           } catch (e) {}
         });
 
@@ -162,7 +162,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               await window.RCA_API.markNotificationRead(id);
               notifItem.is_read = true;
               renderPanel();
-              if (dot) dot.style.display = items.some(n => !n.is_read) ? 'block' : 'none';
+              if (dot) dot.style.display = items.some(n => !n.is_read) ? 'block' : 'none'; window.RCA_appBadge && window.RCA_appBadge(items.filter(n => !n.is_read).length);
             } catch (e) {}
           }
           if (link) window.location.href = link;
@@ -192,7 +192,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.RCA_API.getNotifications()
       .then(data => {
         items = data.notifications || [];
-        if (dot) dot.style.display = (data.unread_count || 0) > 0 ? 'block' : 'none';
+        if (dot) dot.style.display = (data.unread_count || 0) > 0 ? 'block' : 'none'; window.RCA_appBadge && window.RCA_appBadge(data.unread_count || 0);
       })
       .catch(() => { if (dot) dot.style.display = 'none'; });
   }
