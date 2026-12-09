@@ -639,3 +639,22 @@
 
 /* Head Teacher's signature image sitting on the signing line. */
 .rc-ht-sig { max-height: 58px; max-width: 100%; object-fit: contain; margin-bottom: -6px; }
+
+/* ===== Parent view of the report card: no staff menu, tidy controls ===== */
+body.rc-parent-view .admin-sidebar,
+body.rc-parent-view .sidebar-toggle,
+body.rc-parent-view .sidebar-overlay { display: none !important; }
+body.rc-parent-view .admin-content { margin-left: 0 !important; }
+body.rc-parent-view .admin-main { max-width: 900px; margin: 0 auto; }
+.rc-parent-top { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin: 0 0 14px; }
+.rc-parent-back { display: inline-flex; align-items: center; gap: 6px; color: var(--color-primary, #6B0F1A); font-weight: 600; font-size: 0.9rem; text-decoration: none; padding: 6px 0; }
+.rc-parent-back:hover { text-decoration: underline; }
+.rc-parent-tip { font-size: 0.78rem; color: #6b7280; }
+body.rc-parent-view .picker-toolbar { background: #fff; border: 1px solid #eadcdd; border-radius: 12px; padding: 12px 14px; gap: 12px; align-items: flex-end; }
+body.rc-parent-view .picker-toolbar .form-group { margin: 0; flex: 1 1 180px; }
+body.rc-parent-view .picker-toolbar .print-btn { flex: 0 0 auto; }
+@media (max-width: 700px) {
+  body.rc-parent-view .picker-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
+  body.rc-parent-view .picker-toolbar .form-group { flex: none; width: 100%; }
+  body.rc-parent-view .picker-toolbar .print-btn { width: 100%; margin: 4px 0 0; }
+}

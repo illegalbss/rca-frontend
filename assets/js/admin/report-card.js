@@ -845,10 +845,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     printBtn.textContent = '⬇ Download / Print';
     classSelect.closest('.form-group').style.display = 'none';
     const top = document.createElement('div');
-    top.className = 'no-print';
-    top.style.cssText = 'display:block;margin:0 0 12px';
-    top.innerHTML = '<a href="parent-portal.html" class="btn btn-outline" style="display:inline-block">← Back to My Child\'s Portal</a>' +
-      '<p style="font-size:0.8rem;color:#6b7280;margin:8px 0 0">To keep a copy, press "Download / Print" and choose "Save as PDF".</p>';
+    top.className = 'no-print rc-parent-top';
+    top.innerHTML = '<a href="parent-portal.html" class="rc-parent-back">← Back to Results</a>' +
+      '<span class="rc-parent-tip">Tip: press <b>Download / Print</b>, then choose <b>Save as PDF</b> to keep a copy.</span>';
     const toolbar = document.querySelector('.picker-toolbar');
     toolbar.parentNode.insertBefore(top, toolbar);
   }

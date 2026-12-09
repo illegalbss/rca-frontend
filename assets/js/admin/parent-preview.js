@@ -8,9 +8,17 @@
   if (!main || !(u.roles || [u.role]).includes('ict_admin')) return;
 
   const bar = document.createElement('div');
-  bar.style.cssText = 'margin:0 0 4px;padding:16px 24px 0';
-  bar.innerHTML = '<button type="button" class="btn btn-outline" id="ppPreviewBtn">👁 Preview parent dashboard</button>' +
-    '<span style="font-size:0.78rem;color:#6b7280;margin-left:10px">See exactly what a parent sees — view only, no account needed.</span>';
+  bar.className = 'pa-preview-bar';
+  bar.innerHTML = '<div class="pa-preview-text"><strong>👁 Parent view</strong><span>See exactly what a parent sees — view only, no account needed.</span></div>' +
+    '<button type="button" class="pa-preview-btn" id="ppPreviewBtn">Preview</button>';
+  if (!document.getElementById('paPreviewCss')) {
+    const st = document.createElement('style'); st.id = 'paPreviewCss';
+    st.textContent = '.pa-preview-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 24px 0;padding:12px 16px;background:#fff;border:1px solid #eadcdd;border-left:4px solid var(--color-primary,#6B0F1A);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.04)}' +
+      '.pa-preview-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px}.pa-preview-text strong{font-size:.92rem;color:#1f2937}.pa-preview-text span{font-size:.78rem;color:#6b7280}' +
+      '.pa-preview-btn{background:var(--color-primary,#6B0F1A);color:#fff;border:0;border-radius:8px;padding:9px 18px;font-weight:600;font-size:.85rem;cursor:pointer;white-space:nowrap}.pa-preview-btn:hover{filter:brightness(1.1)}' +
+      '@media(max-width:600px){.pa-preview-bar{margin:12px 12px 0}.pa-preview-btn{width:100%}}';
+    document.head.appendChild(st);
+  }
   main.parentNode.insertBefore(bar, main);
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

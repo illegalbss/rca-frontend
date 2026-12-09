@@ -1318,11 +1318,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function getUpcomingEvents() {
     if (!window.RCA_API) return [];
     try {
-      const data = await window.RCA_API.call('/events');
-      const today = new Date();
-      return (data.events || [])
-        .filter(e => (e.audience === 'all' || e.audience === 'parents') && new Date(e.event_date) >= today)
-        .sort((a,b) => new Date(a.event_date) - new Date(b.event_date));
+      // Events added on the Events page, plus upcoming dates from the
+      // School Calendar (same title on the same day shown once).
+      const [data, cal] = await Promise.all([
+        window.RCA_API.call('/events').catch(() => ({ events: [] })),
+        window.RCA_API.call('/calendar').catch(() => ({ events: [] }))
+      ]);
+      const today = new Date().toISOString().slice(0, 10);
+      const day = d => String(d || '').slice(0, 10);
+      const open = e => (e.audience || 'all') === 'all' || e.audience === 'parents';
+      const upcoming = e => day(e.end_date || e.event_date) >= today;
+      const evs = (data.events || []).filter(e => open(e) && upcoming(e));
+      const seen = new Set(evs.map(e => day(e.event_date) + '|' + String(e.title).trim().toLowerCase()));
+      const calEvs = (cal.events || []).filter(e => open(e) && upcoming(e) && !seen.has(day(e.event_date) + '|' + String(e.title).trim().toLowerCase()));
+      return [...evs, ...calEvs].sort((a, b) => day(a.event_date).localeCompare(day(b.event_date)));
     } catch (e) {
       console.warn('Could not load events:', e.message);
       return [];
