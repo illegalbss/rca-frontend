@@ -161,9 +161,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     approvalBanner.innerHTML = html;
     if (submitToHTBtn) {
       const open = ['draft', 'returned'].includes(record.status);
-      submitToHTBtn.style.display = canSubmitThisClass(classSelect.value) && open ? '' : 'none';
+      const allowed = canSubmitThisClass(classSelect.value);
+      submitToHTBtn.style.display = allowed && open ? '' : 'none';
       submitToHTBtn.textContent = record.status === 'returned' ? 'Submit Class Again' : 'Submit Class for Approval';
       submitToHTBtn.disabled = false;
+      // Say why the button is missing instead of leaving a blank space.
+      let why = document.getElementById('submitWhy');
+      if (!why) {
+        why = document.createElement('span');
+        why.id = 'submitWhy';
+        why.style.cssText = 'font-size:0.8rem;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:6px 10px';
+        submitToHTBtn.insertAdjacentElement('afterend', why);
+      }
+      let reason = '';
+      if (!open) reason = record.status === 'approved' ? 'Already approved — nothing to submit.' : 'Already submitted — waiting for approval.';
+      else if (!allowed) {
+        const u = window.CURRENT_USER || {};
+        const fc = (u.linked_classes || [])[0];
+        reason = `Only the form teacher of ${classSelect.value} can submit. ` +
+          (fc ? `This account is set as form teacher of ${fc}.` : 'This account has no form class set.') +
+          ' Ask the ICT Admin to set the form class in User Management.';
+      }
+      why.textContent = reason;
+      why.style.display = reason ? '' : 'none';
     }
   }
 
