@@ -1072,6 +1072,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div style="margin-bottom:14px;text-align:center">
           <span style="background:var(--color-primary);color:#fff;padding:6px 16px;border-radius:20px;font-size:0.85rem;font-weight:700">Average: ${average}%</span>
         </div>
+        <div style="margin-bottom:14px;text-align:center">
+          <a class="btn btn-primary" id="ppFullReport" href="report-card.html?pupil=${encodeURIComponent(child.admission_no)}&term=${term}" style="display:inline-block;padding:10px 18px;font-weight:700">📄 View full report card (download / print)</a>
+        </div>
         <table class="data-table" style="width:100%">
           <thead><tr><th>Subject</th><th>CA (/40)</th><th>Exam (/60)</th><th>Total (/100)</th><th>Grade</th></tr></thead>
           <tbody>

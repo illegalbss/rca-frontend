@@ -81,6 +81,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   const gradeWord = (g, preNursery) => (preNursery && PRE_NURSERY_GRADE_WORDS[g]) || gradeToLabel(g);
 
   const cu = window.CURRENT_USER;
+  // A parent opens this page for their own child (from the parent portal's
+  // Results): view, print or save as PDF. The server only releases approved
+  // results (and checks fees), and gives the class position without any
+  // classmate's results.
+  const parentMode = !!cu && (cu.roles || [cu.role]).every(r => r === 'parent');
   const canEditHtComment = cu && (cu.roles || [cu.role]).some(r => ['ict_admin', 'head_teacher'].includes(r));
 
   // A class_teacher may only edit records for their own form class
@@ -167,7 +172,8 @@ document.addEventListener('DOMContentLoaded', async () => {
      POPULATE CLASS DROPDOWN
      -------------------------------------------- */
   function populateClassDropdown() {
-    classSelect.innerHTML = allClasses
+    const classes = parentMode ? [...new Set(allStudents.map(s => s.class_name))] : allClasses;
+    classSelect.innerHTML = classes
       .map(c => `<option value="${c}">${c}</option>`)
       .join('');
   }
@@ -178,7 +184,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function populatePupilDropdown() {
     const className = classSelect.value;
     const studentsInClass = allStudents
-      .filter(s => s.class_name === className)
+      .filter(s => parentMode || s.class_name === className)
       .sort((a, b) => a.full_name.localeCompare(b.full_name));
 
     pupilSelect.innerHTML = studentsInClass
@@ -220,7 +226,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // the Form Teacher and Head Teacher chose or wrote (comment library on
   // Class Review / the Head Teacher's Edit). An empty one prints blank.
   const escText = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const noCommentYet = hint =>
+  const noCommentYet = hint => parentMode ? '' :
     `<span class="no-print" style="color:#9ca3af;font-style:normal">No comment yet.${hint ? ' ' + hint : ''}</span>`;
 
   function ordinal(n) {
@@ -489,6 +495,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   async function renderReportCardInner() {
+    if (parentMode) { // the pupil picks the class (a family may have children in several)
+      const st = allStudents.find(x => x.admission_no === pupilSelect.value);
+      if (st) classSelect.value = st.class_name;
+    }
     const admissionNo = pupilSelect.value;
     const className = classSelect.value;
     const term = termSelect.value;
@@ -504,11 +514,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     const student = allStudents.find(s => s.admission_no === admissionNo);
     let summary, position, classSize;
     try {
-      await prefetchClass(className, term);
-      summary = await getResults(admissionNo, term);
-      ({ position, classSize } = await computeClassPosition(admissionNo, className, term));
+      if (parentMode) {
+        summary = await getResults(admissionNo, term);
+        const pos = await window.RCA_API.call(`/students/${encodeURIComponent(admissionNo)}/report-position?term=${term}`);
+        position = pos.position; classSize = pos.class_size;
+      } else {
+        await prefetchClass(className, term);
+        summary = await getResults(admissionNo, term);
+        ({ position, classSize } = await computeClassPosition(admissionNo, className, term));
+      }
     } catch (e) {
-      reportCardEl.innerHTML = `<p style="text-align:center;color:#dc2626;padding:2rem;">Could not load this report card: ${e.message}<br>Nothing has been lost — please wait a moment and select the pupil again.</p>`;
+      reportCardEl.innerHTML = `<p style="text-align:center;color:#dc2626;padding:2rem;">${parentMode ? escText(e.message) : `Could not load this report card: ${e.message}<br>Nothing has been lost — please wait a moment and select the pupil again.`}</p>`;
       return;
     }
     const isNursery = isNurseryClass(className);
@@ -815,11 +831,27 @@ document.addEventListener('DOMContentLoaded', async () => {
   populateClassDropdown();
   // Opened from Approvals ("Write Head Teacher comments"): ?class=…&term=…
   const qs = new URLSearchParams(location.search);
-  const defaultClass = (qs.get('class') && allClasses.includes(qs.get('class'))) ? qs.get('class')
+  const wantPupil = allStudents.find(s => s.admission_no === qs.get('pupil'));
+  const defaultClass = wantPupil ? wantPupil.class_name
+    : (qs.get('class') && allClasses.includes(qs.get('class'))) ? qs.get('class')
+    : parentMode ? (allStudents[0] || {}).class_name
     : (allClasses.find(c => c.startsWith('Basic')) || allClasses[0]);
   classSelect.value = defaultClass;
   if (['term1', 'term2', 'term3'].includes(qs.get('term'))) termSelect.value = qs.get('term');
   populatePupilDropdown();
+  if (wantPupil) pupilSelect.value = wantPupil.admission_no;
+  if (parentMode) {
+    document.body.classList.add('rc-parent-view');
+    printBtn.textContent = '⬇ Download / Print';
+    classSelect.closest('.form-group').style.display = 'none';
+    const top = document.createElement('div');
+    top.className = 'no-print';
+    top.style.cssText = 'display:block;margin:0 0 12px';
+    top.innerHTML = '<a href="parent-portal.html" class="btn btn-outline" style="display:inline-block">← Back to My Child\'s Portal</a>' +
+      '<p style="font-size:0.8rem;color:#6b7280;margin:8px 0 0">To keep a copy, press "Download / Print" and choose "Save as PDF".</p>';
+    const toolbar = document.querySelector('.picker-toolbar');
+    toolbar.parentNode.insertBefore(top, toolbar);
+  }
   renderReportCard();
 
 });

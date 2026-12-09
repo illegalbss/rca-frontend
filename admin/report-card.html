@@ -190,11 +190,14 @@
   <script src="../assets/js/admin/result-approvals.js"></script>
   <script src="../assets/js/admin/sample-teachers.js"></script>
   <script src="../assets/js/admin/sample-users.js"></script>
-  <!-- Role guard: only ict_admin and head_teacher can access report cards -->
+  <!-- Role guard: ict_admin and head_teacher; parents may open their own
+       child's card (from the parent portal) — the server only gives a
+       parent their own children's approved results. -->
   <script>
     (function() {
       var role = sessionStorage.getItem('rca_demo_role');
       if (!role) { window.location.href = 'login.html'; return; }
+      if (role === 'parent') return;
       if (role !== 'ict_admin' && role !== 'head_teacher') {
         // Redirect unauthorised users back to dashboard with a message
         sessionStorage.setItem('rca_access_denied', 'Report Cards are only accessible to the ICT Administrator and Head Teacher.');
