@@ -56,7 +56,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const info = statusInfo[record.status] || { label: record.status, tone: 'gray' };
 
       const canApprove = (userRoles.includes('head_teacher') || userRoles.includes('ict_admin')) && record.status === 'submitted';
-      const canReturn   = (userRoles.includes('head_teacher') || userRoles.includes('ict_admin')) && record.status === 'submitted';
+      // An approved class can be returned too (e.g. exam scores found missing after approval).
+      const canReturn   = (userRoles.includes('head_teacher') || userRoles.includes('ict_admin')) && ['submitted', 'approved'].includes(record.status);
 
       const card = document.createElement('div');
       card.className = 'card approval-card';
@@ -74,6 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ${record.missing_ft_comments ? `${record.missing_ft_comments} pupil${record.missing_ft_comments !== 1 ? 's' : ''} without a Form Teacher comment` : ''}${record.missing_ft_comments && record.missing_ht_comments ? ' &middot; ' : ''}${record.missing_ht_comments ? `${record.missing_ht_comments} without a Head Teacher comment` : ''}.
           These lines print blank on the report card.
         </p>` : ''}
+        ${(record.exam_gaps || []).length ? `<p style="margin:8px 0 0;padding:8px 12px;border-radius:8px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:0.8rem">&#9888; <strong>Missing exam scores</strong> in ${record.exam_gaps.length} subject${record.exam_gaps.length === 1 ? '' : 's'}: ${record.exam_gaps.map(g => `${String(g.subject).replace(/</g, '&lt;')} (${g.all ? 'all pupils' : g.count + ' pupil' + (g.count === 1 ? '' : 's')})`).join(', ')}.<br>Press <strong>Return for Correction</strong> so the teachers can add them${record.status === 'approved' ? ' — returning also hides these results from parents until approved again' : ''}.</p>` : ''}
         ${record.status === 'returned' ? `<p style="margin:8px 0 0;padding:8px 12px;border-radius:8px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:0.8rem">&#8617; Returned${record.returned_at ? ' on ' + new Date(record.returned_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''} — waiting for the form teacher to correct and submit again.${record.return_reason ? `<br><strong>Reason:</strong> ${String(record.return_reason).replace(/</g, "&lt;").replace(/>/g, "&gt;")}` : ''}</p>` : ''}
         <div class="approval-timeline">
           ${timelineItem('Submitted', record.status === 'returned' ? null : record.submitted_by_name, record.submitted_at)}
