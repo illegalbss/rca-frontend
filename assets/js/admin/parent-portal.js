@@ -1088,18 +1088,33 @@ document.addEventListener('DOMContentLoaded', async () => {
             </tr>`).join('')}
           </tbody>
         </table>
+        <div class="pp-rt-summary">
+          <div><span>Total Score</span><strong>${total} / ${scores.length * 100}</strong></div>
+          <div><span>Average</span><strong>${average}%</strong></div>
+          ${/^pre-?\s*nursery/i.test(child.class_name || '') ? '' : `<div><span id="ppPosLabel">Position</span><strong id="ppPos">…</strong></div>`}
         </div>
-        ${resultsData.comment ? `<p style="margin-top:14px;font-size:0.82rem;color:#374151"><strong>Class Teacher's Remark:</strong> "${escText(resultsData.comment)}"</p>` : ''}
-        ${resultsData.ht_comment ? `<p style="margin-top:8px;font-size:0.82rem;color:#374151"><strong>Head Teacher's Comment:</strong> "${escText(resultsData.ht_comment)}"</p>` : ''}
-        <div id="ppHtSig" style="margin-top:14px;display:none;text-align:right">
+        ${resultsData.comment || resultsData.ht_comment ? `<div class="pp-rt-remarks">
+          ${resultsData.comment ? `<p><strong>Class Teacher's Remark:</strong> "${escText(resultsData.comment)}"</p>` : ''}
+          ${resultsData.ht_comment ? `<p><strong>Head Teacher's Comment:</strong> "${escText(resultsData.ht_comment)}"</p>` : ''}
+        </div>` : ''}
+        <div id="ppHtSig" class="pp-rt-sig" style="display:none">
           <div style="display:inline-block;text-align:center;min-width:200px">
             <div class="pp-sig-img" style="border-bottom:1px solid #9ca3af;padding:0 8px"></div>
             <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#374151;margin-top:3px">Head Teacher's Signature</div>
             <div style="font-size:0.72rem;font-style:italic;color:#6b7280">Mrs. Ada Nwankwo</div>
           </div>
         </div>
+        </div>
         ${term === 'term3' ? `<div id="ppAnnual" style="margin-top:18px"><h4 style="margin:0 0 8px;font-family:var(--font-heading);color:var(--color-primary-dark)">End of Year Result</h4><p style="color:#9ca3af;font-size:0.82rem">Loading…</p></div>` : ''}
       `;
+      // Class position, worked out by the server (no classmate's results are sent).
+      if (document.getElementById('ppPos')) {
+        window.RCA_API.call(`/students/${encodeURIComponent(child.admission_no)}/report-position?term=${term}`).then(pos => {
+          const el = document.getElementById('ppPos'); if (!el) return;
+          const n = Number(pos.position), sf = n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th';
+          el.textContent = `${n}${sf} of ${pos.class_size}`;
+        }).catch(() => { const el = document.getElementById('ppPos'); if (el) el.parentNode.remove(); });
+      }
       // Approved results carry the Head Teacher's signature.
       window.RCA_htSignature?.().then(src => {
         const box = document.getElementById('ppHtSig');
