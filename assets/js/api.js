@@ -539,3 +539,13 @@
   console.log('RCA_API loaded — endpoint:', window.RCA_CONFIG?.API_URL || 'http://localhost:3000/api');
 
 })();
+
+/* The Head Teacher's signature for report cards — fetched once per page
+   from the server (logged-in users only; it is not a public file). */
+window.RCA_htSignature = (function () {
+  let p = null;
+  return function () {
+    if (!p) p = window.RCA_API.call('/settings/ht-signature').then(d => d && d.image || null).catch(() => { p = null; return null; });
+    return p;
+  };
+})();

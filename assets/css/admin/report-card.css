@@ -636,3 +636,6 @@
     flex-basis: 110px;
   }
 }
+
+/* Head Teacher's signature image sitting on the signing line. */
+.rc-ht-sig { max-height: 58px; max-width: 100%; object-fit: contain; margin-bottom: -6px; }

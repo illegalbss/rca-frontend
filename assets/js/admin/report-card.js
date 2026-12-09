@@ -640,7 +640,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <span class="rc-signature-label">Class Teacher's Signature</span>
           </div>
           <div class="rc-signature">
-            <div class="rc-signature-line"></div>
+            <div class="rc-signature-line" id="rcHtSig"></div>
             <span class="rc-signature-label">Head Teacher's Signature</span>
             <span class="rc-signature-name">Mrs. Ada Nwankwo</span>
           </div>
@@ -652,6 +652,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
       </div>
     `;
+
+    // The Head Teacher's signature goes on once the results are approved
+    // (her sign-off). The class teacher signs a printed copy by hand.
+    if (commentsLocked) window.RCA_htSignature?.().then(src => {
+      const box = document.getElementById('rcHtSig');
+      if (src && box) box.innerHTML = `<img src="${src}" alt="Head Teacher's signature" class="rc-ht-sig">`;
+    });
 
     document.getElementById('editHtCommentBtn')?.addEventListener('click', () => {
       const block = document.getElementById('htCommentBlock');

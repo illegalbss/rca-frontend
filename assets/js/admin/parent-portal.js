@@ -62,6 +62,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (token && window.RCA_CONFIG) {
       fetch(window.RCA_CONFIG.API_URL + '/auth/logout', { method: 'POST', keepalive: true, headers: { 'Authorization': 'Bearer ' + token } }).catch(() => {});
     }
+    if (window.RCA_pushOff) window.RCA_pushOff(token);
+    if (window.RCA_appBadge) window.RCA_appBadge(0);
     if (window.RCA_CONFIG?.clearSession) window.RCA_CONFIG.clearSession(); else sessionStorage.clear();
   });
 
@@ -1084,8 +1086,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         </table>
         ${resultsData.comment ? `<p style="margin-top:14px;font-size:0.82rem;color:#374151"><strong>Class Teacher's Remark:</strong> "${escText(resultsData.comment)}"</p>` : ''}
         ${resultsData.ht_comment ? `<p style="margin-top:8px;font-size:0.82rem;color:#374151"><strong>Head Teacher's Comment:</strong> "${escText(resultsData.ht_comment)}"</p>` : ''}
+        <div id="ppHtSig" style="margin-top:14px;display:none;text-align:right">
+          <div style="display:inline-block;text-align:center;min-width:200px">
+            <div class="pp-sig-img" style="border-bottom:1px solid #9ca3af;padding:0 8px"></div>
+            <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#374151;margin-top:3px">Head Teacher's Signature</div>
+            <div style="font-size:0.72rem;font-style:italic;color:#6b7280">Mrs. Ada Nwankwo</div>
+          </div>
+        </div>
         ${term === 'term3' ? `<div id="ppAnnual" style="margin-top:18px"><h4 style="margin:0 0 8px;font-family:var(--font-heading);color:var(--color-primary-dark)">End of Year Result</h4><p style="color:#9ca3af;font-size:0.82rem">Loading…</p></div>` : ''}
       `;
+      // Approved results carry the Head Teacher's signature.
+      window.RCA_htSignature?.().then(src => {
+        const box = document.getElementById('ppHtSig');
+        if (!src || !box) return;
+        box.querySelector('.pp-sig-img').innerHTML = `<img src="${src}" alt="Head Teacher's signature" style="height:52px;max-width:220px;object-fit:contain;margin-bottom:-6px">`;
+        box.style.display = '';
+      });
       // Third Term: the End of Year (cumulative) result as well.
       if (term === 'term3') {
         const box = document.getElementById('ppAnnual');
