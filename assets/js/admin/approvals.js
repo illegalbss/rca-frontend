@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.status === 422 && d.incomplete) {
         // Missing exam scores: show them, and only approve if the approver
         // is sure (e.g. a pupil was absent). Otherwise Return the class.
-        const lines = (d.score_gaps || []).map(g => `• ${g.subject}: ${g.count} pupil${g.count === 1 ? '' : 's'} without an exam score` +
+        const lines = (d.score_gaps || []).map(g => `• ${g.subject}: ` + (g.count === d.pupils ? 'no exam scores yet (all pupils)' : `${g.count} pupil${g.count === 1 ? '' : 's'} without an exam score`) +
           (g.count <= 4 ? ` (${g.pupils.join(', ')})` : '')).join('\n');
         const ok = confirm(`${d.error}\n\n${lines}\n\nBest: press Cancel, then "Return" the class so the teachers can add the missing scores.\n\nApprove anyway and show these results to parents?`);
         if (!ok) return false;
