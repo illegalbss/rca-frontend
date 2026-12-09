@@ -795,4 +795,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   else if (roles.includes('accountant'))    renderAccountant();
   else                                      renderHeadTeacher();
 
+  // Programme of Events (every staff dashboard): the special days of the
+  // term programme from today on — tests, open day, sports, exams…
+  if (mainEl && window.RCA_programmeEvents) {
+    const wrap = document.createElement('div');
+    wrap.className = 'dash-grid-2';
+    wrap.style.marginTop = '20px';
+    wrap.innerHTML = card('Programme of Events — This Term', '<div id="dashProgrammeStaff"></div>', { label: 'Full programme', href: 'school-programme.html' });
+    mainEl.appendChild(wrap);
+    window.RCA_programmeEvents(document.getElementById('dashProgrammeStaff'), { limit: 5 });
+  }
+
 });

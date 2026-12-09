@@ -1363,11 +1363,29 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (dashAnn) {
       dashAnn.innerHTML = '<p style="color:#9ca3af;font-size:0.82rem">Loading…</p>';
-      const items = (await getParentAnnouncements()).slice(0, 3);
+      // Newsletters have their own small card (latest one only), so they
+      // don't fill up the announcements box.
+      const all = await getParentAnnouncements();
+      const items = all.filter(a => a.type !== 'newsletter').slice(0, 3);
       dashAnn.innerHTML = items.length
         ? items.map(announcementCardHtml).join('')
         : '<p style="color:#9ca3af;font-size:0.82rem">No recent announcements.</p>';
+      const nlBox = document.getElementById('dashNewsletter');
+      if (nlBox) {
+        const nl = all.find(a => a.type === 'newsletter');
+        nlBox.innerHTML = nl
+          ? `<div style="border-left:4px solid #047857;background:#f0fdf4;border-radius:8px;padding:12px 16px">
+              <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px">
+                <strong style="font-size:0.88rem;color:#111827">📰 ${escText(nl.title)}</strong>
+                <span style="font-size:0.7rem;color:#9ca3af;white-space:nowrap">${new Date(nl.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>
+              </div>
+              <p style="font-size:0.8rem;color:#374151;line-height:1.5;margin:0 0 8px">${plainTextPreview(nl.body, 140)}</p>
+              <button type="button" onclick="showAnnouncementModal(${Number(nl.id)})" style="background:none;border:0;padding:0;font-size:0.78rem;font-weight:700;color:#047857;cursor:pointer">Read full newsletter →</button>
+            </div>`
+          : '<p style="color:#9ca3af;font-size:0.82rem">No newsletter yet.</p>';
+      }
     }
+    window.RCA_programmeEvents?.(document.getElementById('dashProgramme'), { limit: 4 });
 
     if (dashEvt) {
       dashEvt.innerHTML = '<p style="color:#9ca3af;font-size:0.82rem">Loading…</p>';
