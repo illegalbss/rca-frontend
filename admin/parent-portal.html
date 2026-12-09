@@ -18,6 +18,32 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="RCA School">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <!-- "Preview as parent" (ICT Admin, from Parent Accounts): the view-only
+       pass arrives in the address after # (never sent to the server) and is
+       kept only in this tab. -->
+  <script>
+    (function () {
+      var m = location.hash.match(/^#preview=(.+)$/);
+      if (m) {
+        try {
+          var d = JSON.parse(decodeURIComponent(m[1]));
+          sessionStorage.setItem('rca_token', d.token);
+          sessionStorage.setItem('rca_user_data', JSON.stringify(d.user));
+          sessionStorage.setItem('rca_demo_role', 'parent');
+          sessionStorage.setItem('rca_preview', d.user.preview_child || '1');
+        } catch (e) { /* ignore a broken link */ }
+        history.replaceState(null, '', location.pathname);
+      }
+      if (sessionStorage.getItem('rca_preview')) {
+        document.addEventListener('DOMContentLoaded', function () {
+          var b = document.createElement('div');
+          b.style.cssText = 'position:sticky;top:0;z-index:2000;background:#1e3a8a;color:#fff;font:600 13px/1.4 Inter,sans-serif;padding:8px 12px;text-align:center';
+          b.textContent = '👁 Parent preview (view only) — ' + (sessionStorage.getItem('rca_preview') !== '1' ? sessionStorage.getItem('rca_preview') + '. ' : '') + 'Close this tab when done.';
+          document.body.insertBefore(b, document.body.firstChild);
+        });
+      }
+    })();
+  </script>
   <script src="/assets/js/pwa.js" defer></script>
 </head>
 <body>
