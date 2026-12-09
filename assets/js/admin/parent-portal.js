@@ -1075,18 +1075,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div style="margin-bottom:14px;text-align:center">
           <a class="btn btn-primary" id="ppFullReport" href="report-card.html?pupil=${encodeURIComponent(child.admission_no)}&term=${term}" style="display:inline-block;padding:10px 18px;font-weight:700">📄 View full report card (download / print)</a>
         </div>
-        <table class="data-table" style="width:100%">
-          <thead><tr><th>Subject</th><th>CA (/40)</th><th>Exam (/60)</th><th>Total (/100)</th><th>Grade</th></tr></thead>
+        <div class="pp-result-wrap">
+        <table class="pp-result-table">
+          <thead><tr><th>Subject</th><th>CA<small>/40</small></th><th>Exam<small>/60</small></th><th>Total<small>/100</small></th><th>Grade</th></tr></thead>
           <tbody>
             ${scores.map(s => `<tr>
-              <td>${s.subject_name || s.subject_id}</td>
+              <td class="pp-rt-subject">${escText(s.subject_name || s.subject_id)}</td>
               <td>${Number(s.ca_total)}</td>
               <td>${Number(s.exam)}</td>
-              <td><strong>${Number(s.final_score)}</strong></td>
-              <td>${s.grade}</td>
+              <td class="pp-rt-total">${Number(s.final_score)}</td>
+              <td><span class="pp-rt-grade pp-rt-grade-${escText(s.grade)}">${escText(s.grade)}</span></td>
             </tr>`).join('')}
           </tbody>
         </table>
+        </div>
         ${resultsData.comment ? `<p style="margin-top:14px;font-size:0.82rem;color:#374151"><strong>Class Teacher's Remark:</strong> "${escText(resultsData.comment)}"</p>` : ''}
         ${resultsData.ht_comment ? `<p style="margin-top:8px;font-size:0.82rem;color:#374151"><strong>Head Teacher's Comment:</strong> "${escText(resultsData.ht_comment)}"</p>` : ''}
         <div id="ppHtSig" style="margin-top:14px;display:none;text-align:right">
