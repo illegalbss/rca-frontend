@@ -265,7 +265,7 @@ document.querySelectorAll('.gallery-filter-btn').forEach(btn => {
     eventsList.innerHTML = upcoming.map(ev => {
       const d = new Date(ev.event_date);
       return `
-        <div class="event-item reveal">
+        <div class="event-item">
           <div class="event-date-badge">
             <span class="event-day">${d.getDate()}</span>
             <span class="event-month">${months[d.getMonth()]}</span>
