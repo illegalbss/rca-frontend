@@ -1067,42 +1067,85 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const total = scores.reduce((sum, s) => sum + Number(s.final_score || 0), 0);
       const average = (total / scores.length).toFixed(1);
+      // Same bands and words as the printed report card (Pre-Nursery uses
+      // its gentler words and shows no position).
+      const preNursery = /^pre-?\s*nursery/i.test(child.class_name || '');
+      const gradeOf = v => v >= 70 ? 'A' : v >= 60 ? 'B' : v >= 50 ? 'C' : v >= 45 ? 'D' : v >= 40 ? 'E' : 'F';
+      const WORDS = preNursery
+        ? { A: 'Excellent', B: 'Very Good', C: 'Good', D: 'Fair', E: 'Developing', F: 'Still Growing' }
+        : { A: 'Excellent', B: 'Very Good', C: 'Good', D: 'Pass', E: 'Weak Pass', F: 'Fail' };
+      const overall = gradeOf(Number(average));
+      const gBadge = g => `<span class="pr-grade pr-grade-${escText(g)}">${escText(g)}</span>`;
 
       content.innerHTML = `
-        <div style="margin-bottom:14px;text-align:center">
-          <span style="background:var(--color-primary);color:#fff;padding:6px 16px;border-radius:20px;font-size:0.85rem;font-weight:700">Average: ${average}%</span>
+        <div class="pr-head">
+          <div>
+            <div class="pr-name">${escText(child.full_name)}</div>
+            <div class="pr-sub">${escText(child.class_name)} · ${TERM_LABELS[term]}</div>
+          </div>
+          <span class="pr-chip">✓ Approved</span>
         </div>
-        <div style="margin-bottom:14px;text-align:center">
-          <a class="btn btn-primary" id="ppFullReport" href="report-card.html?pupil=${encodeURIComponent(child.admission_no)}&term=${term}" style="display:inline-block;padding:10px 18px;font-weight:700">📄 View full report card (download / print)</a>
+
+        <div class="pr-stats">
+          <div class="pr-stat"><span class="pr-stat-num">${average}%</span><span class="pr-stat-label">Average</span></div>
+          <div class="pr-stat"><span class="pr-stat-num">${gBadge(overall)}</span><span class="pr-stat-label">${WORDS[overall]}</span></div>
+          ${preNursery ? '' : '<div class="pr-stat"><span class="pr-stat-num" id="prPosition">…</span><span class="pr-stat-label" id="prPositionLabel">Position</span></div>'}
+          <div class="pr-stat"><span class="pr-stat-num">${scores.length}</span><span class="pr-stat-label">Subjects</span></div>
         </div>
-        <table class="data-table" style="width:100%">
-          <thead><tr><th>Subject</th><th>CA (/40)</th><th>Exam (/60)</th><th>Total (/100)</th><th>Grade</th></tr></thead>
-          <tbody>
-            ${scores.map(s => `<tr>
-              <td>${s.subject_name || s.subject_id}</td>
-              <td>${Number(s.ca_total)}</td>
-              <td>${Number(s.exam)}</td>
-              <td><strong>${Number(s.final_score)}</strong></td>
-              <td>${s.grade}</td>
-            </tr>`).join('')}
-          </tbody>
-        </table>
-        ${resultsData.comment ? `<p style="margin-top:14px;font-size:0.82rem;color:#374151"><strong>Class Teacher's Remark:</strong> "${escText(resultsData.comment)}"</p>` : ''}
-        ${resultsData.ht_comment ? `<p style="margin-top:8px;font-size:0.82rem;color:#374151"><strong>Head Teacher's Comment:</strong> "${escText(resultsData.ht_comment)}"</p>` : ''}
-        <div id="ppHtSig" style="margin-top:14px;display:none;text-align:right">
-          <div style="display:inline-block;text-align:center;min-width:200px">
-            <div class="pp-sig-img" style="border-bottom:1px solid #9ca3af;padding:0 8px"></div>
-            <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#374151;margin-top:3px">Head Teacher's Signature</div>
-            <div style="font-size:0.72rem;font-style:italic;color:#6b7280">Mrs. Ada Nwankwo</div>
+
+        <a class="pr-report-btn" id="ppFullReport" href="report-card.html?pupil=${encodeURIComponent(child.admission_no)}&term=${term}">📄 View full report card <small>download / print</small></a>
+
+        <div class="pr-card">
+          <div class="pr-card-title">Subjects</div>
+          <div class="pr-subjects">
+            ${scores.map(s => {
+              const t = Number(s.final_score) || 0;
+              const g = s.grade || gradeOf(t);
+              return `<div class="pr-subject">
+                <div class="pr-subject-main">
+                  <div class="pr-subject-name">${escText(s.subject_name || s.subject_id)}</div>
+                  <div class="pr-subject-parts">CA <b>${Number(s.ca_total) || 0}</b>/40 · Exam <b>${Number(s.exam) || 0}</b>/60</div>
+                  <div class="pr-bar"><span class="pr-bar-${escText(g)}" style="width:${Math.max(0, Math.min(100, t))}%"></span></div>
+                </div>
+                <div class="pr-subject-total"><strong>${t}</strong><small>/100</small></div>
+                ${gBadge(g)}
+              </div>`;
+            }).join('')}
           </div>
         </div>
-        ${term === 'term3' ? `<div id="ppAnnual" style="margin-top:18px"><h4 style="margin:0 0 8px;font-family:var(--font-heading);color:var(--color-primary-dark)">End of Year Result</h4><p style="color:#9ca3af;font-size:0.82rem">Loading…</p></div>` : ''}
+
+        ${resultsData.comment || resultsData.ht_comment ? `<div class="pr-card">
+          ${resultsData.comment ? `<div class="pr-remark"><div class="pr-remark-label">Class Teacher's Remark</div><p>“${escText(resultsData.comment)}”</p></div>` : ''}
+          ${resultsData.ht_comment ? `<div class="pr-remark pr-remark-ht"><div class="pr-remark-label">Head Teacher's Comment</div><p>“${escText(resultsData.ht_comment)}”</p></div>` : ''}
+          <div id="ppHtSig" class="pr-sig" style="display:none">
+            <div class="pp-sig-img"></div>
+            <div class="pr-sig-label">Head Teacher's Signature</div>
+            <div class="pr-sig-name">Mrs. Ada Nwankwo</div>
+          </div>
+        </div>` : `<div class="pr-card"><div id="ppHtSig" class="pr-sig" style="display:none">
+            <div class="pp-sig-img"></div>
+            <div class="pr-sig-label">Head Teacher's Signature</div>
+            <div class="pr-sig-name">Mrs. Ada Nwankwo</div>
+          </div></div>`}
+
+        <p class="pr-key">Grades: <b>A</b> 70–100 ${WORDS.A} · <b>B</b> 60–69 ${WORDS.B} · <b>C</b> 50–59 ${WORDS.C} · <b>D</b> 45–49 ${WORDS.D} · <b>E</b> 40–44 ${WORDS.E} · <b>F</b> 0–39 ${WORDS.F}</p>
+        ${term === 'term3' ? `<div id="ppAnnual" class="pr-card"><h4 style="margin:0 0 8px;font-family:var(--font-heading);color:var(--color-primary-dark)">End of Year Result</h4><p style="color:#9ca3af;font-size:0.82rem">Loading…</p></div>` : ''}
       `;
+      // Class position (worked out by the school's server; no classmate's results are sent).
+      if (!preNursery) {
+        window.RCA_API.call(`/students/${encodeURIComponent(child.admission_no)}/report-position?term=${term}`).then(pos => {
+          const el = document.getElementById('prPosition'), lb = document.getElementById('prPositionLabel');
+          if (!el) return;
+          const n = Number(pos.position), sfx = n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th';
+          el.textContent = n + sfx;
+          if (lb) lb.textContent = `Position (of ${pos.class_size})`;
+        }).catch(() => { const st = document.getElementById('prPosition'); if (st) st.closest('.pr-stat').remove(); });
+      }
       // Approved results carry the Head Teacher's signature.
       window.RCA_htSignature?.().then(src => {
         const box = document.getElementById('ppHtSig');
         if (!src || !box) return;
-        box.querySelector('.pp-sig-img').innerHTML = `<img src="${src}" alt="Head Teacher's signature" style="height:52px;max-width:220px;object-fit:contain;margin-bottom:-6px">`;
+        box.querySelector('.pp-sig-img').innerHTML = `<img src="${src}" alt="Head Teacher's signature">`;
         box.style.display = '';
       });
       // Third Term: the End of Year (cumulative) result as well.
