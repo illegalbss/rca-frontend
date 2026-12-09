@@ -361,7 +361,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div class="rc-attendance-cell">
               <span class="rc-attendance-label">${label}</span>
               <span class="rc-attendance-value">${value}</span>
-              ${from ? `<span class="no-print" style="font-size:0.62rem;color:#9ca3af">${FROM[from]}</span>` : ''}
+              ${from && !parentMode ? `<span class="no-print" style="font-size:0.62rem;color:#9ca3af">${FROM[from]}</span>` : ''}
             </div>
           `).join('')}
         </div>
