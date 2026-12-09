@@ -801,7 +801,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const wrap = document.createElement('div');
     wrap.className = 'dash-grid-2';
     wrap.style.marginTop = '20px';
-    wrap.innerHTML = card('Programme of Events — This Term', '<div id="dashProgrammeStaff"></div>', { label: 'Full programme', href: 'school-programme.html' });
+    wrap.innerHTML = card('Programme of Events — Coming Up', '<div id="dashProgrammeStaff"></div>', { label: 'Full programme', href: 'school-programme.html' });
     mainEl.appendChild(wrap);
     window.RCA_programmeEvents(document.getElementById('dashProgrammeStaff'), { limit: 5 });
   }
