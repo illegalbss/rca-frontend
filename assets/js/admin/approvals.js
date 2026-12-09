@@ -113,8 +113,24 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       await window.RCA_API.updateApproval(id, 'approve');
     } catch (e) {
-      alert('Could not approve: ' + e.message);
-      return false;
+      const d = e.data || {};
+      if (e.status === 422 && d.incomplete) {
+        // Missing exam scores: show them, and only approve if the approver
+        // is sure (e.g. a pupil was absent). Otherwise Return the class.
+        const lines = (d.score_gaps || []).map(g => `• ${g.subject}: ${g.count} pupil${g.count === 1 ? '' : 's'} without an exam score` +
+          (g.count <= 4 ? ` (${g.pupils.join(', ')})` : '')).join('\n');
+        const ok = confirm(`${d.error}\n\n${lines}\n\nBest: press Cancel, then "Return" the class so the teachers can add the missing scores.\n\nApprove anyway and show these results to parents?`);
+        if (!ok) return false;
+        try {
+          await window.RCA_API.call(`/approvals/${id}`, { method: 'PATCH', body: { action: 'approve', force: true } });
+        } catch (e2) {
+          alert('Could not approve: ' + e2.message);
+          return false;
+        }
+      } else {
+        alert('Could not approve: ' + e.message);
+        return false;
+      }
     }
     const record = records.find(r => String(r.id) === String(id));
     if (window.logActivity) window.logActivity('approve', `Results approved: ${record?.class_name} — ${term}`, 'approvals');

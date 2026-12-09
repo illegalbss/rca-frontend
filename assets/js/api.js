@@ -85,6 +85,7 @@
       const e = new Error(err.error || "API error");
       e.status = res.status;
       e.code = err.code;
+      e.data = err;
       if (res.status === 403 && err.code === 'PASSWORD_CHANGE_REQUIRED') passwordChangeRequired();
       throw e;
     }

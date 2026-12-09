@@ -187,17 +187,36 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  function isAdminUser() {
+    const u = window.CURRENT_USER || {}; const r = u.roles || [u.role];
+    return r.includes('ict_admin') || r.includes('head_teacher');
+  }
   function showMissing(check, className) {
     const ov = document.createElement('div');
     ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:12px';
     const rows = (check.problems || []).map(p => `<li style="margin:0 0 8px"><strong>${esc(p.name)}</strong><br><span style="color:#b91c1c;font-size:.85rem">Missing: ${p.missing.map(esc).join('; ')}</span></li>`).join('');
+    const gaps = check.score_gaps || [];
+    const gapRows = gaps.map(g => `<li style="margin:0 0 8px"><strong>${esc(g.subject)}</strong> — exam score missing for ${g.count} pupil${g.count === 1 ? '' : 's'}<br><span style="color:#b91c1c;font-size:.85rem">${g.pupils.slice(0, 8).map(esc).join(', ')}${g.count > 8 ? ', …' : ''}</span></li>`).join('');
+    const gapBlock = gaps.length ? `<div style="padding:10px 18px 0;font-size:.85rem;color:#475569">These subjects are not finished. Ask the subject teacher to enter the exam scores in Score Entry, then submit again:</div><ol style="padding:8px 18px 6px 36px;margin:0">${gapRows}</ol>` : '';
+    const forceBtn = gaps.length && !(check.problems || []).length && isAdminUser() ? '<button class="btn btn-outline" type="button" data-force style="margin-right:8px">Submit anyway</button>' : '';
     ov.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:560px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.3)">
         <div style="padding:16px 18px;border-bottom:1px solid #e5e7eb"><h3 style="margin:0;font-size:1.05rem">${esc(className)} can't be submitted yet</h3>
-          <p style="margin:6px 0 0;font-size:.85rem;color:#475569">${check.error ? esc(check.error) : `${check.problems.length} of ${check.pupils} pupil${check.pupils === 1 ? '' : 's'} still need the items below. Complete them, then submit again.`}</p></div>
-        <ol style="overflow:auto;padding:14px 18px 6px 36px;margin:0">${rows}</ol>
-        <div style="padding:12px 18px;border-top:1px solid #e5e7eb;text-align:right"><button class="btn btn-primary" type="button">OK</button></div>
+          <p style="margin:6px 0 0;font-size:.85rem;color:#475569">${check.error ? esc(check.error) : (check.problems || []).length ? `${check.problems.length} of ${check.pupils} pupil${check.pupils === 1 ? '' : 's'} still need the items below. Complete them, then submit again.` : 'Every pupil has a comment and behaviour/record — only scores are missing.'}</p></div>
+        <div style="overflow:auto">${rows ? `<ol style="padding:14px 18px 6px 36px;margin:0">${rows}</ol>` : ''}${gapBlock}</div>
+        <div style="padding:12px 18px;border-top:1px solid #e5e7eb;text-align:right">${forceBtn}<button class="btn btn-primary" type="button" data-ok>OK</button></div>
       </div>`;
-    ov.querySelector('button').addEventListener('click', () => ov.remove());
+    ov.querySelector('[data-ok]').addEventListener('click', () => ov.remove());
+    ov.querySelector('[data-force]')?.addEventListener('click', async () => {
+      if (!confirm(`Submit ${className} even though some exam scores are missing?
+
+Only do this if the pupils were truly absent for those exams.`)) return;
+      ov.remove();
+      try {
+        await window.RCA_API.call('/scores/submit', { method: 'POST', body: { class_name: className, term: termSelect.value, force: true } });
+        alert(`${className} results submitted for approval.`);
+      } catch (e) { alert('Could not submit: ' + e.message); }
+      await renderApprovalBanner();
+    });
     ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
     document.body.appendChild(ov);
   }
@@ -209,7 +228,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const check = await window.RCA_API.call(`/scores/readiness?class_name=${encodeURIComponent(className)}&term=${term}`);
       if (!check.ready) { showMissing(check, className); return; }
       const warn = (check.warnings || []).length ? '\n\n⚠ Please check:\n• ' + check.warnings.slice(0, 12).join('\n• ') : '';
-      if (!confirm(`Submit ${className} results (${check.pupils} pupils) for approval?\n\nAll comments and behaviour ratings are done.${warn}\n\nAfter submitting, scores are locked until the Head Teacher / ICT Admin approves or returns them.`)) return;
+      if (!confirm(`Submit ${className} results (${check.pupils} pupils) for approval?\n\nAll comments, behaviour ratings and exam scores are done.${warn}\n\nAfter submitting, scores are locked until the Head Teacher / ICT Admin approves or returns them.`)) return;
       await window.RCA_API.call('/scores/submit', { method: 'POST', body: { class_name: className, term } });
       alert(`${className} results submitted for approval.`);
     } catch (e) {
