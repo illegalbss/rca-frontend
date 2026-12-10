@@ -246,38 +246,57 @@ document.querySelectorAll('.gallery-filter-btn').forEach(btn => {
    so an admin-created event never actually appeared here.
    ============================================ */
 (async function loadHomepageEvents() {
-  const eventsList = document.getElementById('homepageEventsList');
-  if (!eventsList) return;
+  const box = document.getElementById('homepageEventsList');
+  if (!box) return;
+  const apiUrl = window.RCA_CONFIG?.API_URL || 'http://localhost:3000/api';
+  const msg = t => { box.innerHTML = `<p style="color:rgba(255,255,255,0.6);font-size:0.9rem;text-align:center;padding:20px">${t}</p>`; };
 
-  try {
-    const apiUrl = window.RCA_CONFIG?.API_URL || 'http://localhost:3000/api';
-    const res = await fetch(`${apiUrl}/public/events`);
-    if (!res.ok) throw new Error('Request failed');
-    const data = await res.json();
-    const upcoming = (data.events || []).slice(0, 5);
+  // The ONE next thing coming up, from events + School Calendar
+  // (/public/events) and the term Programme of Events (/public/programme-events).
+  const [ev, pr] = await Promise.all([
+    fetch(`${apiUrl}/public/events`).then(r => r.ok ? r.json() : { events: [] }).catch(() => ({ events: [] })),
+    fetch(`${apiUrl}/public/programme-events`).then(r => r.ok ? r.json() : { events: [] }).catch(() => ({ events: [] }))
+  ]);
+  const day = d => String(d || '').slice(0, 10);
+  const lagosToday = new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 10);
+  const today = pr.today || lagosToday;
+  const all = [
+    ...(ev.events || []).map(e => ({ title: e.title, start: day(e.event_date), end: day(e.end_date || e.event_date), time: e.time || '', place: e.location || '', note: e.description || '', kind: 'School Event' })),
+    ...(pr.events || []).map(e => ({ title: e.title, start: e.start_date, end: e.end_date, time: e.time || '', place: '', note: '', kind: { exam: 'Test / Exam', holiday: 'Holiday', sports: 'Sports', special: 'Special Day', closing: 'Closing' }[e.type] || 'Programme' }))
+  ].filter(e => e.start && e.end >= today).sort((a, b) => a.start.localeCompare(b.start));
+  const next = all[0];
+  if (!next) { msg('No upcoming events at this time.'); return; }
 
-    if (upcoming.length === 0) {
-      eventsList.innerHTML = '<p style="color:rgba(255,255,255,0.6);font-size:0.9rem;text-align:center;padding:20px">No upcoming events at this time.</p>';
-      return;
-    }
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const [y, m, d] = next.start.split('-').map(Number);
+  const [, m2, d2] = next.end.split('-').map(Number);
+  const days = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(...today.split('-').map((v, i) => i === 1 ? v - 1 : +v))) / 86400000);
+  const when = next.start <= today ? 'Happening today!' : days === 1 ? 'Tomorrow' : `In ${days} days`;
+  const Mon = i => MONTHS[i].charAt(0) + MONTHS[i].slice(1).toLowerCase();
+  const range = next.start === next.end ? '' : ` – ${d2} ${Mon(m2 - 1)}`;
+  const weekday = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
 
-    const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-    eventsList.innerHTML = upcoming.map(ev => {
-      const d = new Date(ev.event_date);
-      return `
-        <div class="event-item">
-          <div class="event-date-badge">
-            <span class="event-day">${d.getDate()}</span>
-            <span class="event-month">${months[d.getMonth()]}</span>
-          </div>
-          <div class="event-info">
-            <h4>${ev.title}</h4>
-            <p>${ev.time ? ev.time + ' — ' : ''}${ev.location || ''}${ev.description ? (ev.location ? ' · ' : '') + ev.description : ''}</p>
-          </div>
-          <span class="event-tag">Event</span>
-        </div>`;
-    }).join('');
-  } catch(e) {
-    eventsList.innerHTML = '<p style="color:rgba(255,255,255,0.6);font-size:0.9rem;text-align:center;padding:20px">Check back for upcoming events.</p>';
-  }
+  box.innerHTML = `
+    <article class="rca-spot" aria-live="polite">
+      <div class="rca-spot-glow" aria-hidden="true"></div>
+      <div class="rca-spot-date">
+        <span class="rca-spot-day">${d}</span>
+        <span class="rca-spot-month">${MONTHS[m - 1]}</span>
+      </div>
+      <div class="rca-spot-body">
+        <span class="rca-spot-badge"><span class="rca-spot-dot"></span>Coming up · ${esc(when)}</span>
+        <h3 class="rca-spot-title">${esc(next.title)}</h3>
+        <p class="rca-spot-meta">${weekday}, ${d} ${Mon(m - 1)}${range}${next.time ? ' · ' + esc(next.time) : ''}${next.place ? ' · ' + esc(next.place) : ''}</p>
+        ${next.note ? `<p class="rca-spot-note">${esc(next.note)}</p>` : ''}
+        <span class="rca-spot-kind">${esc(next.kind)}</span>
+      </div>
+    </article>`;
+
+  // Pop in when it scrolls into view.
+  const card = box.querySelector('.rca-spot');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { card.classList.add('in'); io.disconnect(); } }), { threshold: 0.3 });
+    io.observe(card);
+  } else card.classList.add('in');
 })();

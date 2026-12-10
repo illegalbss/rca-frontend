@@ -416,13 +416,13 @@
       <div class="divider center"></div>
     </div>
 
-    <div class="events-list" id="homepageEventsList">
+    <div id="homepageEventsList" class="rca-spot-wrap">
       <p style="color:rgba(255,255,255,0.6);font-size:0.9rem;text-align:center;padding:20px">Loading events...</p>
     </div>
-
-    <h3 style="color:#fff;text-align:center;font-family:var(--font-heading);margin:40px 0 6px">Programme of Events <span style="color:var(--color-secondary)">— Coming Up</span></h3>
-    <p style="color:rgba(255,255,255,0.7);text-align:center;font-size:0.9rem;margin:0 0 18px">Tests, open days, sports, holidays and exams in our term programme.</p>
-    <div class="events-list" id="homepageProgramme"></div>
+    <div style="text-align:center;margin-top:18px">
+      <a href="news-events.html" style="color:var(--color-secondary-light,#f5d77a);font-weight:600;font-size:0.92rem;text-decoration:none">See all events &rarr;</a>
+    </div>
+  </div>
     </section>
 
 <!-- ============================================================
@@ -636,8 +636,6 @@
 <button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/main.js"></script>
-<script src="assets/js/programme-events.js"></script>
-<script>window.RCA_programmeEvents(document.getElementById('homepageProgramme'), { limit: 5, variant: 'home' });</script>
 <script>
   // Populate the pupils/staff stat cards from the real database — no
   // login required, this hits a public, unauthenticated stats endpoint.

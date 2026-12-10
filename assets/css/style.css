@@ -293,3 +293,42 @@ h1, h2, h3, h4, h5, h6 {
   .section-title { font-size: var(--fs-xl); }
   .section-subtitle { font-size: var(--fs-base); }
 }
+
+/* ===== Homepage: the ONE next event, popping in ===== */
+.rca-spot-wrap { max-width: 760px; margin: 0 auto; }
+.rca-spot { position: relative; display: flex; align-items: center; gap: 28px; padding: 30px 34px; border-radius: 22px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04)); border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.25); overflow: hidden; isolation: isolate;
+  opacity: 0; transform: translateY(40px) scale(0.85); }
+.rca-spot.in { animation: rcaSpotPop 0.9s cubic-bezier(.2,1.4,.4,1) forwards; }
+.rca-spot-glow { position: absolute; inset: -2px; border-radius: inherit; z-index: -1; padding: 2px;
+  background: conic-gradient(from var(--rca-ang, 0deg), transparent 0 60%, var(--color-secondary, #c9960c) 75%, transparent 90%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: rcaSpotSpin 4s linear infinite; }
+@property --rca-ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.rca-spot-date { flex: none; width: 104px; height: 112px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, var(--color-secondary, #c9960c), #e8b931); color: #4a0a12; box-shadow: 0 10px 24px rgba(201,150,12,0.35);
+  animation: rcaSpotFloat 3.2s ease-in-out infinite; }
+.rca-spot-day { font-family: var(--font-heading); font-size: 2.6rem; font-weight: 800; line-height: 1; }
+.rca-spot-month { font-weight: 700; letter-spacing: .12em; font-size: 0.85rem; margin-top: 4px; }
+.rca-spot-body { min-width: 0; color: #fff; }
+.rca-spot-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+  color: #4a0a12; background: #fde68a; border-radius: 999px; padding: 5px 12px; }
+.rca-spot-dot { width: 8px; height: 8px; border-radius: 50%; background: #b91c1c; box-shadow: 0 0 0 0 rgba(185,28,28,.6); animation: rcaSpotPulse 1.6s ease-out infinite; }
+.rca-spot-title { font-family: var(--font-heading); font-size: 1.7rem; line-height: 1.2; margin: 12px 0 6px; color: #fff; }
+.rca-spot-meta { margin: 0; color: rgba(255,255,255,0.82); font-size: 0.95rem; }
+.rca-spot-note { margin: 8px 0 0; color: rgba(255,255,255,0.7); font-size: 0.88rem; }
+.rca-spot-kind { display: inline-block; margin-top: 12px; font-size: 0.72rem; font-weight: 700; color: var(--color-secondary-light, #f5d77a);
+  border: 1px solid rgba(245,215,122,0.5); border-radius: 999px; padding: 3px 10px; }
+@keyframes rcaSpotPop { 0% { opacity: 0; transform: translateY(40px) scale(0.85); } 100% { opacity: 1; transform: none; } }
+@keyframes rcaSpotSpin { to { --rca-ang: 360deg; } }
+@keyframes rcaSpotFloat { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+@keyframes rcaSpotPulse { 0% { box-shadow: 0 0 0 0 rgba(185,28,28,.6); } 100% { box-shadow: 0 0 0 12px rgba(185,28,28,0); } }
+@media (max-width: 600px) {
+  .rca-spot { flex-direction: column; text-align: center; gap: 18px; padding: 26px 20px; }
+  .rca-spot-title { font-size: 1.35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rca-spot, .rca-spot.in { opacity: 1; transform: none; animation: none; }
+  .rca-spot-glow, .rca-spot-date, .rca-spot-dot { animation: none; }
+}
