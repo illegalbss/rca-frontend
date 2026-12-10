@@ -528,8 +528,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!parts.length) return null;
       const sum = k => parts.reduce((s, p) => s + Number(p[k] || 0), 0);
       const out = { by_class: [] };
-      ['total_expected', 'total_paid', 'total_outstanding', 'paid_count', 'partial_count', 'unpaid_count', 'total_records']
+      ['total_expected', 'total_paid', 'total_outstanding', 'paid_count', 'partial_count', 'unpaid_count', 'total_records',
+       'lesson_pupils', 'lesson_expected', 'lesson_collected', 'lesson_outstanding', 'lesson_paid_count']
         .forEach(k => { out[k] = sum(k); });
+      out.lesson_fee_rate = Math.max(...parts.map(p => Number(p.lesson_fee_rate || 0)));
       out.collection_rate = out.total_expected > 0 ? Math.round(out.total_paid / out.total_expected * 100) : 0;
       parts.forEach(p => out.by_class.push(...(p.by_class || [])));
       return out;
@@ -608,6 +610,38 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>`;
     }).join('');
 
+    /* Lesson money, separated out of the termly bill (worked out by the
+       server: counted once a pupil's whole bill is paid). */
+    const lessonByClass = {};
+    byClass.forEach(c => {
+      const k = feeClass(c.class_name);
+      const o = lessonByClass[k] = lessonByClass[k] || { pupils: 0, expected: 0, collected: 0 };
+      o.pupils += Number(c.lesson_pupils || 0);
+      o.expected += Number(c.lesson_expected || 0);
+      o.collected += Number(c.lesson_collected || 0);
+    });
+    const lessonRows = Object.entries(lessonByClass)
+      .filter(([, v]) => v.pupils > 0)
+      .sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }))
+      .map(([cls, v]) => `<tr><td>${cls}</td><td style="text-align:center">${v.pupils}</td>
+        <td style="text-align:right">${fmt(v.expected)}</td><td style="text-align:right;color:#15803d;font-weight:600">${fmt(v.collected)}</td>
+        <td style="text-align:right;color:#dc2626">${fmt(v.expected - v.collected)}</td></tr>`).join('');
+    const lessonExpected  = Number(data.lesson_expected || 0);
+    const lessonCollected = Number(data.lesson_collected || 0);
+    const lessonCard = `
+      <div class="report-chart-card" style="grid-column:1/-1">
+        <div class="report-chart-title">&#128218; Lesson Fee Money${data.lesson_fee_rate ? ' <span style="font-weight:400;font-size:var(--fs-sm);color:var(--color-text-muted)">(' + fmt(data.lesson_fee_rate) + ' per pupil)</span>' : ''}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:var(--space-md);margin:var(--space-md) 0">
+          <div style="flex:1;min-width:140px"><div style="font-size:var(--fs-xs);color:var(--color-text-muted)">Expected</div><div style="font-size:1.25rem;font-weight:700">${fmt(lessonExpected)}</div></div>
+          <div style="flex:1;min-width:140px"><div style="font-size:var(--fs-xs);color:var(--color-text-muted)">Collected</div><div style="font-size:1.25rem;font-weight:700;color:#15803d">${fmt(lessonCollected)}</div></div>
+          <div style="flex:1;min-width:140px"><div style="font-size:var(--fs-xs);color:var(--color-text-muted)">Still owed</div><div style="font-size:1.25rem;font-weight:700;color:#dc2626">${fmt(lessonExpected - lessonCollected)}</div></div>
+        </div>
+        ${lessonRows ? `<div style="overflow-x:auto"><table class="data-table" style="width:100%;font-size:var(--fs-sm)">
+          <thead><tr><th>Class</th><th style="text-align:center">Pupils</th><th style="text-align:right">Expected</th><th style="text-align:right">Collected</th><th style="text-align:right">Still owed</th></tr></thead>
+          <tbody>${lessonRows}</tbody></table></div>` : '<p style="color:var(--color-text-muted);font-size:var(--fs-sm)">No lesson fee for this term and class.</p>'}
+        <p style="margin-top:var(--space-sm);font-size:var(--fs-xs);color:var(--color-text-muted)">Part of the school fees bill. A pupil's lesson fee counts as collected once the whole bill is paid; a part payment goes to school fees first. Pupils on Custom, New Intake or Scholarship fees have no separate lesson fee.</p>
+      </div>`;
+
     /* Payment status donut legend */
     const paidPct    = totalRecords > 0 ? (paidCount    / totalRecords * 100).toFixed(1) : 0;
     const partialPct = totalRecords > 0 ? (partialCount / totalRecords * 100).toFixed(1) : 0;
@@ -649,6 +683,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         </div>
       </div>
+      ${lessonCard}
     `;
 
     renderDebtors();
