@@ -116,7 +116,31 @@ document.addEventListener('DOMContentLoaded', async () => {
   // pairs (e.g. English/Phonics in Basic 3-6, but Igbo only in Basic 5 & 6),
   // passing the currently-selected class scopes the subject list to exactly
   // what's valid for THAT class instead of the union across all of them.
+  // School rules on top of each teacher's own subjects (the server applies
+  // the same — scores.js canRecord):
+  //   - every form teacher records Writing for their own form class;
+  //   - in Basic classes, Comprehension and Spelling/Dictation belong to
+  //     whoever teaches English Language in that class.
   function getPermittedSubjects(className) {
+    const list = basePermittedSubjects(className);
+    const u = window.CURRENT_USER;
+    const roles = u ? (u.roles || [u.role]) : [];
+    if (!u || roles.includes('ict_admin') || roles.includes('head_teacher') || roles.includes('proprietor')) return list;
+    let cls = className;
+    if (cls && cls.startsWith('level:')) cls = armsOf(cls)[0];
+    if (!cls) return list;
+    const pool = window.getSubjectsForClass ? window.getSubjectsForClass(cls, termSelect.value) : allSubjects;
+    let ids = new Set(list.map(x => x.id));
+    if (/^Basic\s*\d/i.test(cls)) {
+      if (ids.has('eng')) { ids.add('comp'); ids.add('spell'); }
+      else if (!isFormTeacherOf(cls)) { ids.delete('comp'); ids.delete('spell'); }
+    }
+    const fc = (u.linked_classes || [])[0];
+    if (roles.includes('class_teacher') && fc && (fc === cls || fc === levelOf(cls))) ids.add('writ');
+    return pool.filter(x => ids.has(x.id));
+  }
+
+  function basePermittedSubjects(className) {
     // Nursery classes run a different curriculum from Basic 1-6 (see
     // subjects-and-grading.js) — scope the pool to whichever curriculum
     // the selected class actually belongs to before applying RBAC on

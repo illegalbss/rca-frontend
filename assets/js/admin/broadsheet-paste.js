@@ -71,6 +71,9 @@
   function subjectFor(name, classSubjects) {
     const n = norm(name);
     if (ALIASES[n] && classSubjects.some(s => s.id === ALIASES[n])) return ALIASES[n];
+    // Where the class takes Social and Citizenship Studies (e.g. Basic 3–6
+    // this First Term), a pasted "Social Studies" column goes there.
+    if (/^social( studies)?$/.test(n) && classSubjects.some(s => s.id === 'scs')) return 'scs';
     // Same name, or each pasted word starts the subject's word ("Quant." → "Quantitative")
     const pw = n.split(' ').map(w => w.replace(/s$/, ''));
     for (const s of classSubjects) {

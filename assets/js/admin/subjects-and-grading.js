@@ -132,10 +132,23 @@
     return true;
   };
 
+  window.isEarlyScs = function (className, term, session) {
+    const m = String(className || '').match(/^Basic\s*(\d)/i);
+    const sess = session || (window.RCA_CONFIG && window.RCA_CONFIG.SESSION) || '';
+    const t = term || (window.RCA_CONFIG && window.RCA_CONFIG.CURRENT_TERM);
+    return !!m && [3, 4, 5, 6].includes(Number(m[1])) && sess === '2026/2027' && t === 'term1';
+  };
+
   // term / session are optional (default: the current term and session).
   window.getSubjectsForClass = function (className, term, session) {
     if (!className) return window.ALL_SUBJECTS_COMBINED;
     if (window.isNurseryClass(className)) return window.NURSERY_CLASS_SUBJECTS[window.nurseryLevel(className)] || window.NURSERY_SUBJECTS;
+    // Basic 3-6 switched one term early (First Term 2026/2027): Social and
+    // Citizenship Studies instead of Social Studies + Civic Education.
+    // Basic 1-2 kept both that term. Same rule on the server (curriculum.js).
+    if (window.isEarlyScs(className, term, session)) {
+      return window.SCHOOL_SUBJECTS.filter(s => s.id === 'scs' || (s.id !== 'soc' && s.id !== 'civ' && window.isSubjectActive(s, term, session)));
+    }
     return window.SCHOOL_SUBJECTS.filter(s => window.isSubjectActive(s, term, session));
   };
 
