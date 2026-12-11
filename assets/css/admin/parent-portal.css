@@ -1277,6 +1277,8 @@
 .pp-stat .pp-stat-value { font-size: 1.45rem; margin: 0; line-height: 1.2; overflow-wrap: anywhere; }
 .pp-stat .pp-stat-label { margin: 0; font-size: 0.74rem; font-weight: 600; color: #475569; }
 .pp-stat-note { font-size: 0.7rem; color: #94a3b8; }
+.pp-arrears-note { display: block; margin-top: 4px; font-size: 0.75rem; font-weight: 700; color: #b91c1c; }
+.pp-arrears-note[hidden] { display: none; }
 .pp-stat-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
 .pp-stat .pp-stat-link { color: var(--tone); font-weight: 600; margin-top: 6px; }
 .pp-stat-links .pp-stat-link { margin-top: 0; }

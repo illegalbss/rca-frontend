@@ -243,16 +243,22 @@ document.addEventListener('DOMContentLoaded', async () => {
   const termFeesCache = {};
   function getTermFees(child) {
     if (!termFeesCache[child.admission_no]) {
-      termFeesCache[child.admission_no] = window.RCA_API.call(
-        `/payments/lookup?admission_no=${encodeURIComponent(child.admission_no)}&term=${CURRENT_TERM}`
-      ).then(l => {
+      const adm = encodeURIComponent(child.admission_no);
+      // Fees still owed from earlier terms of this school year (e.g. First
+      // Term while in Second Term), so they don't drop out of sight. If this
+      // can't load, nothing is shown rather than a wrong figure.
+      const arrearsP = window.RCA_API.call(`/payments/arrears?admission_no=${adm}`).catch(() => null);
+      termFeesCache[child.admission_no] = Promise.all([
+        window.RCA_API.call(`/payments/lookup?admission_no=${adm}&term=${CURRENT_TERM}`), arrearsP
+      ]).then(([l, arrears]) => {
         const accessFee = Number(l.ict_fee_amount || 0), accessPaid = Number(l.ict_fee_paid || 0);
         const schoolTotal = Number(l.grand_total || 0) - accessFee, schoolPaid = Number(l.amount_paid || 0) - accessPaid;
         return {
           lookup: l,
           schoolBalance: Math.max(schoolTotal - schoolPaid, 0),
           accessFee,
-          accessBalance: Math.max(accessFee - accessPaid, 0)
+          accessBalance: Math.max(accessFee - accessPaid, 0),
+          arrears: (arrears && Array.isArray(arrears.terms) ? arrears.terms : []).filter(t => t.term !== CURRENT_TERM && Number(t.balance) > 0)
         };
       });
       termFeesCache[child.admission_no].catch(() => { delete termFeesCache[child.admission_no]; });
@@ -280,9 +286,11 @@ document.addEventListener('DOMContentLoaded', async () => {
           ? `<span class="pp-fee-line paid">${CHECK_SVG} Result Access Fee paid</span>`
           : `<span class="pp-fee-line owing">Result Access Fee: not paid · ${fmt(f.accessBalance)}</span>`)
       : '';
+    const earlier = (f.arrears || []).map(t =>
+      `<span class="pp-fee-line owing">Owing from ${TERM_LABELS[t.term] || t.term}: ${fmt(t.balance)}</span>`).join('');
     const allPaid = f.schoolBalance <= 0 && f.accessBalance <= 0;
     const note = needed && !allPaid ? `<span class="pp-fee-note">Both must be paid to see ${TERM_LABELS[CURRENT_TERM]} results.</span>` : '';
-    return school + access + note;
+    return school + access + earlier + note;
   }
 
   // Fills every "[data-fee-for]" spot for each child once its fees load.
@@ -318,6 +326,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <span class="pp-stat-value" id="dashBalanceValue">…</span>
         <div class="pp-stat-label">Balance — ${TERM_LABELS[CURRENT_TERM]}</div>
         <span class="pp-stat-note" id="dashBalanceNote"></span>
+        <span class="pp-stat-note pp-arrears-note" id="dashArrearsNote" hidden></span>
         <div class="pp-stat-links">
           <button class="pp-stat-link" onclick="showPage('payments', document.querySelector('[data-page=payments]'))">Payments</button>
           <button class="pp-stat-link" onclick="window._ppPrintStatement(this)">&#128424; Statement</button>
@@ -343,10 +352,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     let balanceFailed = false;
     let sessionLabel = '';
     let mostRecent = null;
+    const arrearsByTerm = {};
     await Promise.all(myChildren.map(async (c) => {
       try {
-        const { lookup } = await getTermFees(c);
+        const { lookup, arrears } = await getTermFees(c);
         totalBalance += Number(lookup.balance || 0);
+        (arrears || []).forEach(t => { arrearsByTerm[t.term] = (arrearsByTerm[t.term] || 0) + Number(t.balance); });
         sessionLabel = sessionLabel || lookup.session || '';
       } catch (e) { balanceFailed = true; }
       try {
@@ -368,6 +379,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         balanceEl.textContent = fmt(totalBalance);
         balanceEl.classList.add(totalBalance > 0 ? 'red' : 'green');
         if (noteEl) noteEl.textContent = `${TERM_LABELS[CURRENT_TERM]}${sessionLabel ? ' · ' + sessionLabel + ' session' : ''}${myChildren.length > 1 ? ' · all children' : ''}`;
+        const arrEl = document.getElementById('dashArrearsNote');
+        const parts = Object.keys(arrearsByTerm).sort().map(t => `${fmt(arrearsByTerm[t])} still owing from ${TERM_LABELS[t] || t}`);
+        if (arrEl && parts.length) { arrEl.textContent = '+ ' + parts.join(' · '); arrEl.hidden = false; }
       }
     }
     const recentEl = document.getElementById('dashRecentValue');
