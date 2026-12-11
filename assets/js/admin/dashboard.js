@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     roles.includes('ict_admin') ? api.getUsers() : [],
     window.loadApprovals ? safe(window.loadApprovals(TERM)) : [],
     safe(api.call('/scores/overview?term=' + TERM)),
-    safe(api.call('/attendance/today?date=' + today)),
+    null, // daily attendance marking removed (Dec 2026)
     safe(api.getCalendarEvents()),
     // The accountant sees all three terms; others only need this term.
     isFinance ? Promise.all(TERMS.map(t => (t === TERM || roles.includes('accountant'))
@@ -311,11 +311,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         <span class="welcome-emoji">🎓</span>
       </div>
 
-      <div class="dash-stats" style="grid-template-columns:repeat(5,1fr)">
+      <div class="dash-stats" style="grid-template-columns:repeat(4,1fr)">
         ${statCard('👥','dsi-blue',   totalStudents,                    'Total Students',     'View all students',    'students.html')}
         ${statCard('👨‍🏫','dsi-green', allTeachers.length,               'Total Staff',        'View all teachers',    'teachers.html')}
         ${statCard('🏫','dsi-purple',  allClasses.length,                'Classes',            'View all classes',     'classes.html')}
-        ${statCard('✅','dsi-teal',    attLabel,                         'Attendance Today',   'View attendance',      'attendance.html')}
         ${statCard('⏳','dsi-red',     appPending,                       'Pending Approvals',  'View pending',         'approvals.html')}
       </div>
 
@@ -473,7 +472,6 @@ document.addEventListener('DOMContentLoaded', async () => {
           ${sysRow('🎒 Pupils on roll', totalStudents.toLocaleString())}
           ${sysRow('🏫 Classes', allClasses.length)}
           ${sysRow('📊 Scores entered this term', totalResultRecords.toLocaleString())}
-          ${sysRow('✅ Attendance today', todayAtt ? `${todayAtt.pct}% (${todayAtt.classes} class${todayAtt.classes === 1 ? '' : 'es'} marked)` : 'Not marked yet')}
           ${sysRow('💳 Fees collected this term', termReport ? fmt(totalPaid) : '—')}
           ${sysRow('⏳ Results awaiting approval', appPending)}
         `)}

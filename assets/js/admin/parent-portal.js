@@ -329,14 +329,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="pp-stat-label">Last Payment</div>
         <span class="pp-stat-note" id="dashRecentDate"></span>
       </div>
-      <div class="pp-stat" data-tone="teal">
-        <div class="pp-stat-icon">📅</div>
-        <span class="pp-stat-value" id="dashAttValue">…</span>
-        <div class="pp-stat-label">In School This Term</div>
-        <button class="pp-stat-link" onclick="showPage('attendance', document.querySelector('[data-page=attendance]'))">View attendance</button>
-      </div>
     `;
-    fillAttendanceTile();
 
     if (myChildren.length === 0) {
       document.getElementById('dashBalanceValue').textContent = fmt(0);
@@ -401,12 +394,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <div class="pp-child-dash-meta">${escText(c.class_name)} · ${escText(c.admission_no)}</div>
               </div>
             </div>
-            <div class="pp-child-att" data-att-for="${c.admission_no}"></div>
             <div class="pp-fee-status" data-fee-for="${c.admission_no}"></div>
             <button class="pp-view-profile-btn" onclick="event.stopPropagation();window._openChildDetail('${c.admission_no}')">View Profile →</button>
           </div>`).join('')
       : '<p style="color:#9ca3af;font-size:0.82rem">No children linked to your account yet.</p>';
-    fillChildAttendance();
   }
 
   /* ============================================

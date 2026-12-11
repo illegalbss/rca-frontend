@@ -387,13 +387,12 @@ Only do this if the pupils were truly absent for those exams.`)) return;
     const scores = data?.scores || [];
     const isNursery = isNurseryClass(student.class_name);
     const nurseryRecord = data?.nursery_record || {};
-    // Automatic numbers used on the report card when the two attendance
-    // boxes below are left empty: Times School Opened from the School
-    // Calendar (else the register), Times Present from the register.
+    // Attendance is typed here (daily marking was removed, Dec 2026).
+    // Times School Opened can come from the School Calendar if left empty;
+    // Times Present is typed by the form teacher.
     const regAtt = data?.attendance || {};
-    const autoOpened  = regAtt.calendar_opened ?? (regAtt.opened || null);
-    const autoPresent = regAtt.opened ? regAtt.present : null;
-    const regHint = n => (n != null ? `Auto: ${n} (leave empty to use this)` : 'Leave empty to fill automatically');
+    const autoOpened  = regAtt.calendar_opened ?? null;
+    const regHint = n => (n != null ? `Auto: ${n} (leave empty to use this)` : 'Type the number');
 
     const ratingsMap = {};
     // Number(): the database may return the rating as text ("4"), which
@@ -472,10 +471,9 @@ Only do this if the pupils were truly absent for those exams.`)) return;
         </table>
       </details>
 
-      ${isNursery ? `
       <div class="traits-section">
         <h4>Attendance</h4>
-        <p style="font-size:0.78rem;color:#6b7280;margin-bottom:12px">Leave empty to use the School Calendar and attendance register.</p>
+        <p style="font-size:0.78rem;color:#6b7280;margin-bottom:12px">Type how many times this pupil was present in school this term.</p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
           <div class="form-group">
             <label class="form-label" style="font-size:0.8rem">Number of Times School Opened</label>
@@ -483,11 +481,10 @@ Only do this if the pupils were truly absent for those exams.`)) return;
           </div>
           <div class="form-group">
             <label class="form-label" style="font-size:0.8rem">Number of Times Present</label>
-            <input type="number" class="form-control nursery-field-input" data-field="times_present" value="${nurseryRecord.times_present ?? ''}" placeholder="${regHint(autoPresent)}">
+            <input type="number" class="form-control nursery-field-input" data-field="times_present" value="${nurseryRecord.times_present ?? ''}" placeholder="e.g. 58">
           </div>
         </div>
       </div>
-      ` : ''}
 
       <div class="comment-section">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
@@ -563,7 +560,7 @@ Only do this if the pupils were truly absent for those exams.`)) return;
       saveBtn.disabled = true;
 
       let nurseryPayload;
-      if (isNursery) {
+      {
         nurseryPayload = {};
         reviewPanel.querySelectorAll('.nursery-field-input').forEach(el => {
           const field = el.getAttribute('data-field');

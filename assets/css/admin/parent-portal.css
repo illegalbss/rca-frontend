@@ -1462,3 +1462,10 @@ strong.tone-good { color: #059669; } strong.tone-ok { color: #d97706; } strong.t
 .pp-rt-remarks { border-top: 1px solid #eadcdd; padding: 12px 14px 2px; font-size: 0.86rem; color: #374151; line-height: 1.55; }
 .pp-rt-remarks p { margin: 0 0 10px; }
 .pp-rt-sig { text-align: right; padding: 4px 14px 14px; }
+
+/* Dashboard has three summary cards (attendance card removed, Dec 2026). */
+#dashStats { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 900px) {
+  #dashStats { grid-template-columns: repeat(2, 1fr); }
+  #dashStats > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}

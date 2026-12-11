@@ -338,16 +338,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   function attendanceValues(summary) {
     const nr = summary.nursery_record || {};
     const att = summary.attendance || {};
-    const opened = nr.times_school_opened ?? att.calendar_opened ?? (att.opened ? att.opened : null);
-    const openedFrom = nr.times_school_opened != null ? 'typed' : att.calendar_opened != null ? 'calendar' : att.opened ? 'register' : null;
-    const present = nr.times_present ?? (att.opened ? att.present : null);
-    const presentFrom = nr.times_present != null ? 'typed' : att.opened ? 'register' : null;
+    // Daily marking was removed (Dec 2026): Times Present is typed by the
+    // form teacher; Times School Opened is typed or from the School Calendar.
+    const opened = nr.times_school_opened ?? att.calendar_opened ?? null;
+    const openedFrom = nr.times_school_opened != null ? 'typed' : att.calendar_opened != null ? 'calendar' : null;
+    const present = nr.times_present ?? null;
+    const presentFrom = nr.times_present != null ? 'typed' : null;
     return { opened, openedFrom, present, presentFrom };
   }
 
   function renderAttendanceSection(summary, classSize, className) {
     const v = attendanceValues(summary);
-    const FROM = { typed: 'typed in', calendar: 'from the School Calendar', register: 'from the attendance register' };
+    const FROM = { typed: 'typed in', calendar: 'from the School Calendar' };
     const cells = [
       ['Number in Class', classSize, null],
       ['Times School Opened', v.opened ?? '—', v.openedFrom],
@@ -384,7 +386,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           <label style="font-size:0.75rem">Times Present
             ${input('af_present', nr.times_present, v.presentFrom && v.presentFrom !== 'typed' ? `Auto: ${v.present}` : 'Leave empty for auto')}</label>
         </div>
-        <p class="no-print" style="font-size:0.7rem;color:#6b7280;margin:6px 0 0">Leave a box empty to use the automatic number (School Calendar / attendance register).</p>
+        <p class="no-print" style="font-size:0.7rem;color:#6b7280;margin:6px 0 0">Times Present is typed by the form teacher. Leave Times School Opened empty to use the School Calendar.</p>
         <div class="no-print" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
           <button id="afSave" style="padding:5px 14px;font-size:0.75rem;background:var(--color-primary);color:#fff;border:none;border-radius:6px;cursor:pointer">Save for this pupil</button>
           <button id="afClass" style="padding:5px 14px;font-size:0.75rem;background:#fff;border:1px solid var(--color-primary);color:var(--color-primary);border-radius:6px;cursor:pointer">Use this "Times School Opened" for the whole class</button>
