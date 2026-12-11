@@ -286,6 +286,25 @@
       .parent-login-btn { min-height: 50px; font-size: 1rem; }
       #showActivateLink, #backToLoginLink { display: inline-block; padding: 6px 2px; }
     }
+
+    /* "Forgot password" — a gently glowing pill with a wiggling key, so
+       parents notice it. Calm for anyone who turns animations off. */
+    .forgot-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      margin-top: 4px; padding: 8px 16px; border-radius: 999px;
+      background: #fff7ed; border: 1.5px solid #fdba74; color: #9a3412 !important;
+      font-weight: 700; text-decoration: none; font-size: 0.86rem;
+      animation: forgotPop .6s cubic-bezier(.2,1.4,.4,1) .4s both, forgotGlow 2.4s ease-in-out 1s infinite;
+      transition: transform .15s, background .15s;
+    }
+    .forgot-pill:hover, .forgot-pill:focus-visible { background: #ffedd5; transform: translateY(-1px); text-decoration: none; }
+    .forgot-key { display: inline-block; transform-origin: 70% 70%; animation: forgotWiggle 3s ease-in-out 1.2s infinite; }
+    .forgot-pill.opened { animation: none; box-shadow: none; }
+    .forgot-pill.opened .forgot-key { animation: none; }
+    @keyframes forgotPop { from { opacity: 0; transform: scale(.6) translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes forgotGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(249,115,22,.0); } 50% { box-shadow: 0 0 0 7px rgba(249,115,22,.18); } }
+    @keyframes forgotWiggle { 0%,70%,100% { transform: rotate(0); } 75% { transform: rotate(-18deg); } 82% { transform: rotate(14deg); } 89% { transform: rotate(-8deg); } 95% { transform: rotate(4deg); } }
+    @media (prefers-reduced-motion: reduce) { .forgot-pill, .forgot-key { animation: none !important; } }
   </style>
   <!-- School app (PWA) -->
   <link rel="manifest" href="/manifest.webmanifest">
@@ -360,7 +379,7 @@
         First time here, or the school gave you a code? <a href="#" id="showActivateLink" style="color:#1d4ed8;font-weight:600">Use my code</a>
       </p>
       <p style="text-align:center;font-size:0.85rem;margin-top:4px">
-        <a href="#" id="forgotLink" style="color:#6b7280">Forgot your password, or no code?</a>
+        <a href="#" id="forgotLink" class="forgot-pill"><span class="forgot-key" aria-hidden="true">🔑</span> Forgot your password, or no code?</a>
       </p>
       <!-- Self-service: prove it's you with your child's details, then choose a new password. -->
       <div id="forgotBox" style="display:none;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-top:8px;font-size:0.85rem">
@@ -678,6 +697,7 @@ document.addEventListener('DOMContentLoaded', () => {
       sel.innerHTML = '<option value="">— Choose class —</option>' + window.SCHOOL_CLASSES.map(c => '<option>' + c + '</option>').join('');
     } }
   document.getElementById('forgotLink').addEventListener('click', e => {
+    e.currentTarget.classList.add('opened');
     e.preventDefault();
     const box = document.getElementById('forgotBox');
     box.style.display = box.style.display === 'none' ? '' : 'none';
