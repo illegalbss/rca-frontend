@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* ---- Approval banner + "Submit class" ----
      The whole class is submitted at once by its own form teacher (or an
      admin) — never by a subject teacher. The server refuses until every
-     pupil has a comment and all exam scores (GET /scores/readiness). */
+     pupil has a comment and Times Present, and all exam scores (GET /scores/readiness). */
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function canSubmitThisClass(className) {
     const u = window.CURRENT_USER; if (!u) return false;
@@ -149,7 +149,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const info = window.APPROVAL_STATUS_INFO[record.status] || { tone: 'gray', label: record.status };
     approvalBanner.className = `approval-banner tone-${info.tone}`;
     const messages = {
-      draft:     'Not submitted yet. When every pupil has a comment and all exam scores are in, press "Submit Class for Approval" below.',
+      draft:     'Not submitted yet. When every pupil has a comment and Times Present, and all exam scores are in, press "Submit Class for Approval" below.',
       submitted: 'Submitted — waiting for the Head Teacher / ICT Admin to approve. Scores are locked.',
       approved:  'Approved — visible to parents.',
       returned:  'This class was returned and is NOT submitted. Make the corrections, then press "Submit Class for Approval" again.'
@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const forceBtn = gaps.length && !(check.problems || []).length && isAdminUser() ? '<button class="btn btn-outline" type="button" data-force style="margin-right:8px">Submit anyway</button>' : '';
     ov.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:560px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.3)">
         <div style="padding:16px 18px;border-bottom:1px solid #e5e7eb"><h3 style="margin:0;font-size:1.05rem">${esc(className)} can't be submitted yet</h3>
-          <p style="margin:6px 0 0;font-size:.85rem;color:#475569">${check.error ? esc(check.error) : (check.problems || []).length ? `${check.problems.length} of ${check.pupils} pupil${check.pupils === 1 ? '' : 's'} still need the items below. Complete them, then submit again.` : 'Every pupil has a comment — only scores are missing.'}</p></div>
+          <p style="margin:6px 0 0;font-size:.85rem;color:#475569">${check.error ? esc(check.error) : (check.problems || []).length ? `${check.problems.length} of ${check.pupils} pupil${check.pupils === 1 ? '' : 's'} still need the items below. Complete them, then submit again.` : 'Every pupil has a comment and Times Present — only scores are missing.'}</p></div>
         <div style="overflow:auto">${rows ? `<ol style="padding:14px 18px 6px 36px;margin:0">${rows}</ol>` : ''}${gapBlock}</div>
         <div style="padding:12px 18px;border-top:1px solid #e5e7eb;text-align:right">${forceBtn}<button class="btn btn-primary" type="button" data-ok>OK</button></div>
       </div>`;
@@ -256,7 +256,7 @@ Only do this if the pupils were truly absent for those exams.`)) return;
     try {
       flags = await Promise.all(studentsInClass.map(async s => {
         const data = await getReview(s.admission_no, term);
-        return { admissionNo: s.admission_no, hasComment: !!(data?.comment && data.comment.length > 0), totals: pupilTotals(data) };
+        return { admissionNo: s.admission_no, hasComment: !!(data?.comment && data.comment.length > 0) && data?.nursery_record?.times_present != null, totals: pupilTotals(data) };
       }));
     } catch (e) {
       pupilList.innerHTML = `<p style="padding:16px;color:#dc2626;font-size:0.85rem">Could not load this class's results: ${e.message}<br>Please wait a moment and refresh the page.</p>`;
