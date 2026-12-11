@@ -542,10 +542,13 @@
 
 /* The Head Teacher's signature for report cards — fetched once per page
    from the server (logged-in users only; it is not a public file). */
-window.RCA_htSignature = (function () {
+// Head Teacher's signature + the school stamp (logged-in users only),
+// fetched once per page.
+window.RCA_reportSeal = (function () {
   let p = null;
   return function () {
-    if (!p) p = window.RCA_API.call('/settings/ht-signature').then(d => d && d.image || null).catch(() => { p = null; return null; });
+    if (!p) p = window.RCA_API.call('/settings/ht-signature').then(d => d || {}).catch(() => { p = null; return {}; });
     return p;
   };
 })();
+window.RCA_htSignature = () => window.RCA_reportSeal().then(d => d.image || null);

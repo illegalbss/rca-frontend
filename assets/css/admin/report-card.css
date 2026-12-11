@@ -674,3 +674,13 @@ body.rc-parent-view .picker-toolbar .print-btn { flex: 0 0 auto; }
 .rc-totals-line strong { color: var(--rc-maroon); }
 .rc-scores-section { overflow-x: auto; }
 @media print { .rc-scores-section { overflow: visible; } }
+
+/* --- School stamp: Head Teacher's signature on SIGN, closing date on DATE --- */
+.rc-signatures-stamp { grid-template-columns: 1fr 1fr; align-items: end; gap: 24px; }
+.rc-seal-wrap { text-align: center; }
+.rc-seal { position: relative; width: 255px; height: 170px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+.rc-seal-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.rc-seal-sig { position: absolute; left: 40%; width: 40%; top: 22%; height: 27%; object-fit: contain; }
+.rc-seal-date { position: absolute; left: 43%; width: 36%; top: 48%; white-space: nowrap; text-align: center; font-family: 'Segoe Script', 'Brush Script MT', cursive; font-size: 12px; font-weight: 700; color: #1e28be; transform: rotate(-3deg); }
+.rc-seal-wait { border: 1px dashed var(--rc-maroon-line); border-radius: 50%; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 22px; font-size: 10.5px; color: var(--rc-muted); font-style: italic; }
+@media (max-width: 700px) { .rc-signatures-stamp { grid-template-columns: 1fr; } }

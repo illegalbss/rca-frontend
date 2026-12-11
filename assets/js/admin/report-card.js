@@ -512,19 +512,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     reportCardEl.innerHTML = '<p style="text-align:center;color:#777;padding:2rem;">Loading…</p>';
 
     const student = allStudents.find(s => s.admission_no === admissionNo);
-    let summary, position, classSize, subjectStats = {};
+    let summary, position, classSize, subjectStats = {}, closureDate = null;
     try {
       if (parentMode) {
         summary = await getResults(admissionNo, term);
         const pos = await window.RCA_API.call(`/students/${encodeURIComponent(admissionNo)}/report-position?term=${term}`);
-        position = pos.position; classSize = pos.class_size; subjectStats = pos.subjects || {};
+        position = pos.position; classSize = pos.class_size; subjectStats = pos.subjects || {}; closureDate = pos.closure_date || null;
       } else {
         await prefetchClass(className, term);
         summary = await getResults(admissionNo, term);
         ({ position, classSize } = await computeClassPosition(admissionNo, className, term));
         // Each subject's position and class average (worked out by the server).
         try {
-          subjectStats = (await window.RCA_API.call(`/students/${encodeURIComponent(admissionNo)}/report-position?term=${term}`)).subjects || {};
+          const pos = await window.RCA_API.call(`/students/${encodeURIComponent(admissionNo)}/report-position?term=${term}`);
+          subjectStats = pos.subjects || {}; closureDate = pos.closure_date || null;
         } catch (e) { subjectStats = {}; }
       }
     } catch (e) {
@@ -642,7 +643,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
       </div>
 
-      ${isNursery ? renderNurseryRecordsSection(summary, className) : renderBehaviourSection(behaviorMap, term)}
+      ${isNursery ? renderNurseryRecordsSection(summary, className) : ''}
 
       ${renderAttendanceSection(summary, classSize, className)}
 
@@ -652,30 +653,29 @@ document.addEventListener('DOMContentLoaded', async () => {
           ${buildGradeLegend(preNursery)}
         </div>
 
-        <div class="rc-signatures">
-          <div class="rc-signature">
-            <div class="rc-signature-line"></div>
-            <span class="rc-signature-label">Class Teacher's Signature</span>
-          </div>
-          <div class="rc-signature">
-            <div class="rc-signature-line" id="rcHtSig"></div>
-            <span class="rc-signature-label">Head Teacher's Signature</span>
+        <div class="rc-signatures rc-signatures-stamp">
+          <div class="rc-seal-wrap">
+            <div class="rc-seal" id="rcSeal">${commentsLocked ? '' : '<span class="rc-seal-wait no-print">The school stamp, signed and dated by the Head Teacher, appears here once the results are approved.</span>'}</div>
+            <span class="rc-signature-label">Head Teacher's Signature &amp; Date</span>
             <span class="rc-signature-name">Mrs. Ada Nwankwo</span>
           </div>
           <div class="rc-signature">
             <div class="rc-signature-line rc-signature-date">${nextTermBegins(term) || 'See School Calendar'}</div>
             <span class="rc-signature-label">Next Term Begins</span>
           </div>
-          <div class="rc-stamp">School<br>Stamp</div>
         </div>
       </div>
     `;
 
-    // The Head Teacher's signature goes on once the results are approved
-    // (her sign-off). The class teacher signs a printed copy by hand.
-    if (commentsLocked) window.RCA_htSignature?.().then(src => {
-      const box = document.getElementById('rcHtSig');
-      if (src && box) box.innerHTML = `<img src="${src}" alt="Head Teacher's signature" class="rc-ht-sig">`;
+    // Approved results carry the school stamp with the Head Teacher's
+    // signature on SIGN and the day the term closes on DATE.
+    if (commentsLocked) window.RCA_reportSeal?.().then(d => {
+      const box = document.getElementById('rcSeal');
+      if (!box || !d || !d.stamp) return;
+      const when = closureDate ? new Date(closureDate + 'T00:00:00').toLocaleDateString('en-GB') : '';
+      box.innerHTML = `<img src="${d.stamp}" alt="Royal Crystal Academy stamp" class="rc-seal-img">` +
+        (d.image ? `<img src="${d.image}" alt="Head Teacher's signature" class="rc-seal-sig">` : '') +
+        (when ? `<span class="rc-seal-date">${when}</span>` : '');
     });
 
     document.getElementById('editHtCommentBtn')?.addEventListener('click', () => {

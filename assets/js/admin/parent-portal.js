@@ -1099,8 +1099,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>` : ''}
         <div id="ppHtSig" class="pp-rt-sig" style="display:none">
           <div style="display:inline-block;text-align:center;min-width:200px">
-            <div class="pp-sig-img" style="border-bottom:1px solid #9ca3af;padding:0 8px"></div>
-            <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#374151;margin-top:3px">Head Teacher's Signature</div>
+            <div class="pp-sig-img" style="position:relative;width:210px;height:140px;margin:0 auto"></div>
+            <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#374151;margin-top:3px">Head Teacher's Signature &amp; Date</div>
             <div style="font-size:0.72rem;font-style:italic;color:#6b7280">Mrs. Ada Nwankwo</div>
           </div>
         </div>
@@ -1115,11 +1115,18 @@ document.addEventListener('DOMContentLoaded', async () => {
           el.textContent = `${n}${sf} of ${pos.class_size}`;
         }).catch(() => { const el = document.getElementById('ppPos'); if (el) el.parentNode.remove(); });
       }
-      // Approved results carry the Head Teacher's signature.
-      window.RCA_htSignature?.().then(src => {
+      // Approved results carry the school stamp: the Head Teacher's
+      // signature on SIGN and the day the term closes on DATE.
+      Promise.all([
+        window.RCA_reportSeal ? window.RCA_reportSeal() : Promise.resolve({}),
+        window.RCA_API.call(`/students/${encodeURIComponent(child.admission_no)}/report-position?term=${term}`).catch(() => ({}))
+      ]).then(([d, pos]) => {
         const box = document.getElementById('ppHtSig');
-        if (!src || !box) return;
-        box.querySelector('.pp-sig-img').innerHTML = `<img src="${src}" alt="Head Teacher's signature" style="height:52px;max-width:220px;object-fit:contain;margin-bottom:-6px">`;
+        if (!box || !d || !d.stamp) return;
+        const when = pos.closure_date ? new Date(pos.closure_date + 'T00:00:00').toLocaleDateString('en-GB') : '';
+        box.querySelector('.pp-sig-img').innerHTML = `<img src="${d.stamp}" alt="Royal Crystal Academy stamp" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">` +
+          (d.image ? `<img src="${d.image}" alt="Head Teacher's signature" style="position:absolute;left:40%;width:40%;top:22%;height:27%;object-fit:contain">` : '') +
+          (when ? `<span style="position:absolute;left:43%;width:36%;top:47%;white-space:nowrap;text-align:center;font-family:'Segoe Script','Brush Script MT',cursive;font-size:11px;font-weight:700;color:#1e28be;transform:rotate(-3deg)">${when}</span>` : '');
         box.style.display = '';
       });
       // Third Term: the End of Year (cumulative) result as well.
