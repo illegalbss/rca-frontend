@@ -122,7 +122,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if ((curRoles.includes('head_teacher') || curRoles.includes('ict_admin')) && !curRoles.includes('class_teacher')) {
     const notice = document.createElement('div');
     notice.style.cssText = 'background:#dbeafe;border:1px solid #93c5fd;color:#1e40af;border-radius:8px;padding:10px 16px;margin-bottom:12px;font-size:0.82rem';
-    notice.textContent = '👁 Viewing as ' + (window.CURRENT_ROLE_LABEL || (curRoles.includes('ict_admin') ? 'ICT Administrator' : 'Head Teacher')) + ' — you can view all class reviews. Only Form Teachers can enter behaviour ratings and comments.';
+    notice.textContent = '👁 Viewing as ' + (window.CURRENT_ROLE_LABEL || (curRoles.includes('ict_admin') ? 'ICT Administrator' : 'Head Teacher')) + ' — you can view all class reviews. Only Form Teachers can enter comments.';
     document.querySelector('.admin-main').insertBefore(notice, document.querySelector('.approval-banner'));
   }
 
@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* ---- Approval banner + "Submit class" ----
      The whole class is submitted at once by its own form teacher (or an
      admin) — never by a subject teacher. The server refuses until every
-     pupil has a comment and all behaviour ratings (GET /scores/readiness). */
+     pupil has a comment and all exam scores (GET /scores/readiness). */
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function canSubmitThisClass(className) {
     const u = window.CURRENT_USER; if (!u) return false;
@@ -149,7 +149,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const info = window.APPROVAL_STATUS_INFO[record.status] || { tone: 'gray', label: record.status };
     approvalBanner.className = `approval-banner tone-${info.tone}`;
     const messages = {
-      draft:     'Not submitted yet. When every pupil has a comment and all behaviour ratings, press "Submit Class for Approval" below.',
+      draft:     'Not submitted yet. When every pupil has a comment and all exam scores are in, press "Submit Class for Approval" below.',
       submitted: 'Submitted — waiting for the Head Teacher / ICT Admin to approve. Scores are locked.',
       approved:  'Approved — visible to parents.',
       returned:  'This class was returned and is NOT submitted. Make the corrections, then press "Submit Class for Approval" again.'
@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const forceBtn = gaps.length && !(check.problems || []).length && isAdminUser() ? '<button class="btn btn-outline" type="button" data-force style="margin-right:8px">Submit anyway</button>' : '';
     ov.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:560px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.3)">
         <div style="padding:16px 18px;border-bottom:1px solid #e5e7eb"><h3 style="margin:0;font-size:1.05rem">${esc(className)} can't be submitted yet</h3>
-          <p style="margin:6px 0 0;font-size:.85rem;color:#475569">${check.error ? esc(check.error) : (check.problems || []).length ? `${check.problems.length} of ${check.pupils} pupil${check.pupils === 1 ? '' : 's'} still need the items below. Complete them, then submit again.` : 'Every pupil has a comment and behaviour/record — only scores are missing.'}</p></div>
+          <p style="margin:6px 0 0;font-size:.85rem;color:#475569">${check.error ? esc(check.error) : (check.problems || []).length ? `${check.problems.length} of ${check.pupils} pupil${check.pupils === 1 ? '' : 's'} still need the items below. Complete them, then submit again.` : 'Every pupil has a comment — only scores are missing.'}</p></div>
         <div style="overflow:auto">${rows ? `<ol style="padding:14px 18px 6px 36px;margin:0">${rows}</ol>` : ''}${gapBlock}</div>
         <div style="padding:12px 18px;border-top:1px solid #e5e7eb;text-align:right">${forceBtn}<button class="btn btn-primary" type="button" data-ok>OK</button></div>
       </div>`;
@@ -228,7 +228,7 @@ Only do this if the pupils were truly absent for those exams.`)) return;
       const check = await window.RCA_API.call(`/scores/readiness?class_name=${encodeURIComponent(className)}&term=${term}`);
       if (!check.ready) { showMissing(check, className); return; }
       const warn = (check.warnings || []).length ? '\n\n⚠ Please check:\n• ' + check.warnings.slice(0, 12).join('\n• ') : '';
-      if (!confirm(`Submit ${className} results (${check.pupils} pupils) for approval?\n\nAll comments, behaviour ratings and exam scores are done.${warn}\n\nAfter submitting, scores are locked until the Head Teacher / ICT Admin approves or returns them.`)) return;
+      if (!confirm(`Submit ${className} results (${check.pupils} pupils) for approval?\n\nAll comments and exam scores are done.${warn}\n\nAfter submitting, scores are locked until the Head Teacher / ICT Admin approves or returns them.`)) return;
       await window.RCA_API.call('/scores/submit', { method: 'POST', body: { class_name: className, term } });
       alert(`${className} results submitted for approval.`);
     } catch (e) {
@@ -474,15 +474,9 @@ Only do this if the pupils were truly absent for those exams.`)) return;
 
       ${isNursery ? `
       <div class="traits-section">
-        <h4>Cognitive &amp; Behavioural Records</h4>
-        <p style="font-size:0.78rem;color:#6b7280;margin-bottom:12px">Nursery classes use this instead of the 1-5 trait ratings — matches the school's paper Nursery report card.</p>
+        <h4>Attendance</h4>
+        <p style="font-size:0.78rem;color:#6b7280;margin-bottom:12px">Leave empty to use the School Calendar and attendance register.</p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-          ${NURSERY_FIELDS.filter(([key]) => !(key === 'negative_traits' && /^pre-?\s*nursery/i.test(student.class_name || ''))).map(([key, label]) => `
-            <div class="form-group">
-              <label class="form-label" style="font-size:0.8rem">${label}</label>
-              <textarea class="form-control nursery-field-input" data-field="${key}" rows="2" style="font-size:0.85rem">${nurseryRecord[key] || ''}</textarea>
-            </div>
-          `).join('')}
           <div class="form-group">
             <label class="form-label" style="font-size:0.8rem">Number of Times School Opened</label>
             <input type="number" class="form-control nursery-field-input" data-field="times_school_opened" value="${nurseryRecord.times_school_opened ?? ''}" placeholder="${regHint(autoOpened)}">
@@ -493,20 +487,7 @@ Only do this if the pupils were truly absent for those exams.`)) return;
           </div>
         </div>
       </div>
-      ` : `
-      <div class="traits-section">
-        <h4>Behavioral &amp; Affective Ratings</h4>
-        <div class="ratings-scale-legend">
-          <span>1 — Poor</span><span>2 — Fair</span><span>3 — Good</span>
-          <span>4 — Very Good</span><span>5 — Excellent</span>
-        </div>
-        <div class="traits-grid">${traitsHTML}</div>
-        <p style="font-size:0.75rem;color:#6b7280;margin:8px 0 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-          <span>Tip: click a selected number again to clear that trait.</span>
-          <button type="button" id="clearRatingsBtn" class="btn btn-sm btn-outline" style="font-size:0.72rem;color:#dc2626;border-color:#fca5a5">Clear All Ratings</button>
-        </p>
-      </div>
-      `}
+      ` : ''}
 
       <div class="comment-section">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
@@ -515,7 +496,7 @@ Only do this if the pupils were truly absent for those exams.`)) return;
         </div>
         ${commentLocked ? '<p style="font-size:0.78rem;color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:8px 12px;margin:0 0 8px">&#128274; Results are approved, so this comment is locked. Ask the Head Teacher to return the results if it must change.</p>' : ''}
         <textarea id="teacherComment" class="form-control comment-textarea" ${commentLocked ? 'readonly' : ''}
-          placeholder="Choose a comment or write a remark about this pupil's behaviour, attitude to learning and progress this term...">${ratingRecord.comment || ''}</textarea>
+          placeholder="Choose a comment or write a remark about this pupil's attitude to learning and progress this term...">${ratingRecord.comment || ''}</textarea>
       </div>
 
       <button class="btn btn-primary save-pupil-btn" id="savePupilBtn">Save This Pupil</button>

@@ -643,7 +643,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
       </div>
 
-      ${isNursery ? renderNurseryRecordsSection(summary, className) : ''}
 
       ${renderAttendanceSection(summary, classSize, className)}
 
