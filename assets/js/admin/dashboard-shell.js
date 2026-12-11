@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // settings) is for the ICT Admin and the accountant only — the Head
   // Teacher and teachers are sent to the dashboard. Parents keep their own
   // receipts. The server refuses these requests as well.
-  const MONEY_PAGE = /\/(fees|payments|finance-reports|payment-settings|receipts|payment-evidence)\.html$/;
+  const MONEY_PAGE = /\/(fees|payments|finance-reports|payment-settings|receipts|payment-evidence|expenses)\.html$/;
   if (MONEY_PAGE.test(window.location.pathname)
       && !userRoles.some(r => r === 'ict_admin' || r === 'accountant')
       && !(/\/receipts\.html$/.test(window.location.pathname) && userRoles.includes('parent'))) {
@@ -225,6 +225,17 @@ document.addEventListener('DOMContentLoaded', () => {
     a.innerHTML = '<i class="icon">&#9675;</i> Payment Evidence <span class="pe-badge" style="display:none;margin-left:6px;background:#dc2626;color:#fff;border-radius:10px;padding:0 7px;font-size:0.7rem;font-weight:700"></span>';
     pay.insertAdjacentElement('afterend', a);
     if (here) pay.classList.remove('active');
+  });
+  // "Expenses" (money spent from the school account) under Finance
+  // Reports — ICT Admin and the accountant only (money rule).
+  document.querySelectorAll('.sidebar-link[href="finance-reports.html"]').forEach(fr => {
+    if (fr.parentNode.querySelector('.sidebar-link[href="expenses.html"]')) return;
+    const a = document.createElement('a');
+    a.href = 'expenses.html';
+    a.className = 'sidebar-link';
+    a.setAttribute('data-roles', 'ict_admin,accountant');
+    a.innerHTML = '<i class="icon">&#9675;</i> Expenses';
+    fr.insertAdjacentElement('afterend', a);
   });
   if (userRoles.some(r => r === 'ict_admin' || r === 'accountant') && window.RCA_API) {
     window.RCA_API.call('/payment-evidence?status=pending').then(r => {

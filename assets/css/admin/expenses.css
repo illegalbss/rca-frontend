@@ -1,0 +1,43 @@
+/* Expenses page (money spent from the school account) */
+.ex-intro { font-size: 0.85rem; color: var(--color-text-muted); margin: 0 0 14px; line-height: 1.55; }
+.ex-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 18px; }
+.ex-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+.ex-card { background: var(--color-bg-card, #fff); border-radius: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); padding: 18px 20px; margin-bottom: 18px; min-width: 0; }
+.ex-card h3 { margin: 0 0 12px; font-family: var(--font-heading); font-size: 1rem; color: var(--color-primary-dark, #4a0a12); }
+.ex-warn { border-left: 4px solid #d97706; color: #92400e; font-size: 0.88rem; }
+.ex-form { border: 1.5px solid #e9d5d8; }
+.ex-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 16px; }
+.ex-grid label { display: flex; flex-direction: column; gap: 5px; font-size: 0.8rem; font-weight: 600; color: #374151; }
+.ex-grid label small { font-weight: 400; color: #9ca3af; }
+.ex-grid .ex-wide { grid-column: span 2; }
+.ex-err { color: #dc2626; font-size: 0.82rem; min-height: 1em; margin: 10px 0 0; }
+.ex-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+.ex-two { display: grid; grid-template-columns: minmax(260px, 1fr) 2.2fr; gap: 18px; align-items: start; }
+.ex-bar-row { display: grid; grid-template-columns: 1fr; gap: 4px; margin-bottom: 12px; font-size: 0.82rem; }
+.ex-bar-label { font-weight: 600; color: #374151; }
+.ex-bar-track { height: 8px; background: #f1f5f9; border-radius: 6px; overflow: hidden; }
+.ex-bar-fill { height: 100%; border-radius: 6px; }
+.ex-bar-amt { font-weight: 700; color: #111827; text-align: right; }
+.ex-bar-total { display: flex; justify-content: space-between; border-top: 1px solid #e5e7eb; padding-top: 10px; font-size: 0.9rem; }
+.ex-table-wrap { overflow-x: auto; }
+.ex-table { width: 100%; min-width: 760px; font-size: 0.82rem; }
+.ex-table td:nth-child(3) { min-width: 180px; }
+.ex-table td:nth-child(5) { min-width: 120px; }
+.ex-table td { vertical-align: top; }
+.ex-tag { display: inline-block; white-space: nowrap; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  color: var(--c); background: color-mix(in srgb, var(--c) 12%, #fff); }
+.ex-sub { font-size: 0.72rem; color: #6b7280; }
+.ex-void td { color: #9ca3af; }
+.ex-void .ex-desc, .ex-void td:nth-child(4) { text-decoration: line-through; }
+.ex-void-note { text-decoration: none; display: block; font-size: 0.72rem; color: #b45309; margin-top: 3px; }
+.ex-empty { color: #9ca3af; font-size: 0.85rem; margin: 0; }
+@media (max-width: 900px) {
+  .ex-stats { grid-template-columns: 1fr; }
+  .ex-two { grid-template-columns: 1fr; }
+  .ex-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .ex-grid { grid-template-columns: 1fr; }
+  .ex-grid .ex-wide { grid-column: auto; }
+  .ex-toolbar > * { width: 100%; }
+}
