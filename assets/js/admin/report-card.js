@@ -512,16 +512,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     reportCardEl.innerHTML = '<p style="text-align:center;color:#777;padding:2rem;">Loading…</p>';
 
     const student = allStudents.find(s => s.admission_no === admissionNo);
-    let summary, position, classSize;
+    let summary, position, classSize, subjectStats = {};
     try {
       if (parentMode) {
         summary = await getResults(admissionNo, term);
         const pos = await window.RCA_API.call(`/students/${encodeURIComponent(admissionNo)}/report-position?term=${term}`);
-        position = pos.position; classSize = pos.class_size;
+        position = pos.position; classSize = pos.class_size; subjectStats = pos.subjects || {};
       } else {
         await prefetchClass(className, term);
         summary = await getResults(admissionNo, term);
         ({ position, classSize } = await computeClassPosition(admissionNo, className, term));
+        // Each subject's position and class average (worked out by the server).
+        try {
+          subjectStats = (await window.RCA_API.call(`/students/${encodeURIComponent(admissionNo)}/report-position?term=${term}`)).subjects || {};
+        } catch (e) { subjectStats = {}; }
       }
     } catch (e) {
       reportCardEl.innerHTML = `<p style="text-align:center;color:#dc2626;padding:2rem;">${parentMode ? escText(e.message) : `Could not load this report card: ${e.message}<br>Nothing has been lost — please wait a moment and select the pupil again.`}</p>`;
@@ -539,26 +543,35 @@ document.addEventListener('DOMContentLoaded', async () => {
     const behaviorMap = {};
     (summary.behavior || []).forEach(b => { behaviorMap[b.trait_code] = Number(b.rating); });
 
-    // The school's paper card shows CA as two tests. Our CA is four
-    // 10-mark components (test/assessment/project/midterm — see
-    // CA_COMPONENT_MAX), so they're paired into two 20-mark halves:
-    // 1st Test = test + assessment, 2nd Test = project + midterm.
-    // 1st + 2nd + Exam always equals the stored final_score.
+    // Subject | CA (40) | Exam (60) | Total | Position | Class Average |
+    // Grade | Remark. CA is the stored CA total (one box on Score Entry;
+    // older scores were four 10-mark parts that add up to the same).
     const fmt = n => Number((Number(n) || 0).toFixed(1));
+    const preNursery = isPreNursery(className);
+    const showPos = !preNursery;
+    const ordSup = n => { const o = ordinal(n); return `${n}<sup>${o.slice(String(n).length).toUpperCase()}</sup>`; };
+    const caOf = r => (r.ca_total !== null && r.ca_total !== undefined) ? r.ca_total
+      : Number(r.test || 0) + Number(r.assessment || 0) + Number(r.project || 0) + Number(r.midterm || 0);
+    const cols = showPos ? 8 : 7;
     const subjectRows = summary.scores.length
-      ? summary.scores.map(r => `
+      ? summary.scores.map(r => {
+        const st = subjectStats[r.subject_id] || {};
+        return `
         <tr>
           <td class="rc-subject-cell">${r.subject_name || r.subject_id}</td>
-          <td>${fmt(Number(r.test || 0) + Number(r.assessment || 0))}</td>
-          <td>${fmt(Number(r.project || 0) + Number(r.midterm || 0))}</td>
+          <td>${fmt(caOf(r))}</td>
           <td>${fmt(r.exam)}</td>
           <td class="rc-total-cell">${fmt(r.final_score)}</td>
+          ${showPos ? `<td class="rc-pos-cell">${st.position ? ordSup(st.position) : '—'}</td>` : ''}
+          <td>${st.class_average !== null && st.class_average !== undefined ? fmt(st.class_average) : '—'}</td>
           <td class="rc-grade-cell grade-${r.grade}">${r.grade}</td>
-        </tr>
-      `).join('')
-      : `<tr><td colspan="6" class="rc-empty-cell">No scores recorded for this term.</td></tr>`;
-
-    const preNursery = isPreNursery(className);
+          <td class="rc-remark-cell">${gradeWord(r.grade, preNursery)}</td>
+        </tr>`;
+      }).join('')
+      : `<tr><td colspan="${cols}" class="rc-empty-cell">No scores recorded for this term.</td></tr>`;
+    // The class average for the whole result: mean of the subject class averages.
+    const avgs = summary.scores.map(r => subjectStats[r.subject_id]?.class_average).filter(v => v !== null && v !== undefined);
+    const classAverage = avgs.length ? avgs.reduce((a, b) => a + Number(b), 0) / avgs.length : null;
     const infoItems = [
       ['Pupil Name', student.full_name],
       ['Admission No', student.admission_no],
@@ -587,42 +600,31 @@ document.addEventListener('DOMContentLoaded', async () => {
       </div>
 
       <div class="rc-section rc-scores-section">
-        <div class="rc-section-title">Academic Performance</div>
-        <table class="rc-table">
+        <div class="rc-section-title">Pupil's Academic Progress Report</div>
+        <table class="rc-table rc-table-wide">
           <thead>
             <tr>
               <th class="rc-subject-col">Subject</th>
-              <th>1st Test<span class="rc-th-max">(20)</span></th>
-              <th>2nd Test<span class="rc-th-max">(20)</span></th>
+              <th>CA<span class="rc-th-max">(40)</span></th>
               <th>Exam<span class="rc-th-max">(60)</span></th>
               <th>Total<span class="rc-th-max">(100)</span></th>
+              ${showPos ? '<th>Position</th>' : ''}
+              <th>Class<span class="rc-th-max">Average</span></th>
               <th>Grade</th>
+              <th>Remark</th>
             </tr>
           </thead>
           <tbody>
             ${subjectRows}
           </tbody>
         </table>
-      </div>
-
-      <div class="rc-summary-grid"${preNursery ? ' style="grid-template-columns:repeat(3,1fr)"' : ''}>
-        <div class="rc-summary-box">
-          <span class="rc-summary-num">${summary.subjectsCount}</span>
-          <span class="rc-summary-label">Subjects Taken</span>
+        <div class="rc-totals-line">
+          <span>No. of Subjects: <strong>${summary.subjectsCount}</strong></span>
+          <span>Total Score: <strong>${fmt(summary.totalScore)}</strong></span>
+          ${classAverage !== null ? `<span>Class Average: <strong>${classAverage.toFixed(1)}%</strong></span>` : ''}
+          <span>Pupil's Average: <strong>${summary.average.toFixed(1)}%</strong></span>
+          ${showPos ? `<span>Position: <strong>${ordSup(position)} out of ${classSize}</strong></span>` : ''}
         </div>
-        <div class="rc-summary-box">
-          <span class="rc-summary-num">${fmt(summary.totalScore)}</span>
-          <span class="rc-summary-label">Total Score</span>
-        </div>
-        <div class="rc-summary-box">
-          <span class="rc-summary-num">${summary.average.toFixed(1)}%</span>
-          <span class="rc-summary-label">Average Score</span>
-        </div>
-        ${preNursery ? '' : `
-        <div class="rc-summary-box">
-          <span class="rc-summary-num">${ordinal(position)}</span>
-          <span class="rc-summary-label">Class Position (of ${classSize})</span>
-        </div>`}
       </div>
 
       ${term === 'term3' ? '<div id="rcAnnual" class="rc-section"></div>' : ''}

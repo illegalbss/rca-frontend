@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let allStudents  = await window.RCA_API.getStudents();
   const allClasses  = window.SCHOOL_CLASSES || [];
   const allSubjects = window.SCHOOL_SUBJECTS || [];
+  const caTotalMax   = window.CA_TOTAL_MAX || 40;
   const caMax        = window.CA_COMPONENT_MAX || { test: 10, assessment: 10, project: 10, midterm: 10 };
   const examMax       = window.EXAM_MAX || 60;
   const computeFinalScore = window.computeFinalScore;
@@ -232,7 +233,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function getResultRecord(admissionNo, subjectId) {
     if (!results[admissionNo]) results[admissionNo] = {};
     if (!results[admissionNo][subjectId]) {
-      const blank = { test: 0, assessment: 0, project: 0, midterm: 0, exam: 0 };
+      const blank = { ca: 0, exam: 0 };
       results[admissionNo][subjectId] = { ...blank, ...computeFinalScore(blank), entered: false, saved: false };
     }
     return results[admissionNo][subjectId];
@@ -248,11 +249,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!rows) return false;
     rows.forEach(r => {
       if (!results[r.admission_no]) results[r.admission_no] = {};
+      // CA is one box out of 40; a score saved earlier as four parts
+      // shows its CA total here.
       const blank = {
-        test: Number(r.test) || 0,
-        assessment: Number(r.assessment) || 0,
-        project: Number(r.project) || 0,
-        midterm: Number(r.midterm) || 0,
+        ca: Number(r.ca_total) || 0,
         exam: Number(r.exam) || 0
       };
       // No saved row means nothing has been entered: the boxes stay empty
@@ -326,11 +326,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <tr class="score-row" data-admission="${student.admission_no}" data-class="${student.class_name}" data-saved="${r.saved ? '1' : ''}">
           <td class="col-avatar" data-label=""><div class="row-avatar">${getInitials(student.full_name)}</div></td>
           <td class="pupil-name-cell" data-label="">${student.full_name}${combined ? ` <small style="color:#6b7280;font-weight:600">· ${student.class_name.replace(/^\D*/, '')}</small>` : ''}</td>
-          <td data-label="Test /${caMax.test}"><input type="number" class="score-input ca-input" data-component="test" min="0" max="${caMax.test}" value="${box('test')}"></td>
-          <td data-label="Assessment /${caMax.assessment}"><input type="number" class="score-input ca-input" data-component="assessment" min="0" max="${caMax.assessment}" value="${box('assessment')}"></td>
-          <td data-label="Project /${caMax.project}"><input type="number" class="score-input ca-input" data-component="project" min="0" max="${caMax.project}" value="${box('project')}"></td>
-          <td data-label="Mid-term /${caMax.midterm}"><input type="number" class="score-input ca-input" data-component="midterm" min="0" max="${caMax.midterm}" value="${box('midterm')}"></td>
-          <td class="ca-total-col" data-label="CA Total /40"><span class="computed-value ca-total-display">${r.entered ? r.caTotal : '—'}</span></td>
+          <td data-label="CA /${caTotalMax}"><input type="number" class="score-input ca-input" data-component="ca" min="0" max="${caTotalMax}" value="${box('ca')}"></td>
           <td data-label="Exam /${examMax}"><input type="number" class="score-input exam-input ca-input" data-component="exam" min="0" max="${examMax}" value="${box('exam')}"></td>
           <td class="final-col" data-label="Final /100"><span class="computed-value final-score-display ${!r.entered ? '' : r.finalScore >= 40 ? 'above-pass' : 'below-pass'}">${r.entered ? r.finalScore : '—'}</span></td>
           <td data-label="Grade"><span class="grade-pill ${r.entered ? r.grade : ''} grade-display">${r.entered ? r.grade : '—'}</span></td>
@@ -419,7 +415,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         record.entered = [...row.querySelectorAll('.ca-input')].some(i => i.value.trim() !== '');
 
         // Update just this row's read-only cells - not the whole table
-        row.querySelector('.ca-total-display').textContent = record.entered ? record.caTotal : '—';
 
         const finalDisplay = row.querySelector('.final-score-display');
         finalDisplay.textContent = record.entered ? record.finalScore : '—';
@@ -507,12 +502,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       const isEmpty = [...inputs].every(i => i.value.trim() === '');
       if (isEmpty && row.getAttribute('data-saved') !== '1') return;
       const scores = isEmpty ? { clear: true } : {
-        entered:    true,
-        test:       parseInt(inputs[0]?.value) || 0,
-        assessment: parseInt(inputs[1]?.value) || 0,
-        project:    parseInt(inputs[2]?.value) || 0,
-        midterm:    parseInt(inputs[3]?.value) || 0,
-        exam:       parseInt(inputs[4]?.value) || 0
+        entered: true,
+        ca:      parseInt(inputs[0]?.value) || 0,
+        exam:    parseInt(inputs[1]?.value) || 0
       };
       const name = row.querySelector('.pupil-name-cell')?.childNodes[0]?.textContent.trim() || studentId;
       jobs.push(window.RCA_API.saveScore(studentId, subjectCode, term, scores)
@@ -661,16 +653,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     const e = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const val = (row, comp) => { const i = row.querySelector(`[data-component="${comp}"]`); return i && i.value !== '' ? i.value : ''; };
     const body = rows.map((row, i) => {
-      const parts = ['test', 'assessment', 'project', 'midterm'].map(c => val(row, c));
       const exam = val(row, 'exam');
-      const ca = row.querySelector('.ca-total-display')?.textContent.trim() || '';
+      const ca = val(row, 'ca');
       const fin = row.querySelector('.final-score-display')?.textContent.trim() || '';
       const grade = row.querySelector('.grade-display')?.textContent.trim() || '';
-      const empty = parts.every(x => x === '') && exam === '';
+      const empty = ca === '' && exam === '';
       const name = row.querySelector('.pupil-name-cell')?.innerText.trim() || '';
       return empty
-        ? `<tr><td>${i + 1}</td><td class="l">${e(name)}</td><td colspan="8" class="miss">Not entered yet</td></tr>`
-        : `<tr><td>${i + 1}</td><td class="l">${e(name)}</td>${parts.map(x => `<td>${e(x)}</td>`).join('')}<td class="b">${e(ca)}</td><td>${e(exam)}</td><td class="b">${e(fin)}</td><td>${e(grade)}</td></tr>`;
+        ? `<tr><td>${i + 1}</td><td class="l">${e(name)}</td><td colspan="4" class="miss">Not entered yet</td></tr>`
+        : `<tr><td>${i + 1}</td><td class="l">${e(name)}</td><td class="b">${e(ca)}</td><td>${e(exam)}</td><td class="b">${e(fin)}</td><td>${e(grade)}</td></tr>`;
     }).join('');
     const clsLabel = classSelect.options[classSelect.selectedIndex]?.text || classSelect.value;
     const subjLabel = subjectSelect.options[subjectSelect.selectedIndex]?.text || subjectSelect.value;
@@ -690,9 +681,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       <div class="bar"><button onclick="window.print()">🖨 Print / Save as PDF</button> <button onclick="window.close()">Close</button></div>
       <div class="top"><div><div class="school">Royal Crystal Academy</div><div class="small">Score sheet</div></div><div class="small">Printed ${printed}</div></div>
       <h2>${e(clsLabel)} · ${e(subjLabel)} · ${e(termLabel)} ${e(window.RCA_CONFIG?.SESSION || '')}</h2>
-      <table><thead><tr><th>S/N</th><th class="l">Pupil</th><th>Test<small>10</small></th><th>Assessment<small>10</small></th><th>Project<small>10</small></th><th>Mid-term<small>10</small></th>
+      <table><thead><tr><th>S/N</th><th class="l">Pupil</th>
         <th>CA<small>40</small></th><th>Exam<small>60</small></th><th>Total<small>100</small></th><th>Grade</th></tr></thead><tbody>${body}</tbody></table>
-      <p class="key">CA = Test + Assessment + Project + Mid-term (each out of 10, CA out of 40). Total = CA + Exam (out of 100).</p>
+      <p class="key">CA out of 40 + Exam out of 60 = Total out of 100.</p>
       <div class="sign"><div>Recorded by: ${e(who)}</div><div>Signature &amp; date</div></div>
       <script>window.addEventListener('load',function(){setTimeout(function(){window.print()},300)})<\/script></body></html>`);
     w.document.close();

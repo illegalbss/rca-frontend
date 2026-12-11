@@ -187,7 +187,9 @@
      never duplicate this math anywhere else.
   */
   function computeFinalScore(scores) {
-    const caTotal =
+    // Score Entry now records CA as one box out of 40 (`ca`); older
+    // records made of four 10-mark parts still add up the same way.
+    const caTotal = (scores.ca !== undefined && scores.ca !== null) ? (Number(scores.ca) || 0) :
       (scores.test || 0) +
       (scores.assessment || 0) +
       (scores.project || 0) +
@@ -249,13 +251,15 @@
     const notes = a.subjects.filter(s => s.note);
     const th = 'style="padding:5px 6px;border:1px solid #d1d5db;background:#6B0F1A;color:#fff;font-size:0.7rem;text-transform:uppercase"';
     const td = 'style="padding:5px 6px;border:1px solid #e5e7eb;text-align:center"';
+    const showPos = opts.showPosition !== false;
     return `
       <table class="rc-table rc-annual-table" style="width:100%;border-collapse:collapse;font-size:0.8rem">
-        <thead><tr><th ${th} style="text-align:left">Subject</th><th ${th}>1st Term</th><th ${th}>2nd Term</th><th ${th}>3rd Term</th><th ${th}>Annual Avg</th><th ${th}>Grade</th></tr></thead>
-        <tbody>${a.subjects.map(s => `<tr>
+        <thead><tr><th ${th} style="text-align:left">Subject</th><th ${th}>1st Term</th><th ${th}>2nd Term</th><th ${th}>3rd Term</th><th ${th}>Total</th><th ${th}>Average</th>${showPos ? `<th ${th}>Position</th>` : ''}<th ${th}>Grade</th><th ${th}>Remark</th></tr></thead>
+        <tbody>${a.subjects.map(s => { const g = window.scoreToGrade ? window.scoreToGrade(s.annual) : ''; return `<tr>
           <td style="padding:5px 6px;border:1px solid #e5e7eb;text-align:left">${esc(s.name)}${s.note ? '<sup style="color:#b45309">*</sup>' : ''}</td>
           <td ${td}>${n(s.term1)}</td><td ${td}>${n(s.term2)}</td><td ${td}>${n(s.term3)}</td>
-          <td ${td}><strong>${n(s.annual)}</strong></td><td ${td}>${window.scoreToGrade ? window.scoreToGrade(s.annual) : ''}</td></tr>`).join('')}
+          <td ${td}>${n(s.total)}</td>
+          <td ${td}><strong>${n(s.annual)}</strong></td>${showPos ? `<td ${td}>${s.position ? ord(s.position) : '—'}</td>` : ''}<td ${td}><strong>${g}</strong></td><td ${td}>${window.gradeToLabel ? esc(window.gradeToLabel(g)) : ''}</td></tr>`; }).join('')}
         </tbody>
       </table>
       ${notes.length ? `<p style="font-size:0.7rem;color:#92400e;margin:4px 0 0">* ${notes.map(s => `${esc(s.name)}: ${esc(s.note)}`).join('; ')}.</p>` : ''}

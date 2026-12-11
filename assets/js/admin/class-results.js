@@ -120,12 +120,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   function subjectTable(v, s) {
     const rows = v.pupils.map((p, i) => {
       const sc = p.sc[s.id];
-      if (!sc) return `<tr class="cr-row-miss"><td class="cr-sn">${i + 1}</td><td class="cr-name">${pupilCell(p)}</td><td colspan="8" class="cr-miss">Not entered yet</td></tr>`;
-      const parts = ['test', 'assessment', 'project', 'midterm'].map(k => num(sc[k]));
+      if (!sc) return `<tr class="cr-row-miss"><td class="cr-sn">${i + 1}</td><td class="cr-name">${pupilCell(p)}</td><td colspan="5" class="cr-miss">Not entered yet</td></tr>`;
       const caShown = num(sc.ca_total);
       return `<tr>
         <td class="cr-sn">${i + 1}</td><td class="cr-name">${pupilCell(p)}</td>
-        ${parts.map(x => `<td>${fmt(x)}</td>`).join('')}
         <td class="cr-ca">${fmt(caShown)}</td><td>${fmt(num(sc.exam))}</td>
         <td class="cr-tot">${fmt(num(sc.final_score))}</td>
         <td>${esc(sc.grade || '')}</td>
@@ -136,12 +134,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       <table class="cr-table cr-subject-table" id="crTable">
         <thead><tr>
           <th class="cr-sn">S/N</th><th class="cr-name">Pupil</th>
-          <th>Test<small>10</small></th><th>Assessment<small>10</small></th><th>Project<small>10</small></th><th>Mid-term<small>10</small></th>
           <th class="cr-ca">CA<small>40</small></th><th>Exam<small>60</small></th><th class="cr-tot">Total<small>100</small></th><th>Grade</th><th>Entered by</th>
         </tr></thead>
         <tbody>${rows}</tbody>
       </table>
-      <p class="cr-key">CA = Test + Assessment + Project + Mid-term (each out of 10, CA out of 40). Total = CA + Exam (out of 100).</p>`;
+      <p class="cr-key">CA out of 40 + Exam out of 60 = Total out of 100.</p>`;
   }
 
   /* ---- Summary: each pupil's Total, Average and Position ---- */
@@ -192,13 +189,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   function pupilHtml(v, p) {
     const rows = v.subjects.map(s => {
       const sc = p.sc[s.id];
-      if (!sc) return `<tr><td class="l">${esc(s.name)}</td><td colspan="8" class="miss">Not entered yet</td></tr>`;
-      return `<tr><td class="l">${esc(s.name)}</td>${['test', 'assessment', 'project', 'midterm'].map(k => `<td>${fmt(num(sc[k]))}</td>`).join('')}
+      if (!sc) return `<tr><td class="l">${esc(s.name)}</td><td colspan="4" class="miss">Not entered yet</td></tr>`;
+      return `<tr><td class="l">${esc(s.name)}</td>
         <td><b>${fmt(num(sc.ca_total))}</b></td><td>${fmt(num(sc.exam))}</td><td><b>${fmt(num(sc.final_score))}</b></td><td>${esc(sc.grade || '')}</td></tr>`;
     }).join('');
     return `
       <div class="ps-head"><div><div class="ps-name">${esc(p.full_name)}</div><div class="ps-meta">${esc(p.admission_no)} · ${esc(v.class_name)} · ${TERM_LABELS[v.term]} ${esc(v.session)}</div></div></div>
-      <table class="ps-table"><thead><tr><th class="l">Subject</th><th>Test</th><th>Assess.</th><th>Project</th><th>Mid-term</th><th>CA (40)</th><th>Exam (60)</th><th>Total (100)</th><th>Grade</th></tr></thead><tbody>${rows}</tbody></table>
+      <table class="ps-table"><thead><tr><th class="l">Subject</th><th>CA (40)</th><th>Exam (60)</th><th>Total (100)</th><th>Grade</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="ps-sum">
         <span>Subjects: <b>${p.count}</b></span><span>Total: <b>${p.count ? fmt(p.total) : '—'}</b></span>
         <span>Average: <b>${p.average === null ? '—' : p.average.toFixed(1)}</b></span>

@@ -146,7 +146,7 @@
 
         <!-- Weighting explainer -->
         <div class="data-notice">
-          <strong>Grading scheme:</strong> CA (Test 10 + Assessment 10 + Project 10 + Mid-term 10 = 40) + Exam 60 = 100.
+          <strong>Grading scheme:</strong> CA 40 + Exam 60 = 100. Type each pupil's total CA (all tests and assignments added up, out of 40) and Exam score (out of 60).
           Grades: A (70–100) Excellent · B (60–69) Very Good · C (50–59) Good · D (45–49) Pass · E (40–44) Weak Pass · F (0–39) Fail.
         </div>
 
@@ -184,7 +184,7 @@
             <input type="search" id="scoreSearch" class="form-control search-input" placeholder="Search this class..." autocomplete="new-password">
           </div>
           <span class="save-status" id="saveStatus">All changes saved</span>
-          <button class="btn btn-outline" id="printScoreSheetBtn" title="Print this class and subject with every CA part (Test, Assessment, Project, Mid-term), the Exam and the Total">🖨 Print score sheet</button>
+          <button class="btn btn-outline" id="printScoreSheetBtn" title="Print this class and subject with each pupil's CA, Exam, Total and Grade">🖨 Print score sheet</button>
           <button class="btn btn-outline" id="saveScoresBtn">Save Scores</button>
           <button class="btn btn-primary" id="submitForReviewBtn">Submit for Review</button>
         </div>
@@ -197,11 +197,7 @@
                 <tr>
                   <th class="col-avatar"></th>
                   <th class="col-name">Pupil</th>
-                  <th class="col-score">Test<br><span class="col-max">/10</span></th>
-                  <th class="col-score">Assess.<br><span class="col-max">/10</span></th>
-                  <th class="col-score">Project<br><span class="col-max">/10</span></th>
-                  <th class="col-score">Mid-term<br><span class="col-max">/10</span></th>
-                  <th class="col-score ca-total-col">CA Total<br><span class="col-max">/40</span></th>
+                  <th class="col-score">CA<br><span class="col-max">/40</span></th>
                   <th class="col-score">Exam<br><span class="col-max">/60</span></th>
                   <th class="col-score final-col">Final<br><span class="col-max">/100</span></th>
                   <th class="col-grade">Grade</th>

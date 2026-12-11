@@ -658,3 +658,19 @@ body.rc-parent-view .picker-toolbar .print-btn { flex: 0 0 auto; }
   body.rc-parent-view .picker-toolbar .form-group { flex: none; width: 100%; }
   body.rc-parent-view .picker-toolbar .print-btn { width: 100%; margin: 4px 0 0; }
 }
+
+/* --- Progress report table: CA | Exam | Total | Position | Class Avg | Grade | Remark --- */
+.rc-table-wide th.rc-subject-col { width: 28%; }
+.rc-table-wide th { font-size: 10px; padding: 5px 3px; }
+.rc-table td.rc-remark-cell { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
+.rc-table td.rc-pos-cell sup, .rc-totals-line sup { font-size: 0.65em; }
+.rc-totals-line {
+  display: flex; flex-wrap: wrap; gap: 6px 18px;
+  margin-top: 0; padding: 7px 10px;
+  border: 1px solid var(--rc-maroon-line); border-top: 0;
+  background: var(--rc-maroon-row);
+  font-size: 12px;
+}
+.rc-totals-line strong { color: var(--rc-maroon); }
+.rc-scores-section { overflow-x: auto; }
+@media print { .rc-scores-section { overflow: visible; } }
