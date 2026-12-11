@@ -37,7 +37,14 @@
     // May–Aug = Third) instead of a hardcoded 'term2', which left every
     // term picker on Second Term all year — e.g. the Report Card showing
     // an empty Second Term card while First Term results were entered.
-    CURRENT_TERM:  (() => { const m = new Date().getMonth(); return m >= 8 ? 'term1' : m <= 3 ? 'term2' : 'term3'; })(),
+    // The school's dates decide it: GET /api/public/current-term reads the
+    // School Calendar ("Second Term Begins"…) and the Programme of Events.
+    // The last answer is kept on this device so pages know it straight
+    // away; the months are only a first guess on a brand-new device.
+    CURRENT_TERM:  (() => {
+      try { const c = JSON.parse(localStorage.getItem('rca_current_term') || 'null'); if (c && /^term[123]$/.test(c.term) && Date.now() - c.at < 7 * 864e5) return c.term; } catch (e) { /* ignore */ }
+      const m = new Date().getMonth(); return m >= 8 ? 'term1' : m <= 3 ? 'term2' : 'term3';
+    })(),
 
     async fetch(endpoint, options = {}) {
       const token = sessionStorage.getItem('rca_token');
@@ -91,4 +98,17 @@
 
   console.log('RCA Config loaded');
 
+
+  // Check the term with the server. If it has changed (a new term started),
+  // remember it and reload once so every page uses the right term.
+  try {
+    window.fetch(window.RCA_CONFIG.API_URL + '/public/current-term').then(r => r.ok ? r.json() : null).then(d => {
+      if (!d || !/^term[123]$/.test(d.term)) return;
+      try { localStorage.setItem('rca_current_term', JSON.stringify({ term: d.term, at: Date.now() })); } catch (e) { return; }
+      if (d.term !== window.RCA_CONFIG.CURRENT_TERM && !sessionStorage.getItem('rca_term_reloaded')) {
+        sessionStorage.setItem('rca_term_reloaded', d.term);
+        window.location.reload();
+      }
+    }).catch(() => {});
+  } catch (e) { /* offline */ }
 })();
