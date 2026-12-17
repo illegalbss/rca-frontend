@@ -35,15 +35,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   let feeSchedule = [];
   const TERM_LABELS = { term1: 'First Term', term2: 'Second Term', term3: 'Third Term' };
   const CUR_TERM = window.RCA_CONFIG?.CURRENT_TERM || 'term1';
+  const NEXT_TERM = { term1: 'term2', term2: 'term3' };
+  // The programme is paid termly: each term has its own applications,
+  // payments and report. The buttons at the top switch between them.
+  let viewTerm = CUR_TERM;
+  let termsReady = true;
+  let termCounts = {};
 
   async function loadAll() {
     const [appsData, feeData, studentsData, scheduleData] = await Promise.all([
-      window.RCA_API.call('/ict-enrollments' + (filterStatus ? `?enrollment_status=${filterStatus}` : '')),
+      window.RCA_API.call('/ict-enrollments?' + new URLSearchParams({ term: viewTerm })),
       window.RCA_API.call('/settings/payment'),
       window.RCA_API.getStudents(),
       window.RCA_API.call('/payments/fee-schedule')
     ]);
     applications = appsData.applications || [];
+    termsReady = appsData.terms_ready !== false;
+    termCounts = appsData.term_counts || {};
     fee = feeData.ict_practical_fee || 0;
     allStudents = studentsData || [];
     feeSchedule = scheduleData.terms || [];
@@ -132,7 +140,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     search.focus();
   };
 
-  function applicationCardHtml(a) {
+  // Applications come from a public form, so every typed value is escaped.
+  function applicationCardHtml(app) {
+    const a = { ...app };
+    ['pupil_full_name', 'class_name', 'parent_name', 'parent_phone', 'parent_email', 'notes'].forEach(k => { a[k] = a[k] ? escHtml(a[k]) : a[k]; });
     const ec = ENROLL_COLORS[a.enrollment_status] || ENROLL_COLORS.pending_approval;
     const pc = PAY_COLORS[a.payment_status] || PAY_COLORS.pending;
     const submitted = new Date(a.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -154,7 +165,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           <strong>${a.parent_name || 'Parent/Guardian'}</strong> · ${a.parent_phone}${a.parent_email ? ' · ' + a.parent_email : ''}
           ${a.notes ? `<div style="color:#9ca3af;font-size:0.75rem;margin-top:4px">"${a.notes}"</div>` : ''}
           <div style="margin-top:6px;font-size:0.78rem">Price: <strong>${fmt(pupilFee(a))}</strong>${a.custom_fee != null ? ' <span style="background:#ede9fe;color:#6d28d9;padding:1px 8px;border-radius:20px;font-size:0.68rem;font-weight:700">CUSTOM</span>' : ' <span style="color:#9ca3af">(standard)</span>'}</div>
-          ${a.enrollment_status !== 'rejected' ? pupilLinkHtml(a) : ''}
+          ${a.enrollment_status !== 'rejected' ? pupilLinkHtml(app) : ''}
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #f3f4f6;padding-top:12px">
@@ -163,10 +174,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             <button class="btn btn-sm btn-outline" style="font-size:0.72rem;color:#dc2626" onclick="window._ictEnrollUpdate(${a.id},{enrollment_status:'rejected'})">Reject</button>
           ` : ''}
           ${a.enrollment_status === 'approved' && a.payment_status !== 'paid' ? `
-            <button class="btn btn-sm btn-outline" style="font-size:0.72rem" onclick="window._ictPracticalOpenPayModal(${a.id},'${a.pupil_full_name.replace(/'/g, "\\'")}')">Record Payment</button>
+            <button class="btn btn-sm btn-outline" style="font-size:0.72rem" onclick="window._ictPracticalOpenPayModal(${a.id})">Record Payment</button>
           ` : ''}
           <button class="btn btn-sm btn-outline" style="font-size:0.72rem" onclick="window._ictSetPrice(${a.id})">✏️ Set Price</button>
-          <button class="btn btn-sm btn-outline" style="font-size:0.72rem;color:#dc2626;margin-left:auto" onclick="window._ictEnrollDelete(${a.id},'${a.pupil_full_name.replace(/'/g, "\\'")}')">Delete</button>
+          ${termsReady ? `<button class="btn btn-sm btn-outline" style="font-size:0.72rem" onclick="window._ictMoveTerm(${a.id})">Change Term</button>` : ''}
+          ${termsReady && a.enrollment_status === 'approved' && NEXT_TERM[viewTerm] ? `<button class="btn btn-sm btn-outline" style="font-size:0.72rem" onclick="window._ictCarryOver([${a.id}])">+ Add to ${TERM_LABELS[NEXT_TERM[viewTerm]]}</button>` : ''}
+          <button class="btn btn-sm btn-outline" style="font-size:0.72rem;color:#dc2626;margin-left:auto" onclick="window._ictEnrollDelete(${a.id})">Delete</button>
         </div>
       </div>`;
   }
@@ -176,8 +189,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     const approvedCount = applications.filter(a => a.enrollment_status === 'approved').length;
     const paidCount     = applications.filter(a => a.payment_status === 'paid').length;
 
+    const shownApps = filterStatus ? applications.filter(a => a.enrollment_status === filterStatus) : applications;
+    const nextTerm = NEXT_TERM[viewTerm];
+
     const main = document.getElementById('ictEnrollMain');
     main.innerHTML = `
+      <div id="ictTermTabs" role="tablist" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px">
+        ${Object.entries(TERM_LABELS).map(([t, label]) => `
+          <button type="button" role="tab" aria-selected="${t === viewTerm}" data-term="${t}" style="cursor:pointer;border-radius:12px;padding:12px 6px;text-align:center;font-family:var(--font-heading);border:2px solid ${t === viewTerm ? 'var(--color-primary,#6b0f1a)' : '#e5e7eb'};background:${t === viewTerm ? 'var(--color-primary,#6b0f1a)' : '#fff'};color:${t === viewTerm ? '#fff' : '#374151'}">
+            <span style="display:block;font-weight:700;font-size:0.9rem">${label}</span>
+            <span style="display:block;font-size:0.72rem;opacity:0.85">${termCounts[t] ?? 0} application${termCounts[t] === 1 ? '' : 's'}${t === CUR_TERM ? ' · now' : ''}</span>
+          </button>`).join('')}
+      </div>
+      ${termsReady ? '' : '<div style="background:#fef3c7;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:12px 14px;font-size:0.82rem;margin-bottom:16px">The three terms are not separated yet. Run the one-time "ICT terms" SQL in Supabase, then refresh this page. Until then every application counts as First Term.</div>'}
+      ${termsReady && nextTerm && approvedCount ? `
+        <div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,0.07);padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:0.82rem;color:#374151">
+          <span style="flex:1;min-width:200px">Pupils continuing in <strong>${TERM_LABELS[nextTerm]}</strong>? Copy them across so you can record their new payment.</span>
+          <button class="btn btn-primary btn-sm" id="ictCarryAllBtn">Copy all ${approvedCount} approved to ${TERM_LABELS[nextTerm]}</button>
+        </div>` : ''}
       <div style="overflow-x:auto;margin-bottom:20px;-webkit-overflow-scrolling:touch">
         <div style="display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px;min-width:600px">
           ${[
@@ -207,7 +236,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       </div>
 
       <div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,0.07);padding:18px 20px;margin-bottom:20px">
-        <div style="font-family:var(--font-heading);font-weight:700;font-size:0.95rem;color:#111827;margin-bottom:4px">Practical Programme Fee Report</div>
+        <div style="font-family:var(--font-heading);font-weight:700;font-size:0.95rem;color:#111827;margin-bottom:4px">Practical Programme Fee Report — ${TERM_LABELS[viewTerm]}</div>
         <p style="font-size:0.78rem;color:#6b7280;margin-bottom:14px">Who has paid the ICT Practical Programme fee (the after-school club — click "Record Payment" on an application below to add one). This is separate from the ICT/Portal Fee report further down.</p>
         <div id="ictPracticalReportStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px"></div>
         <input type="text" id="ictPracticalReportSearch" class="form-control" placeholder="Search name or class…" style="margin-bottom:12px">
@@ -228,9 +257,9 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div class="form-group">
             <label>Term</label>
             <select id="ictPayTerm" class="form-control">
-              <option value="term1" ${CUR_TERM === 'term1' ? 'selected' : ''}>First Term</option>
-              <option value="term2" ${CUR_TERM === 'term2' ? 'selected' : ''}>Second Term</option>
-              <option value="term3" ${CUR_TERM === 'term3' ? 'selected' : ''}>Third Term</option>
+              <option value="term1" ${viewTerm === 'term1' ? 'selected' : ''}>First Term</option>
+              <option value="term2" ${viewTerm === 'term2' ? 'selected' : ''}>Second Term</option>
+              <option value="term3" ${viewTerm === 'term3' ? 'selected' : ''}>Third Term</option>
             </select>
           </div>
           <div class="form-group">
@@ -258,9 +287,9 @@ document.addEventListener('DOMContentLoaded', async () => {
           <span style="display:flex;gap:8px;align-items:center">
           <button type="button" class="btn btn-outline btn-sm" id="ictPrintOwingBtn" style="font-size:0.75rem">&#128424; Print Owing List</button>
           <select id="ictReportTerm" class="form-control" style="width:auto">
-            <option value="term1" ${CUR_TERM === 'term1' ? 'selected' : ''}>First Term</option>
-            <option value="term2" ${CUR_TERM === 'term2' ? 'selected' : ''}>Second Term</option>
-            <option value="term3" ${CUR_TERM === 'term3' ? 'selected' : ''}>Third Term</option>
+            <option value="term1" ${viewTerm === 'term1' ? 'selected' : ''}>First Term</option>
+            <option value="term2" ${viewTerm === 'term2' ? 'selected' : ''}>Second Term</option>
+            <option value="term3" ${viewTerm === 'term3' ? 'selected' : ''}>Third Term</option>
           </select>
           </span>
         </div>
@@ -274,7 +303,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       <div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,0.07);padding:18px 20px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px">
-          <span style="font-family:var(--font-heading);font-weight:700;font-size:0.95rem;color:#111827">Applications</span>
+          <span style="font-family:var(--font-heading);font-weight:700;font-size:0.95rem;color:#111827">Applications — ${TERM_LABELS[viewTerm]}</span>
           <button class="btn btn-primary btn-sm" id="ictAddApplicationBtn">+ Add Application</button>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px" id="ictFilterTabs">
@@ -285,9 +314,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
 
         <div>
-          ${applications.length
-            ? applications.map(applicationCardHtml).join('')
-            : '<p style="text-align:center;color:#9ca3af;padding:24px;font-size:0.85rem">No applications yet.</p>'}
+          ${shownApps.length
+            ? shownApps.map(applicationCardHtml).join('')
+            : `<p style="text-align:center;color:#9ca3af;padding:24px;font-size:0.85rem">No ${filterStatus ? ENROLL_COLORS[filterStatus].label.toLowerCase() + ' ' : ''}applications for ${TERM_LABELS[viewTerm]} yet.</p>`}
         </div>
       </div>
     `;
@@ -295,10 +324,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.querySelectorAll('#ictFilterTabs [data-status]').forEach(btn => {
       btn.addEventListener('click', async () => {
         filterStatus = btn.dataset.status;
-        await loadAll();
         render();
       });
     });
+
+    document.querySelectorAll('#ictTermTabs [data-term]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (btn.dataset.term === viewTerm) return;
+        const before = viewTerm;
+        viewTerm = ictReportTerm = btn.dataset.term;
+        try { await loadAll(); } catch (e) { viewTerm = ictReportTerm = before; alert('Could not load that term: ' + e.message); return; }
+        render();
+      });
+    });
+    document.getElementById('ictCarryAllBtn')?.addEventListener('click', () => window._ictCarryOver(null));
 
     document.getElementById('ictFeeSaveBtn')?.addEventListener('click', async () => {
       const input = document.getElementById('ictFeeInput');
@@ -326,6 +365,44 @@ document.addEventListener('DOMContentLoaded', async () => {
   let ictPracticalReportSearch = '';
   let practicalTransactions = [];
 
+  /* ---- Copy pupils into the next term / move one to another term ---- */
+  window._ictCarryOver = async function (ids) {
+    const to = NEXT_TERM[viewTerm];
+    if (!to) return;
+    const one = ids && applications.find(a => a.id === ids[0]);
+    if (!confirm(`Add ${one ? one.pupil_full_name : 'all approved pupils'} to ${TERM_LABELS[to]}? They will show there as not yet paid. ${TERM_LABELS[viewTerm]} stays as it is.`)) return;
+    let r;
+    try {
+      r = await window.RCA_API.call('/ict-enrollments/carry-over', { method: 'POST', body: { from: viewTerm, to, ...(ids ? { ids } : {}) } });
+      await loadAll();
+    } catch (e) { alert('Could not add to ' + TERM_LABELS[to] + ': ' + e.message); return; }
+    render();
+    alert(`${r.added} pupil${r.added === 1 ? '' : 's'} added to ${TERM_LABELS[to]}.${r.skipped ? ` ${r.skipped} skipped (already there, or no longer in school).` : ''}`);
+  };
+
+  window._ictMoveTerm = function (id) {
+    const a = applications.find(x => x.id === id);
+    if (!a) return;
+    const modal = openSmallModal(`
+      <h3 style="margin-bottom:4px;color:var(--color-primary);font-size:1rem">Change Term</h3>
+      <p style="font-size:0.8rem;color:#6b7280;margin-bottom:16px">Use this if ${escHtml(a.pupil_full_name)}'s application is under the wrong term. Any payment recorded on it moves too.</p>
+      <div class="form-group"><label>Term</label>
+        <select id="ictMoveTermSel" class="form-control">${Object.entries(TERM_LABELS).map(([t, l]) => `<option value="${t}" ${t === viewTerm ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-outline" style="flex:1" data-cancel>Cancel</button>
+        <button class="btn btn-primary" style="flex:1" id="ictMoveTermSave">Save</button>
+      </div>`);
+    modal.querySelector('#ictMoveTermSave').addEventListener('click', async () => {
+      const term = modal.querySelector('#ictMoveTermSel').value;
+      if (term !== viewTerm) {
+        try { await window.RCA_API.call(`/ict-enrollments/${id}`, { method: 'PUT', body: { term } }); await loadAll(); }
+        catch (e) { alert('Could not change the term: ' + e.message); return; }
+      }
+      modal.remove();
+      render();
+    });
+  };
+
   // Small shared modal shell for the Set Price / Edit Payment dialogs.
   function openSmallModal(innerHtml) {
     const modal = document.createElement('div');
@@ -343,7 +420,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!a) return;
     const modal = openSmallModal(`
       <h3 style="margin-bottom:4px;color:var(--color-primary);font-size:1rem">Set Practical Programme Price</h3>
-      <p style="font-size:0.8rem;color:#6b7280;margin-bottom:16px">${a.pupil_full_name} — standard fee is ${fmt(fee)}</p>
+      <p style="font-size:0.8rem;color:#6b7280;margin-bottom:16px">${escHtml(a.pupil_full_name)} — standard fee is ${fmt(fee)}</p>
       <div class="form-group">
         <label>Custom price for this pupil (₦)</label>
         <input type="number" id="ictCustomFeeInput" class="form-control" min="0" step="500" value="${a.custom_fee != null ? Number(a.custom_fee) : ''}" placeholder="e.g. 15000">
@@ -388,7 +465,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const methods = ['Cash', 'Bank Transfer', 'POS', 'Online'];
     const modal = openSmallModal(`
       <h3 style="margin-bottom:4px;color:var(--color-primary);font-size:1rem">Edit Payment</h3>
-      <p style="font-size:0.8rem;color:#6b7280;margin-bottom:16px">${t.pupil_full_name} — Practical Programme</p>
+      <p style="font-size:0.8rem;color:#6b7280;margin-bottom:16px">${escHtml(t.pupil_full_name)} — Practical Programme</p>
       <div class="form-group"><label>Amount (₦)</label>
         <input type="number" id="ictEditPayAmount" class="form-control" min="0" value="${Number(t.amount)}"></div>
       <div class="form-group"><label>Payment Date</label>
@@ -398,7 +475,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           ${methods.map(m => `<option value="${m}" ${t.payment_method === m ? 'selected' : ''}>${m}</option>`).join('')}
         </select></div>
       <div class="form-group"><label>Reference (optional)</label>
-        <input type="text" id="ictEditPayRef" class="form-control" value="${t.reference || ''}"></div>
+        <input type="text" id="ictEditPayRef" class="form-control" value="${escHtml(t.reference || '')}"></div>
       <div id="ictEditPayError" style="display:none;background:#fef2f2;border:1px solid #fca5a5;color:#dc2626;border-radius:8px;padding:8px 12px;font-size:0.8rem;margin-bottom:12px"></div>
       <div style="display:flex;gap:10px">
         <button class="btn btn-outline" style="flex:1" data-cancel>Cancel</button>
@@ -444,7 +521,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let data;
     try {
-      data = await window.RCA_API.call('/ict-enrollments/payments-report');
+      data = await window.RCA_API.call('/ict-enrollments/payments-report?' + new URLSearchParams({ term: viewTerm }));
     } catch (e) {
       listBox.innerHTML = `<p style="text-align:center;color:#dc2626;padding:20px;font-size:0.85rem">Could not load report: ${e.message}</p>`;
       return;
@@ -473,8 +550,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           return `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f3f4f6">
               <div style="min-width:0">
-                <div style="font-size:0.82rem;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.pupil_full_name}</div>
-                <div style="font-size:0.72rem;color:#9ca3af">${p.class_name} · ${fmt(p.amount_paid)} of ${fmt(p.fee_amount ?? data.fee_amount)}${p.custom_fee ? ' <span style="color:#6d28d9;font-weight:700">(custom price)</span>' : ''}</div>
+                <div style="font-size:0.82rem;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(p.pupil_full_name)}</div>
+                <div style="font-size:0.72rem;color:#9ca3af">${escHtml(p.class_name)} · ${fmt(p.amount_paid)} of ${fmt(p.fee_amount ?? data.fee_amount)}${p.custom_fee ? ' <span style="color:#6d28d9;font-weight:700">(custom price)</span>' : ''}</div>
               </div>
               <span style="background:${c.bg};color:${c.color};padding:3px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;white-space:nowrap">${c.label}</span>
             </div>`;
@@ -487,19 +564,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         ? data.transactions.map(t => `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f3f4f6">
               <div style="min-width:0">
-                <div style="font-size:0.82rem;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.pupil_full_name} — ${fmt(t.amount)}</div>
-                <div style="font-size:0.72rem;color:#9ca3af">${t.class_name} · ${new Date(t.payment_date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}${t.payment_method ? ' · ' + t.payment_method : ''}</div>
+                <div style="font-size:0.82rem;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(t.pupil_full_name)} — ${fmt(t.amount)}</div>
+                <div style="font-size:0.72rem;color:#9ca3af">${escHtml(t.class_name)} · ${new Date(t.payment_date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}${t.payment_method ? ' · ' + escHtml(t.payment_method) : ''}</div>
               </div>
               <span style="display:flex;gap:6px;flex-shrink:0">
                 <button class="btn btn-sm btn-outline" style="font-size:0.7rem" onclick="window._ictPracticalPaymentEdit(${t.id})">Edit</button>
-                <button class="btn btn-sm btn-outline" style="font-size:0.7rem;color:#dc2626" onclick="window._ictPracticalPaymentDelete(${t.id},'${t.pupil_full_name.replace(/'/g, "\\'")}')">Delete</button>
+                <button class="btn btn-sm btn-outline" style="font-size:0.7rem;color:#dc2626" onclick="window._ictPracticalPaymentDelete(${t.id})">Delete</button>
               </span>
             </div>`).join('')
         : '<p style="text-align:center;color:#9ca3af;padding:20px;font-size:0.85rem">No payments recorded yet.</p>';
     }
   }
 
-  window._ictPracticalPaymentDelete = async function(paymentId, pupilName) {
+  window._ictPracticalPaymentDelete = async function(paymentId) {
+    const pupilName = practicalTransactions.find(t => t.id === paymentId)?.pupil_full_name || 'this pupil';
     if (!confirm(`Delete this Practical Programme payment for ${pupilName}? This cannot be undone.`)) return;
     try {
       await window.RCA_API.call(`/ict-enrollments/payments/${paymentId}`, { method: 'DELETE' });
@@ -532,15 +610,17 @@ document.addEventListener('DOMContentLoaded', async () => {
      RECORD PRACTICAL PROGRAMME PAYMENT — opened from an application
      card's "Record Payment" button.
      ============================================ */
-  window._ictPracticalOpenPayModal = function(enrollmentId, pupilName) {
+  window._ictPracticalOpenPayModal = function(enrollmentId) {
     const enrollment = applications.find(x => x.id === enrollmentId);
+    if (!enrollment) return;
+    const pupilName = escHtml(enrollment.pupil_full_name);
     const fee = pupilFee(enrollment); // this pupil's price (custom or standard)
     const modal = document.createElement('div');
     modal.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,0.5);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px';
     modal.innerHTML = `
       <div style="background:#fff;border-radius:16px;width:100%;max-width:420px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
         <h3 style="margin-bottom:4px;color:var(--color-primary);font-size:1rem">Record Payment</h3>
-        <p style="font-size:0.8rem;color:#6b7280;margin-bottom:16px">${pupilName} — Practical Programme fee (${fmt(fee)})</p>
+        <p style="font-size:0.8rem;color:#6b7280;margin-bottom:16px">${pupilName} — ${TERM_LABELS[viewTerm]} Practical Programme fee (${fmt(fee)})</p>
         <div class="form-group">
           <label>Amount (₦)</label>
           <input type="number" id="ictPracticalPayAmount" class="form-control" value="${fee}" min="0">
@@ -593,7 +673,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* ============================================
      ICT / PORTAL FEE REPORT — who's paid, who hasn't
      ============================================ */
-  let ictReportTerm = CUR_TERM;
+  let ictReportTerm = viewTerm;
   let ictReportSearch = '';
 
   async function loadAndRenderIctFeeReport() {
@@ -858,7 +938,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     modal.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,0.5);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px';
     modal.innerHTML = `
       <div style="background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:28px 32px;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
-        <h3 style="margin-bottom:16px;color:var(--color-primary);font-size:1rem">Add ICT Enrollment Application</h3>
+        <h3 style="margin-bottom:16px;color:var(--color-primary);font-size:1rem">Add ICT Enrollment Application — ${TERM_LABELS[viewTerm]}</h3>
         <div class="form-group">
           <label>Pupil's Full Name *</label>
           <input type="text" id="ictAddPupilName" class="form-control">
@@ -908,7 +988,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         parent_name:     document.getElementById('ictAddParentName').value.trim(),
         parent_phone:    document.getElementById('ictAddParentPhone').value.trim(),
         parent_email:    document.getElementById('ictAddParentEmail').value.trim(),
-        notes:           document.getElementById('ictAddNotes').value.trim()
+        notes:           document.getElementById('ictAddNotes').value.trim(),
+        term:            viewTerm
       };
       const errorBox = document.getElementById('ictAddError');
 
@@ -943,8 +1024,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     render();
   };
 
-  window._ictEnrollDelete = async function(id, pupilName) {
-    if (!confirm(`Delete the application for ${pupilName}? This cannot be undone.`)) return;
+  window._ictEnrollDelete = async function(id) {
+    const pupilName = applications.find(a => a.id === id)?.pupil_full_name || 'this pupil';
+    if (!confirm(`Delete the ${TERM_LABELS[viewTerm]} application for ${pupilName}? This cannot be undone.`)) return;
     try {
       await window.RCA_API.call(`/ict-enrollments/${id}`, { method: 'DELETE' });
     } catch (e) {

@@ -12,11 +12,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const fmt = n => '₦' + Number(n || 0).toLocaleString();
 
+  /* ---- Term being applied for: this term onwards, not terms already gone ---- */
+  let applyTerm = '';
+  function setApplyTerm(term) {
+    const sel = document.getElementById('ictTerm');
+    if (!sel) return;
+    applyTerm = term;
+    [...sel.options].forEach(o => { if (o.value < term) o.remove(); });
+    sel.value = term;
+  }
+  if (window.RCA_CONFIG?.CURRENT_TERM) setApplyTerm(window.RCA_CONFIG.CURRENT_TERM);
+
   /* ---- Fee display ---- */
   const feeEl = document.getElementById('ictFeeAmount');
   if (feeEl && window.RCA_API) {
     window.RCA_API.call('/public/ict-fee')
-      .then(data => { feeEl.textContent = fmt(data.ict_practical_fee); })
+      .then(data => { feeEl.textContent = fmt(data.ict_practical_fee); if (data.apply_term) setApplyTerm(data.apply_term); })
       .catch(() => { feeEl.textContent = 'Contact the school office'; });
   }
 
@@ -59,7 +70,8 @@ document.addEventListener('DOMContentLoaded', () => {
       parent_name:     document.getElementById('ictParentName').value.trim(),
       parent_phone:    document.getElementById('ictParentPhone').value.trim(),
       parent_email:    document.getElementById('ictParentEmail').value.trim(),
-      notes:           document.getElementById('ictNotes').value.trim()
+      notes:           document.getElementById('ictNotes').value.trim(),
+      term:            document.getElementById('ictTerm')?.value || undefined
     };
 
     if (!payload.pupil_full_name || !payload.class_name || !payload.parent_phone) {
@@ -78,6 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
       formWrap.style.display = 'none';
       successWrap.style.display = 'block';
       form.reset();
+      if (applyTerm) document.getElementById('ictTerm').value = applyTerm;
     } catch (err) {
       if (errorBox) {
         errorBox.textContent = 'Could not submit your application: ' + err.message;

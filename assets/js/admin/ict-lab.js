@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // they are not shown on results, report cards or the parent portal.
   async function loadAll() {
     const [practical, comp, maint, sched, prog] = await Promise.all([
-      window.RCA_API.call('/ict-lab/practical-pupils'),
+      window.RCA_API.call(`/ict-lab/practical-pupils?term=${currentTerm}`),
       window.RCA_API.call('/ict-lab/computers'),
       window.RCA_API.call('/ict-lab/maintenance'),
       window.RCA_API.call('/ict-lab/schedule'),
@@ -384,13 +384,30 @@ document.addEventListener('DOMContentLoaded', async () => {
       paidNotLinked ? `⚠ ${paidNotLinked} paid pupil${paidNotLinked !== 1 ? 's are' : ' is'} not linked to a school record yet, so not listed. Link them on the <a href="ict-enrollment.html">ICT Practical Programme</a> page.` : ''
     ].filter(Boolean);
 
+    // The pupils listed are the ones who paid for the chosen term.
+    const termSelect = `
+      <select id="ictProgressTerm" class="form-control" style="width:auto" aria-label="Term">
+        ${Object.entries(TERM_NAMES).map(([v, l]) => `<option value="${v}"${v === currentTerm ? ' selected' : ''}>${l}</option>`).join('')}
+      </select>`;
+    const wireTermSelect = () => document.getElementById('ictProgressTerm').addEventListener('change', async e => {
+      const before = currentTerm;
+      currentTerm = e.target.value;
+      try { await loadAll(); }
+      catch (err) { currentTerm = before; e.target.value = before; alert('Could not load that term: ' + err.message); return; }
+      renderProgress();
+      renderDashboard();
+      renderReports();
+    });
+
     if (!ictStudents.length) {
       document.getElementById('tab-progress').innerHTML = `
+        <div style="margin-bottom:12px">${termSelect}</div>
         ${notices.map(n => `<p style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:8px;padding:10px 14px;font-size:0.82rem;margin-bottom:12px">${n}</p>`).join('')}
         <div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,0.07);padding:28px;text-align:center;color:#6b7280;font-size:0.88rem">
-          No pupils to score yet. Only pupils who have <strong>paid</strong> for the ICT Practical Programme appear here.<br>
+          No pupils to score for ${TERM_NAMES[currentTerm]} yet. Only pupils who have <strong>paid</strong> for the ICT Practical Programme that term appear here.<br>
           Approve their application, record the payment and link it to the pupil on the <a href="ict-enrollment.html">ICT Practical Programme</a> page.
         </div>`;
+      wireTermSelect();
       return;
     }
 
@@ -398,9 +415,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       ${notices.map(n => `<p style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:8px;padding:10px 14px;font-size:0.82rem;margin-bottom:12px">${n}</p>`).join('')}
       <p style="font-size:0.8rem;color:#374151;margin:0 0 12px">Pupils who have paid for the ICT Practical Programme. These scores are kept here in the ICT Lab only; they do not appear on results, report cards or the parent portal.</p>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
-        <select id="ictProgressTerm" class="form-control" style="width:auto">
-          ${Object.entries(TERM_NAMES).map(([v, l]) => `<option value="${v}"${v === currentTerm ? ' selected' : ''}>${l}</option>`).join('')}
-        </select>
+        ${termSelect}
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           ${ICT_CLASSES.map(cls => `
             <button onclick="window._ictSelectClass('${cls}',this)"
@@ -441,20 +456,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       renderTable();
     };
 
-    document.getElementById('ictProgressTerm').addEventListener('change', async e => {
-      currentTerm = e.target.value;
-      let prog;
-      try { prog = await window.RCA_API.call(`/ict-lab/progress?term=${currentTerm}`); }
-      catch (err) { alert('Could not load scores: ' + err.message); return; }
-      progress = {};
-      (prog.progress || []).forEach(row => {
-        if (!progress[row.admission_no]) progress[row.admission_no] = {};
-        progress[row.admission_no][row.skill_code] = Number(row.score);
-      });
-      renderTable();
-      renderDashboard();
-      renderReports();
-    });
+    wireTermSelect();
 
     document.getElementById('progressSearch').addEventListener('input', e => {
       searchTerm = e.target.value.trim().toLowerCase();

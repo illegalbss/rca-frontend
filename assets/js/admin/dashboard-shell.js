@@ -237,6 +237,16 @@ document.addEventListener('DOMContentLoaded', () => {
     a.innerHTML = '<i class="icon">&#9675;</i> Expenses';
     fr.insertAdjacentElement('afterend', a);
   });
+  // "Lesson Fee" goes straight to the lesson list at the top of Finance Reports.
+  document.querySelectorAll('.sidebar-link[href="finance-reports.html"]').forEach(fr => {
+    if (fr.parentNode.querySelector('.sidebar-link[href="finance-reports.html#lessonCard"]')) return;
+    const a = document.createElement('a');
+    a.href = 'finance-reports.html#lessonCard';
+    a.className = 'sidebar-link';
+    a.setAttribute('data-roles', 'ict_admin,accountant');
+    a.innerHTML = '<i class="icon">&#9675;</i> Lesson Fee';
+    fr.insertAdjacentElement('afterend', a);
+  });
   if (userRoles.some(r => r === 'ict_admin' || r === 'accountant') && window.RCA_API) {
     window.RCA_API.call('/payment-evidence?status=pending').then(r => {
       const n = (r && r.counts && r.counts.pending) || 0;

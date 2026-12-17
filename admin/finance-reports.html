@@ -20,6 +20,15 @@
   <meta name="apple-mobile-web-app-title" content="RCA School">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <script src="/assets/js/pwa.js" defer></script>
+  <style>
+    @media (max-width: 600px) {
+      #lessonStats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 12px 0 !important; }
+      #lessonStats .finance-stat-card { padding: 10px 8px; min-width: 0; }
+      #lessonStats .finance-stat-label, #lessonStats .finance-stat-sub { font-size: 0.66rem; }
+      #lessonStats .finance-stat-value { font-size: 1rem; }
+      #lessonTable th, #lessonTable td { padding: 9px 8px; }
+    }
+  </style>
 </head>
 <body>
 <div class="admin-shell">
@@ -120,6 +129,45 @@
         </div>
         <button class="btn btn-primary" id="applyReportFilter">Apply Filter</button>
         <button class="btn btn-outline" id="printTermSummary">&#128424; Print Term Account</button>
+      </div>
+
+      <!-- Lesson fee: who has completed it -->
+      <div class="outstanding-card" id="lessonCard" style="scroll-margin-top:80px">
+        <div class="outstanding-card-header">
+          <h3>&#128218; Lesson Fee &mdash; Who Has Completed It?</h3>
+          <span id="lessonCount" style="font-size:var(--fs-sm);color:var(--color-text-muted)"></span>
+        </div>
+        <div class="finance-stats" id="lessonStats" style="padding:14px 20px 0;margin-bottom:0"></div>
+        <div class="no-print" style="padding:14px 20px;border-bottom:1px solid #f3f4f6;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+          <div class="form-group" style="margin:0;min-width:130px">
+            <label style="font-size:0.75rem;font-weight:600;color:#6b7280;margin-bottom:4px;display:block">Term</label>
+            <select id="lessonTerm" class="form-control" style="padding:7px 10px;font-size:0.82rem">
+              <option value="term1">First Term</option>
+              <option value="term2">Second Term</option>
+              <option value="term3">Third Term</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;min-width:130px">
+            <label style="font-size:0.75rem;font-weight:600;color:#6b7280;margin-bottom:4px;display:block">Class</label>
+            <select id="lessonClass" class="form-control" style="padding:7px 10px;font-size:0.82rem"><option value="">All Classes</option></select>
+          </div>
+          <div class="form-group" style="margin:0;min-width:150px">
+            <label style="font-size:0.75rem;font-weight:600;color:#6b7280;margin-bottom:4px;display:block">Show</label>
+            <select id="lessonShow" class="form-control" style="padding:7px 10px;font-size:0.82rem">
+              <option value="done">Completed</option>
+              <option value="not">Not Completed</option>
+              <option value="">Everyone</option>
+            </select>
+          </div>
+          <button class="btn btn-outline btn-sm" id="printLesson" style="flex-shrink:0">&#128424; Print List</button>
+        </div>
+        <div style="overflow:auto;max-height:360px">
+          <table class="finance-table" id="lessonTable">
+            <thead><tr><th>#</th><th>Student Name</th><th>Lesson Fee</th><th>Last Payment</th><th>Admission No.</th></tr></thead>
+            <tbody id="lessonBody"></tbody>
+          </table>
+        </div>
+        <p style="padding:10px 20px 14px;margin:0;font-size:0.75rem;color:#6b7280">The lesson fee is part of the school fees bill. It counts as completed once the pupil's whole bill is paid; a part payment goes to school fees first. Pupils on Custom, New Intake or Scholarship fees have no separate lesson fee, so they are not listed.</p>
       </div>
 
       <!-- Top stat cards -->
@@ -510,6 +558,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const TERM_LABELS = { term1: 'First Term', term2: 'Second Term', term3: 'Third Term' };
   const BADGE = { paid: 'badge-paid', partial: 'badge-partial', unpaid: 'badge-unpaid' };
 
+  // Open on the term the school is in now, not always Second Term.
+  const CUR_TERM = window.RCA_CONFIG?.CURRENT_TERM || 'term1';
+  ['reportTerm', 'debtorTerm', 'paidTerm', 'lessonTerm'].forEach(id => { document.getElementById(id).value = CUR_TERM; });
+
   // Populate class filter
   const classSelect = document.getElementById('reportClass');
   allClasses.forEach(c => {
@@ -521,9 +573,11 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---- Fetch real aggregated report from the backend ---- */
   async function fetchReport(term, className) {
     if (!window.RCA_API) return null;
-    if (className && armsOf(className).length) {
-      // Merged class: add up each arm's report.
-      const parts = (await Promise.all(armsOf(className).map(a => fetchReport(term, a)))).filter(Boolean);
+    if (term === 'all' || (className && armsOf(className).length)) {
+      // All Terms: add up each term. Merged class: add up each arm's report.
+      const parts = (await Promise.all(term === 'all'
+        ? ['term1', 'term2', 'term3'].map(t => fetchReport(t, className))
+        : armsOf(className).map(a => fetchReport(term, a)))).filter(Boolean);
       if (!parts.length) return null;
       const sum = k => parts.reduce((s, p) => s + Number(p[k] || 0), 0);
       const out = { by_class: [] };
@@ -609,38 +663,6 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>`;
     }).join('');
 
-    /* Lesson money, separated out of the termly bill (worked out by the
-       server: counted once a pupil's whole bill is paid). */
-    const lessonByClass = {};
-    byClass.forEach(c => {
-      const k = feeClass(c.class_name);
-      const o = lessonByClass[k] = lessonByClass[k] || { pupils: 0, expected: 0, collected: 0 };
-      o.pupils += Number(c.lesson_pupils || 0);
-      o.expected += Number(c.lesson_expected || 0);
-      o.collected += Number(c.lesson_collected || 0);
-    });
-    const lessonRows = Object.entries(lessonByClass)
-      .filter(([, v]) => v.pupils > 0)
-      .sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }))
-      .map(([cls, v]) => `<tr><td>${cls}</td><td style="text-align:center">${v.pupils}</td>
-        <td style="text-align:right">${fmt(v.expected)}</td><td style="text-align:right;color:#15803d;font-weight:600">${fmt(v.collected)}</td>
-        <td style="text-align:right;color:#dc2626">${fmt(v.expected - v.collected)}</td></tr>`).join('');
-    const lessonExpected  = Number(data.lesson_expected || 0);
-    const lessonCollected = Number(data.lesson_collected || 0);
-    const lessonCard = `
-      <div class="report-chart-card" style="grid-column:1/-1">
-        <div class="report-chart-title">&#128218; Lesson Fee Money${data.lesson_fee_rate ? ' <span style="font-weight:400;font-size:var(--fs-sm);color:var(--color-text-muted)">(' + fmt(data.lesson_fee_rate) + ' per pupil)</span>' : ''}</div>
-        <div style="display:flex;flex-wrap:wrap;gap:var(--space-md);margin:var(--space-md) 0">
-          <div style="flex:1;min-width:140px"><div style="font-size:var(--fs-xs);color:var(--color-text-muted)">Expected</div><div style="font-size:1.25rem;font-weight:700">${fmt(lessonExpected)}</div></div>
-          <div style="flex:1;min-width:140px"><div style="font-size:var(--fs-xs);color:var(--color-text-muted)">Collected</div><div style="font-size:1.25rem;font-weight:700;color:#15803d">${fmt(lessonCollected)}</div></div>
-          <div style="flex:1;min-width:140px"><div style="font-size:var(--fs-xs);color:var(--color-text-muted)">Still owed</div><div style="font-size:1.25rem;font-weight:700;color:#dc2626">${fmt(lessonExpected - lessonCollected)}</div></div>
-        </div>
-        ${lessonRows ? `<div style="overflow-x:auto"><table class="data-table" style="width:100%;font-size:var(--fs-sm)">
-          <thead><tr><th>Class</th><th style="text-align:center">Pupils</th><th style="text-align:right">Expected</th><th style="text-align:right">Collected</th><th style="text-align:right">Still owed</th></tr></thead>
-          <tbody>${lessonRows}</tbody></table></div>` : '<p style="color:var(--color-text-muted);font-size:var(--fs-sm)">No lesson fee for this term and class.</p>'}
-        <p style="margin-top:var(--space-sm);font-size:var(--fs-xs);color:var(--color-text-muted)">Part of the school fees bill. A pupil's lesson fee counts as collected once the whole bill is paid; a part payment goes to school fees first. Pupils on Custom, New Intake or Scholarship fees have no separate lesson fee.</p>
-      </div>`;
-
     /* Payment status donut legend */
     const paidPct    = totalRecords > 0 ? (paidCount    / totalRecords * 100).toFixed(1) : 0;
     const partialPct = totalRecords > 0 ? (partialCount / totalRecords * 100).toFixed(1) : 0;
@@ -682,7 +704,6 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         </div>
       </div>
-      ${lessonCard}
     `;
 
     renderDebtors();
@@ -697,6 +718,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function fetchDebtors(term, className, status, search) {
     if (!window.RCA_API) return [];
+    if (term === 'all') {
+      const lists = await Promise.all(['term1', 'term2', 'term3'].map(t => fetchDebtors(t, className, status, search)));
+      return lists.flat().sort((a, b) => b.balance - a.balance);
+    }
     const params = new URLSearchParams({ term });
     if (apiClass(className)) params.set('class', apiClass(className));
     if (status) params.set('status', status);
@@ -795,6 +820,93 @@ document.addEventListener('DOMContentLoaded', () => {
     const a    = Object.assign(document.createElement('a'), { href: url, download: 'debtors_' + new Date().toISOString().slice(0,10) + '.csv' });
     a.click(); URL.revokeObjectURL(url);
   });
+
+  /* ── Lesson fee: names of pupils who have (or haven't) completed it ── */
+  const escName = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const lessonClassSel = document.getElementById('lessonClass');
+  allClasses.forEach(c => {
+    const o = document.createElement('option'); o.value = c; o.textContent = c;
+    lessonClassSel.appendChild(o);
+  });
+  let lessonRows = [], lessonShown = [], lessonLoad = 0;
+
+  async function loadLesson() {
+    const mine = ++lessonLoad;
+    const term = document.getElementById('lessonTerm').value;
+    const body = document.getElementById('lessonBody');
+    body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--color-text-muted);padding:2rem">Loading…</td></tr>';
+    try {
+      const data = await window.RCA_API.call('/payments/paid?' + new URLSearchParams({ term }));
+      if (mine !== lessonLoad) return; // a newer choice was made meanwhile
+      lessonRows = mergeRows(data.pupils || [], '').filter(r => Number(r.lesson_fee) > 0)
+        .sort((a, b) => a.class_name.localeCompare(b.class_name, undefined, { numeric: true }) || a.full_name.localeCompare(b.full_name));
+    } catch (e) {
+      if (mine !== lessonLoad) return;
+      lessonRows = []; lessonShown = [];
+      document.getElementById('lessonStats').innerHTML = '';
+      document.getElementById('lessonCount').textContent = '';
+      body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#dc2626;padding:2rem">Could not load: ${escName(e.message)}</td></tr>`;
+      return;
+    }
+    renderLesson();
+  }
+
+  function renderLesson() {
+    const term = document.getElementById('lessonTerm').value;
+    const cls  = document.getElementById('lessonClass').value;
+    const show = document.getElementById('lessonShow').value;
+    const all  = lessonRows.filter(r => !cls || r.class_name === cls);
+    const done = all.filter(r => r.lesson_paid);
+    const sum  = list => list.reduce((t, r) => t + Number(r.lesson_fee), 0);
+    lessonShown = show === 'done' ? done : show === 'not' ? all.filter(r => !r.lesson_paid) : all;
+
+    const rates = [...new Set(all.map(r => Number(r.lesson_fee)))];
+    document.getElementById('lessonCount').textContent =
+      `${TERM_LABELS[term]}${rates.length === 1 ? ' · ' + fmt(rates[0]) + ' per pupil' : ''}`;
+    document.getElementById('lessonStats').innerHTML = `
+      <div class="finance-stat-card stat-paid"><span class="finance-stat-label">Completed</span>
+        <span class="finance-stat-value">${done.length}</span><span class="finance-stat-sub">of ${all.length} pupils</span></div>
+      <div class="finance-stat-card stat-total"><span class="finance-stat-label">Lesson Money Collected</span>
+        <span class="finance-stat-value">${fmt(sum(done))}</span><span class="finance-stat-sub">of ${fmt(sum(all))} expected</span></div>
+      <div class="finance-stat-card stat-unpaid"><span class="finance-stat-label">Still Owed</span>
+        <span class="finance-stat-value">${fmt(sum(all) - sum(done))}</span><span class="finance-stat-sub">${all.length - done.length} pupils not completed</span></div>`;
+
+    let lastClass = null, n = 0;
+    document.getElementById('lessonBody').innerHTML = lessonShown.length ? lessonShown.map(r => {
+      let header = '';
+      if (r.class_name !== lastClass) {
+        lastClass = r.class_name; n = 0;
+        const inClass = all.filter(x => x.class_name === r.class_name);
+        const d = inClass.filter(x => x.lesson_paid);
+        header = `<tr class="debtor-class-header"><td colspan="5">${escName(r.class_name)} — ${d.length} of ${inClass.length} completed · ${fmt(sum(d))} collected</td></tr>`;
+      }
+      n++;
+      return header + `
+        <tr>
+          <td>${n}</td>
+          <td style="font-weight:600">${escName(r.full_name)}</td>
+          <td><span class="${r.lesson_paid ? 'badge-paid' : 'badge-unpaid'}">${r.lesson_paid ? '&#10004; ' + fmt(r.lesson_fee) + ' completed' : 'Not completed'}</span>${r.lesson_paid ? '' : `<div style="font-size:0.72rem;color:#6b7280;margin-top:3px">${fmt(r.balance)} left on the whole bill</div>`}</td>
+          <td style="font-size:0.78rem">${r.last_payment_date ? new Date(r.last_payment_date).toLocaleDateString('en-GB') : '—'}</td>
+          <td style="font-size:0.78rem">${escName(r.admission_no)}</td>
+        </tr>`;
+    }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--color-text-muted);padding:2rem">${
+      !all.length ? 'No lesson fee is set for this term and class.'
+      : show === 'done' ? `No pupil has completed the lesson fee for ${TERM_LABELS[term]} yet.` : 'Every pupil here has completed the lesson fee.'}</td></tr>`;
+  }
+  document.getElementById('lessonTerm').addEventListener('change', loadLesson);
+  ['lessonClass', 'lessonShow'].forEach(id => document.getElementById(id).addEventListener('change', renderLesson));
+  document.getElementById('printLesson').addEventListener('click', async () => {
+    const win = window.RCA_PRINT.prepare();
+    if (!win) return;
+    const show = document.getElementById('lessonShow').value, cls = document.getElementById('lessonClass').value;
+    const rows = lessonShown.map(r => ({ ...r, grand_total: Number(r.lesson_fee), amount_paid: r.lesson_paid ? Number(r.lesson_fee) : 0,
+      balance: r.lesson_paid ? 0 : Number(r.lesson_fee), status: r.lesson_paid ? 'paid' : 'unpaid' }));
+    const common = { termLabel: TERM_LABELS[document.getElementById('lessonTerm').value], session: await getSessionLabel(), rows, win };
+    const tail = cls ? ` — ${cls}` : '';
+    if (show === 'not') window.RCA_PRINT.outstanding({ title: 'Lesson Fee Not Completed', subtitle: 'Pupils Yet to Complete Their Lesson Fee' + tail, ...common });
+    else window.RCA_PRINT.paid({ title: 'Lesson Fee Report', subtitle: (show === 'done' ? 'Pupils Who Have Completed Their Lesson Fee' : 'Lesson Fee Status of Every Pupil') + tail, ...common });
+  });
+  loadLesson().then(() => { if (location.hash === '#lessonCard') document.getElementById('lessonCard').scrollIntoView(); });
 
   /* ── Who Has Paid: every pupil's status per class, from /payments/paid ── */
   const paidClassSel = document.getElementById('paidClass');
@@ -1535,7 +1647,13 @@ document.addEventListener('DOMContentLoaded', () => {
     a.click(); URL.revokeObjectURL(url);
   });
 
-  document.getElementById('applyReportFilter').addEventListener('click', render);
+  document.getElementById('applyReportFilter').addEventListener('click', () => {
+    const t = document.getElementById('reportTerm').value;
+    document.getElementById('lessonClass').value = document.getElementById('reportClass').value;
+    if (t !== 'all') document.getElementById('lessonTerm').value = t;
+    loadLesson();
+    render();
+  });
   render();
   initDiscountSection();
   loadNewPupils();
