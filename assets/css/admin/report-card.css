@@ -684,3 +684,25 @@ body.rc-parent-view .picker-toolbar .print-btn { flex: 0 0 auto; }
 .rc-seal-date { position: absolute; left: 43%; width: 36%; top: 48%; white-space: nowrap; text-align: center; font-family: 'Segoe Script', 'Brush Script MT', cursive; font-size: 12px; font-weight: 700; color: #1e28be; transform: rotate(-3deg); }
 .rc-seal-wait { border: 1px dashed var(--rc-maroon-line); border-radius: 50%; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 22px; font-size: 10.5px; color: var(--rc-muted); font-style: italic; }
 @media (max-width: 700px) { .rc-signatures-stamp { grid-template-columns: 1fr; } }
+
+/* --- Phones: the whole scores table fits without sideways scrolling ---
+   The remark moves under the subject name. Screen only, and never while
+   .rc-printing is on, so the printed A4 card is unchanged. Inter is loaded
+   by the page, so a phone's own replacement font can't widen the table. */
+.rc-remark-phone { display: none; }
+@media screen and (max-width: 700px) {
+  .report-card:not(.rc-printing) { font-family: 'Inter', Arial, sans-serif; }
+  .report-card:not(.rc-printing) .rc-remark-phone { display: block; font-size: 10px; font-weight: 500; color: var(--rc-muted); }
+  .report-card:not(.rc-printing) .rc-remark-head,
+  .report-card:not(.rc-printing) td.rc-remark-cell { display: none; }
+  .report-card:not(.rc-printing) .rc-table-wide { table-layout: fixed; font-size: 11.5px; }
+  .report-card:not(.rc-printing) .rc-table-wide th { font-size: 8px; letter-spacing: 0; padding: 5px 1px; }
+  .report-card:not(.rc-printing) .rc-table-wide .rc-th-max { font-size: 8px; }
+  .report-card:not(.rc-printing) .rc-table-wide td { padding: 5px 1px; }
+  .report-card:not(.rc-printing) .rc-table-wide th.rc-subject-col { width: 27%; padding-left: 5px; }
+  .report-card:not(.rc-printing) .rc-table-wide th:nth-child(2),
+  .report-card:not(.rc-printing) .rc-table-wide th:nth-child(3),
+  .report-card:not(.rc-printing) .rc-table-wide th:nth-child(4) { width: 10%; }
+  .report-card:not(.rc-printing) .rc-table-wide td.rc-subject-cell { padding-left: 5px; overflow-wrap: break-word; }
+  .report-card:not(.rc-printing) #rcAnnual { overflow-x: auto; }
+}

@@ -561,7 +561,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const st = subjectStats[r.subject_id] || {};
         return `
         <tr>
-          <td class="rc-subject-cell">${r.subject_name || r.subject_id}</td>
+          <td class="rc-subject-cell">${String(r.subject_name || r.subject_id).replace(/\//g, '/<wbr>')}<span class="rc-remark-phone">${gradeWord(r.grade, preNursery)}</span></td>
           <td>${fmt(caOf(r))}</td>
           <td>${fmt(r.exam)}</td>
           <td class="rc-total-cell">${fmt(r.final_score)}</td>
@@ -614,7 +614,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               ${showPos ? '<th>Position</th>' : ''}
               <th>Class<span class="rc-th-max">Average</span></th>
               <th>Grade</th>
-              <th>Remark</th>
+              <th class="rc-remark-head">Remark</th>
             </tr>
           </thead>
           <tbody>
