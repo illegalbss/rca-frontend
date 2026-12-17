@@ -237,14 +237,14 @@ document.addEventListener('DOMContentLoaded', () => {
     a.innerHTML = '<i class="icon">&#9675;</i> Expenses';
     fr.insertAdjacentElement('afterend', a);
   });
-  // "Lesson Fee" goes straight to the lesson list at the top of Finance Reports.
+  // "Inter-House Sports" goes straight to the sports money list at the top of Finance Reports.
   document.querySelectorAll('.sidebar-link[href="finance-reports.html"]').forEach(fr => {
-    if (fr.parentNode.querySelector('.sidebar-link[href="finance-reports.html#lessonCard"]')) return;
+    if (fr.parentNode.querySelector('.sidebar-link[href="finance-reports.html#sportsCard"]')) return;
     const a = document.createElement('a');
-    a.href = 'finance-reports.html#lessonCard';
+    a.href = 'finance-reports.html#sportsCard';
     a.className = 'sidebar-link';
     a.setAttribute('data-roles', 'ict_admin,accountant');
-    a.innerHTML = '<i class="icon">&#9675;</i> Lesson Fee';
+    a.innerHTML = '<i class="icon">&#9675;</i> Inter-House Sports';
     fr.insertAdjacentElement('afterend', a);
   });
   if (userRoles.some(r => r === 'ict_admin' || r === 'accountant') && window.RCA_API) {

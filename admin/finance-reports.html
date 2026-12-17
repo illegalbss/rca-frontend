@@ -22,11 +22,11 @@
   <script src="/assets/js/pwa.js" defer></script>
   <style>
     @media (max-width: 600px) {
-      #lessonStats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 12px 0 !important; }
-      #lessonStats .finance-stat-card { padding: 10px 8px; min-width: 0; }
-      #lessonStats .finance-stat-label, #lessonStats .finance-stat-sub { font-size: 0.66rem; }
-      #lessonStats .finance-stat-value { font-size: 1rem; }
-      #lessonTable th, #lessonTable td { padding: 9px 8px; }
+      #sportsStats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 12px 0 !important; }
+      #sportsStats .finance-stat-card { padding: 10px 8px; min-width: 0; }
+      #sportsStats .finance-stat-label, #sportsStats .finance-stat-sub { font-size: 0.66rem; }
+      #sportsStats .finance-stat-value { font-size: 1rem; }
+      #sportsTable th, #sportsTable td { padding: 9px 8px; }
     }
   </style>
 </head>
@@ -131,43 +131,35 @@
         <button class="btn btn-outline" id="printTermSummary">&#128424; Print Term Account</button>
       </div>
 
-      <!-- Lesson fee: who has completed it -->
-      <div class="outstanding-card" id="lessonCard" style="scroll-margin-top:80px">
+      <!-- Inter-house sports: who has completed it -->
+      <div class="outstanding-card" id="sportsCard" style="scroll-margin-top:80px">
         <div class="outstanding-card-header">
-          <h3>&#128218; Lesson Fee &mdash; Who Has Completed It?</h3>
-          <span id="lessonCount" style="font-size:var(--fs-sm);color:var(--color-text-muted)"></span>
+          <h3>&#127941; Inter-House Sports &mdash; Who Has Completed It?</h3>
+          <span id="sportsCount" style="font-size:var(--fs-sm);color:var(--color-text-muted)"></span>
         </div>
-        <div class="finance-stats" id="lessonStats" style="padding:14px 20px 0;margin-bottom:0"></div>
+        <div class="finance-stats" id="sportsStats" style="padding:14px 20px 0;margin-bottom:0"></div>
         <div class="no-print" style="padding:14px 20px;border-bottom:1px solid #f3f4f6;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
           <div class="form-group" style="margin:0;min-width:130px">
-            <label style="font-size:0.75rem;font-weight:600;color:#6b7280;margin-bottom:4px;display:block">Term</label>
-            <select id="lessonTerm" class="form-control" style="padding:7px 10px;font-size:0.82rem">
-              <option value="term1">First Term</option>
-              <option value="term2">Second Term</option>
-              <option value="term3">Third Term</option>
-            </select>
-          </div>
-          <div class="form-group" style="margin:0;min-width:130px">
             <label style="font-size:0.75rem;font-weight:600;color:#6b7280;margin-bottom:4px;display:block">Class</label>
-            <select id="lessonClass" class="form-control" style="padding:7px 10px;font-size:0.82rem"><option value="">All Classes</option></select>
+            <select id="sportsClass" class="form-control" style="padding:7px 10px;font-size:0.82rem"><option value="">All Classes</option></select>
           </div>
           <div class="form-group" style="margin:0;min-width:150px">
             <label style="font-size:0.75rem;font-weight:600;color:#6b7280;margin-bottom:4px;display:block">Show</label>
-            <select id="lessonShow" class="form-control" style="padding:7px 10px;font-size:0.82rem">
+            <select id="sportsShow" class="form-control" style="padding:7px 10px;font-size:0.82rem">
               <option value="done">Completed</option>
               <option value="not">Not Completed</option>
               <option value="">Everyone</option>
             </select>
           </div>
-          <button class="btn btn-outline btn-sm" id="printLesson" style="flex-shrink:0">&#128424; Print List</button>
+          <button class="btn btn-outline btn-sm" id="printSports" style="flex-shrink:0">&#128424; Print List</button>
         </div>
         <div style="overflow:auto;max-height:360px">
-          <table class="finance-table" id="lessonTable">
-            <thead><tr><th>#</th><th>Student Name</th><th>Lesson Fee</th><th>Last Payment</th><th>Admission No.</th></tr></thead>
-            <tbody id="lessonBody"></tbody>
+          <table class="finance-table" id="sportsTable">
+            <thead><tr><th>#</th><th>Student Name</th><th>Inter-House Sports</th><th>Last Payment</th><th>Admission No.</th></tr></thead>
+            <tbody id="sportsBody"></tbody>
           </table>
         </div>
-        <p style="padding:10px 20px 14px;margin:0;font-size:0.75rem;color:#6b7280">The lesson fee is part of the school fees bill. It counts as completed once the pupil's whole bill is paid; a part payment goes to school fees first. Pupils on Custom, New Intake or Scholarship fees have no separate lesson fee, so they are not listed.</p>
+        <p style="padding:10px 20px 14px;margin:0;font-size:0.75rem;color:#6b7280">Inter-house sports is paid on top of the school fees. A payment covers the school fees first, so sports counts as completed once the pupil's whole bill is paid. Pupils on Custom, New Intake or Scholarship fees have no separate sports money, so they are not listed.</p>
       </div>
 
       <!-- Top stat cards -->
@@ -560,7 +552,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Open on the term the school is in now, not always Second Term.
   const CUR_TERM = window.RCA_CONFIG?.CURRENT_TERM || 'term1';
-  ['reportTerm', 'debtorTerm', 'paidTerm', 'lessonTerm'].forEach(id => { document.getElementById(id).value = CUR_TERM; });
+  ['reportTerm', 'debtorTerm', 'paidTerm'].forEach(id => { document.getElementById(id).value = CUR_TERM; });
 
   // Populate class filter
   const classSelect = document.getElementById('reportClass');
@@ -584,7 +576,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ['total_expected', 'total_paid', 'total_outstanding', 'paid_count', 'partial_count', 'unpaid_count', 'total_records',
        'lesson_pupils', 'lesson_expected', 'lesson_collected', 'lesson_outstanding', 'lesson_paid_count']
         .forEach(k => { out[k] = sum(k); });
-      out.lesson_fee_rate = Math.max(...parts.map(p => Number(p.lesson_fee_rate || 0)));
+      out.sports_fee_rate = Math.max(...parts.map(p => Number(p.sports_fee_rate || 0)));
       out.collection_rate = out.total_expected > 0 ? Math.round(out.total_paid / out.total_expected * 100) : 0;
       parts.forEach(p => out.by_class.push(...(p.by_class || [])));
       return out;
@@ -821,63 +813,64 @@ document.addEventListener('DOMContentLoaded', () => {
     a.click(); URL.revokeObjectURL(url);
   });
 
-  /* ── Lesson fee: names of pupils who have (or haven't) completed it ── */
+  /* ── Inter-house sports (the Second Term levy): who has completed it ── */
+  const SPORTS_TERM = 'term2';
   const escName = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const lessonClassSel = document.getElementById('lessonClass');
+  const sportsClassSel = document.getElementById('sportsClass');
   allClasses.forEach(c => {
     const o = document.createElement('option'); o.value = c; o.textContent = c;
-    lessonClassSel.appendChild(o);
+    sportsClassSel.appendChild(o);
   });
-  let lessonRows = [], lessonShown = [], lessonLoad = 0;
+  let sportsRows = [], sportsShown = [], sportsLoad = 0;
 
-  async function loadLesson() {
-    const mine = ++lessonLoad;
-    const term = document.getElementById('lessonTerm').value;
-    const body = document.getElementById('lessonBody');
+  async function loadSports() {
+    const mine = ++sportsLoad;
+    const term = SPORTS_TERM;
+    const body = document.getElementById('sportsBody');
     body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--color-text-muted);padding:2rem">Loading…</td></tr>';
     try {
       const data = await window.RCA_API.call('/payments/paid?' + new URLSearchParams({ term }));
-      if (mine !== lessonLoad) return; // a newer choice was made meanwhile
-      lessonRows = mergeRows(data.pupils || [], '').filter(r => Number(r.lesson_fee) > 0)
+      if (mine !== sportsLoad) return; // a newer choice was made meanwhile
+      sportsRows = mergeRows(data.pupils || [], '').filter(r => Number(r.sports_fee) > 0)
         .sort((a, b) => a.class_name.localeCompare(b.class_name, undefined, { numeric: true }) || a.full_name.localeCompare(b.full_name));
     } catch (e) {
-      if (mine !== lessonLoad) return;
-      lessonRows = []; lessonShown = [];
-      document.getElementById('lessonStats').innerHTML = '';
-      document.getElementById('lessonCount').textContent = '';
+      if (mine !== sportsLoad) return;
+      sportsRows = []; sportsShown = [];
+      document.getElementById('sportsStats').innerHTML = '';
+      document.getElementById('sportsCount').textContent = '';
       body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#dc2626;padding:2rem">Could not load: ${escName(e.message)}</td></tr>`;
       return;
     }
-    renderLesson();
+    renderSports();
   }
 
-  function renderLesson() {
-    const term = document.getElementById('lessonTerm').value;
-    const cls  = document.getElementById('lessonClass').value;
-    const show = document.getElementById('lessonShow').value;
-    const all  = lessonRows.filter(r => !cls || r.class_name === cls);
-    const done = all.filter(r => r.lesson_paid);
-    const sum  = list => list.reduce((t, r) => t + Number(r.lesson_fee), 0);
-    lessonShown = show === 'done' ? done : show === 'not' ? all.filter(r => !r.lesson_paid) : all;
+  function renderSports() {
+    const term = SPORTS_TERM;
+    const cls  = document.getElementById('sportsClass').value;
+    const show = document.getElementById('sportsShow').value;
+    const all  = sportsRows.filter(r => !cls || r.class_name === cls);
+    const done = all.filter(r => r.sports_paid);
+    const sum  = list => list.reduce((t, r) => t + Number(r.sports_fee), 0);
+    sportsShown = show === 'done' ? done : show === 'not' ? all.filter(r => !r.sports_paid) : all;
 
-    const rates = [...new Set(all.map(r => Number(r.lesson_fee)))];
-    document.getElementById('lessonCount').textContent =
+    const rates = [...new Set(all.map(r => Number(r.sports_fee)))];
+    document.getElementById('sportsCount').textContent =
       `${TERM_LABELS[term]}${rates.length === 1 ? ' · ' + fmt(rates[0]) + ' per pupil' : ''}`;
-    document.getElementById('lessonStats').innerHTML = `
+    document.getElementById('sportsStats').innerHTML = `
       <div class="finance-stat-card stat-paid"><span class="finance-stat-label">Completed</span>
         <span class="finance-stat-value">${done.length}</span><span class="finance-stat-sub">of ${all.length} pupils</span></div>
-      <div class="finance-stat-card stat-total"><span class="finance-stat-label">Lesson Money Collected</span>
+      <div class="finance-stat-card stat-total"><span class="finance-stat-label">Sports Money Collected</span>
         <span class="finance-stat-value">${fmt(sum(done))}</span><span class="finance-stat-sub">of ${fmt(sum(all))} expected</span></div>
       <div class="finance-stat-card stat-unpaid"><span class="finance-stat-label">Still Owed</span>
         <span class="finance-stat-value">${fmt(sum(all) - sum(done))}</span><span class="finance-stat-sub">${all.length - done.length} pupils not completed</span></div>`;
 
     let lastClass = null, n = 0;
-    document.getElementById('lessonBody').innerHTML = lessonShown.length ? lessonShown.map(r => {
+    document.getElementById('sportsBody').innerHTML = sportsShown.length ? sportsShown.map(r => {
       let header = '';
       if (r.class_name !== lastClass) {
         lastClass = r.class_name; n = 0;
         const inClass = all.filter(x => x.class_name === r.class_name);
-        const d = inClass.filter(x => x.lesson_paid);
+        const d = inClass.filter(x => x.sports_paid);
         header = `<tr class="debtor-class-header"><td colspan="5">${escName(r.class_name)} — ${d.length} of ${inClass.length} completed · ${fmt(sum(d))} collected</td></tr>`;
       }
       n++;
@@ -885,28 +878,28 @@ document.addEventListener('DOMContentLoaded', () => {
         <tr>
           <td>${n}</td>
           <td style="font-weight:600">${escName(r.full_name)}</td>
-          <td><span class="${r.lesson_paid ? 'badge-paid' : 'badge-unpaid'}">${r.lesson_paid ? '&#10004; ' + fmt(r.lesson_fee) + ' completed' : 'Not completed'}</span>${r.lesson_paid ? '' : `<div style="font-size:0.72rem;color:#6b7280;margin-top:3px">${fmt(r.balance)} left on the whole bill</div>`}</td>
+          <td><span class="${r.sports_paid ? 'badge-paid' : 'badge-unpaid'}">${r.sports_paid ? '&#10004; ' + fmt(r.sports_fee) + ' completed' : 'Not completed'}</span>${r.sports_paid ? '' : `<div style="font-size:0.72rem;color:#6b7280;margin-top:3px">${r.balance <= Number(r.sports_fee) ? 'School fees done, ' + fmt(r.balance) + ' of sports left' : fmt(r.balance) + ' left on the whole bill'}</div>`}</td>
           <td style="font-size:0.78rem">${r.last_payment_date ? new Date(r.last_payment_date).toLocaleDateString('en-GB') : '—'}</td>
           <td style="font-size:0.78rem">${escName(r.admission_no)}</td>
         </tr>`;
     }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--color-text-muted);padding:2rem">${
-      !all.length ? 'No lesson fee is set for this term and class.'
-      : show === 'done' ? `No pupil has completed the lesson fee for ${TERM_LABELS[term]} yet.` : 'Every pupil here has completed the lesson fee.'}</td></tr>`;
+      !all.length ? cls && sportsRows.length ? 'No pupil in this class has sports money on their bill.'
+      : 'Inter-House Sports is not on the Second Term bill yet. Open <a href="fees.html">Fee Schedule</a>, go to Second Term, type <strong>Inter-House Sports</strong> as the Levy Label and <strong>5000</strong> as the Levy Amount, then save.'
+      : show === 'done' ? 'No pupil has completed their inter-house sports money yet.' : 'Every pupil here has completed their inter-house sports money.'}</td></tr>`;
   }
-  document.getElementById('lessonTerm').addEventListener('change', loadLesson);
-  ['lessonClass', 'lessonShow'].forEach(id => document.getElementById(id).addEventListener('change', renderLesson));
-  document.getElementById('printLesson').addEventListener('click', async () => {
+  ['sportsClass', 'sportsShow'].forEach(id => document.getElementById(id).addEventListener('change', renderSports));
+  document.getElementById('printSports').addEventListener('click', async () => {
     const win = window.RCA_PRINT.prepare();
     if (!win) return;
-    const show = document.getElementById('lessonShow').value, cls = document.getElementById('lessonClass').value;
-    const rows = lessonShown.map(r => ({ ...r, grand_total: Number(r.lesson_fee), amount_paid: r.lesson_paid ? Number(r.lesson_fee) : 0,
-      balance: r.lesson_paid ? 0 : Number(r.lesson_fee), status: r.lesson_paid ? 'paid' : 'unpaid' }));
-    const common = { termLabel: TERM_LABELS[document.getElementById('lessonTerm').value], session: await getSessionLabel(), rows, win };
+    const show = document.getElementById('sportsShow').value, cls = document.getElementById('sportsClass').value;
+    const rows = sportsShown.map(r => ({ ...r, grand_total: Number(r.sports_fee), amount_paid: r.sports_paid ? Number(r.sports_fee) : 0,
+      balance: r.sports_paid ? 0 : Number(r.sports_fee), status: r.sports_paid ? 'paid' : 'unpaid' }));
+    const common = { termLabel: TERM_LABELS[SPORTS_TERM], session: await getSessionLabel(), rows, win };
     const tail = cls ? ` — ${cls}` : '';
-    if (show === 'not') window.RCA_PRINT.outstanding({ title: 'Lesson Fee Not Completed', subtitle: 'Pupils Yet to Complete Their Lesson Fee' + tail, ...common });
-    else window.RCA_PRINT.paid({ title: 'Lesson Fee Report', subtitle: (show === 'done' ? 'Pupils Who Have Completed Their Lesson Fee' : 'Lesson Fee Status of Every Pupil') + tail, ...common });
+    if (show === 'not') window.RCA_PRINT.outstanding({ title: 'Inter-House Sports Not Completed', subtitle: 'Pupils Yet to Complete Their Inter-House Sports Money' + tail, ...common });
+    else window.RCA_PRINT.paid({ title: 'Inter-House Sports Report', subtitle: (show === 'done' ? 'Pupils Who Have Completed Their Inter-House Sports Money' : 'Inter-House Sports Status of Every Pupil') + tail, ...common });
   });
-  loadLesson().then(() => { if (location.hash === '#lessonCard') document.getElementById('lessonCard').scrollIntoView(); });
+  loadSports().then(() => { if (location.hash === '#sportsCard') document.getElementById('sportsCard').scrollIntoView(); });
 
   /* ── Who Has Paid: every pupil's status per class, from /payments/paid ── */
   const paidClassSel = document.getElementById('paidClass');
@@ -1648,10 +1641,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('applyReportFilter').addEventListener('click', () => {
-    const t = document.getElementById('reportTerm').value;
-    document.getElementById('lessonClass').value = document.getElementById('reportClass').value;
-    if (t !== 'all') document.getElementById('lessonTerm').value = t;
-    loadLesson();
+    document.getElementById('sportsClass').value = document.getElementById('reportClass').value;
+    loadSports();
     render();
   });
   render();
