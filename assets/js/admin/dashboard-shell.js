@@ -237,16 +237,6 @@ document.addEventListener('DOMContentLoaded', () => {
     a.innerHTML = '<i class="icon">&#9675;</i> Expenses';
     fr.insertAdjacentElement('afterend', a);
   });
-  // "Inter-House Sports" goes straight to the sports money list at the top of Finance Reports.
-  document.querySelectorAll('.sidebar-link[href="finance-reports.html"]').forEach(fr => {
-    if (fr.parentNode.querySelector('.sidebar-link[href="finance-reports.html#sportsCard"]')) return;
-    const a = document.createElement('a');
-    a.href = 'finance-reports.html#sportsCard';
-    a.className = 'sidebar-link';
-    a.setAttribute('data-roles', 'ict_admin,accountant');
-    a.innerHTML = '<i class="icon">&#9675;</i> Inter-House Sports';
-    fr.insertAdjacentElement('afterend', a);
-  });
   if (userRoles.some(r => r === 'ict_admin' || r === 'accountant') && window.RCA_API) {
     window.RCA_API.call('/payment-evidence?status=pending').then(r => {
       const n = (r && r.counts && r.counts.pending) || 0;
