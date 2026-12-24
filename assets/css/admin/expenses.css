@@ -41,3 +41,5 @@
   .ex-grid .ex-wide { grid-column: auto; }
   .ex-toolbar > * { width: 100%; }
 }
+.ex-bank { display: inline-block; margin-top: 4px; font-size: 0.72rem; font-weight: 700; color: #92400e; background: #fef3c7; border-radius: 999px; padding: 1px 8px; line-height: 1.4; }
+.ex-bank.ok { color: #166534; background: #dcfce7; }

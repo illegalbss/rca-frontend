@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <td><span class="ex-tag" style="--c:${(CATS[r.category] || CATS.other).color}">${(CATS[r.category] || CATS.other).label}</span></td>
         <td><span class="ex-desc">${esc(r.description)}</span>${r.voided ? `<div class="ex-void-note">Cancelled by ${esc(r.voided_by_name || '')}: ${esc(r.void_reason || '')}</div>` : ''}</td>
         <td style="text-align:right;font-weight:700;white-space:nowrap">${naira(r.amount)}</td>
-        <td>${esc(r.paid_to || '—')}<div class="ex-sub">${esc(r.payment_method || '')}${r.reference ? ' · ' + esc(r.reference) : ''}</div></td>
+        <td>${esc(r.paid_to || '—')}<div class="ex-sub">${esc(r.payment_method || '')}${r.reference ? ' · ' + esc(r.reference) : ''}</div>${r.voided || !data.bank_checked ? '' : r.seen_in_bank ? `<div class="ex-bank ok">✔ Seen in bank · ${day(r.seen_in_bank.date)}</div>` : /cash/i.test(r.payment_method || '') ? '' : '<div class="ex-bank">Not seen in bank yet</div>'}</td>
         <td class="ex-sub">${esc(r.recorded_by_name || '')}</td>
         <td>${r.voided ? '' : `<button class="btn btn-sm btn-outline ex-void-btn" data-id="${r.id}" type="button">Cancel</button>`}</td>
       </tr>`).join('')}</tbody></table></div>`
