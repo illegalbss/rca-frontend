@@ -571,7 +571,8 @@
   function income({ session, data, win }) {
     const byWeek = data.by === 'week';
     const when = p => byWeek ? `${dateStr(p.start)} – ${dateStr(p.end)}` : new Date(p.start + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-    const title = 'Money Received ' + (byWeek ? 'Each Week' : 'Each Day');
+    const title = 'Money In & Out ' + (byWeek ? 'Each Week' : 'Each Day');
+    const signed = n => (n < 0 ? '−' : '') + money(Math.abs(n));
     open(title, `
       <div class="sheet">
         ${header()}
@@ -579,14 +580,14 @@
         <div class="meta"><div>${icon('cal', 22)}<div><small>Academic Session</small><b>${esc(session || '—')}</b></div></div><div>${icon('cal', 22)}<div><small>Period</small><b>${dateStr(data.from)} – ${dateStr(data.to)}</b></div></div><div>${icon('print', 22)}<div><small>Date Printed</small><b>${today()}</b></div></div></div>
         <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
           ${kpi('k-green', 'coins', 'Total Received', naira(data.total.total))}
-          ${kpi('k-blue', 'check', 'Bank / Transfer', naira(data.total.bank))}
-          ${kpi('k-blue', 'users', 'Cash', naira(data.total.cash))}
+          ${kpi('k-red', 'alert', 'Total Spent', naira(data.total.spent))}
+          ${kpi(data.total.balance < 0 ? 'k-red' : 'k-blue', 'check', 'Balance (In − Out)', (data.total.balance < 0 ? '−₦' : '₦') + money(Math.abs(data.total.balance)))}
         </div>
         <table class="grid">
-          <thead><tr><th>S/N</th><th class="l">${byWeek ? 'Week' : 'Day'}</th><th class="r">Payments</th><th class="r">School Fees (₦)</th><th class="r">Result Access Fee (₦)</th><th class="r">Cash (₦)</th><th class="r">Bank (₦)</th><th class="r">Total (₦)</th></tr></thead>
+          <thead><tr><th>S/N</th><th class="l">${byWeek ? 'Week' : 'Day'}</th><th class="r">School Fees (₦)</th><th class="r">Result Access Fee (₦)</th><th class="r">Cash In (₦)</th><th class="r">Bank In (₦)</th><th class="r">Received (₦)</th><th class="r">Spent (₦)</th><th class="r">Balance (₦)</th></tr></thead>
           <tbody>
-            ${data.periods.map((p, i) => `<tr><td>${i + 1}</td><td class="l">${esc(when(p))}</td><td class="r">${p.count}</td><td class="r">${money(p.school_fees)}</td><td class="r">${money(p.ict_fee)}</td><td class="r">${money(p.cash)}</td><td class="r">${money(p.bank)}</td><td class="r"><b>${money(p.total)}</b></td></tr>`).join('')}
-            <tr class="total"><td></td><td class="l"><b>Total</b></td><td class="r"><b>${data.total.count}</b></td><td class="r"><b>${money(data.total.school_fees)}</b></td><td class="r"><b>${money(data.total.ict_fee)}</b></td><td class="r"><b>${money(data.total.cash)}</b></td><td class="r"><b>${money(data.total.bank)}</b></td><td class="r"><b>${money(data.total.total)}</b></td></tr>
+            ${data.periods.map((p, i) => `<tr><td>${i + 1}</td><td class="l">${esc(when(p))}</td><td class="r">${money(p.school_fees)}</td><td class="r">${money(p.ict_fee)}</td><td class="r">${money(p.cash)}</td><td class="r">${money(p.bank)}</td><td class="r"><b>${money(p.total)}</b></td><td class="r">${money(p.spent)}</td><td class="r"><b>${signed(p.balance)}</b></td></tr>`).join('')}
+            <tr class="total"><td></td><td class="l"><b>Total</b></td><td class="r"><b>${money(data.total.school_fees)}</b></td><td class="r"><b>${money(data.total.ict_fee)}</b></td><td class="r"><b>${money(data.total.cash)}</b></td><td class="r"><b>${money(data.total.bank)}</b></td><td class="r"><b>${money(data.total.total)}</b></td><td class="r"><b>${money(data.total.spent)}</b></td><td class="r"><b>${signed(data.total.balance)}</b></td></tr>
           </tbody>
         </table>
         <div class="grow"></div>

@@ -165,7 +165,7 @@
       <!-- Money received each day / week -->
       <div class="outstanding-card" id="incomeCard" style="scroll-margin-top:80px">
         <div class="outstanding-card-header">
-          <h3>&#128176; Money Received &mdash; Each Day or Week</h3>
+          <h3>&#128176; Money In &amp; Out &mdash; Each Day or Week</h3>
           <span id="incomeCount" style="font-size:var(--fs-sm);color:var(--color-text-muted)"></span>
         </div>
         <div class="finance-stats" id="incomeStats" style="padding:14px 20px 0;margin-bottom:0"></div>
@@ -186,11 +186,11 @@
         </div>
         <div style="overflow:auto;max-height:380px">
           <table class="finance-table" id="incomeTable">
-            <thead><tr><th id="incomeWhen">Day</th><th style="text-align:right">Payments</th><th style="text-align:right">Received</th><th style="text-align:right">Cash</th><th style="text-align:right">Bank</th></tr></thead>
+            <thead><tr><th id="incomeWhen">Day</th><th style="text-align:right">Received</th><th style="text-align:right">Spent</th><th style="text-align:right">Balance</th><th style="text-align:right">Payments</th><th style="text-align:right">Cash in</th><th style="text-align:right">Bank in</th></tr></thead>
             <tbody id="incomeBody"></tbody>
           </table>
         </div>
-        <p style="padding:10px 20px 14px;margin:0;font-size:0.75rem;color:#6b7280">Every payment recorded on the site (school fees and Result Access Fee, cash and bank), by the date it was paid. Cancelled payments are not counted.</p>
+        <p style="padding:10px 20px 14px;margin:0;font-size:0.75rem;color:#6b7280">Received = every payment recorded on the site (school fees and Result Access Fee, cash and bank), by the date it was paid. Spent = the Expenses page, by the date spent. Balance = received minus spent. Cancelled entries are not counted.</p>
       </div>
 
       <!-- Top stat cards -->
@@ -941,7 +941,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function loadIncome() {
     const mine = ++incomeLoad, by = document.getElementById('incomeBy').value;
     const body = document.getElementById('incomeBody');
-    body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--color-text-muted);padding:2rem">Loading…</td></tr>';
+    body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--color-text-muted);padding:2rem">Loading…</td></tr>';
     try {
       const d = await window.RCA_API.call('/payments/income?' + new URLSearchParams({ by, from: document.getElementById('incomeFrom').value, to: document.getElementById('incomeTo').value }));
       if (mine !== incomeLoad) return;
@@ -949,24 +949,27 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {
       if (mine !== incomeLoad) return;
       incomeData = null;
-      body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#dc2626;padding:2rem">Could not load: ${escName(e.message)}</td></tr>`;
+      body.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#dc2626;padding:2rem">Could not load: ${escName(e.message)}</td></tr>`;
       return;
     }
     const d = incomeData;
     document.getElementById('incomeFrom').value = d.from;
     document.getElementById('incomeTo').value = d.to;
     document.getElementById('incomeWhen').textContent = by === 'week' ? 'Week (Mon – Sun)' : 'Day';
-    document.getElementById('incomeCount').textContent = `${fmt(d.total.total)} received from ${incomeDay(d.from).toLocaleDateString('en-GB')} to ${incomeDay(d.to).toLocaleDateString('en-GB')}`;
-    const card = (cls, label, o) => `<div class="finance-stat-card ${cls}"><span class="finance-stat-label">${label}</span><span class="finance-stat-value">${fmt(o.total)}</span><span class="finance-stat-sub">${o.count} payment${o.count === 1 ? '' : 's'}</span></div>`;
+    document.getElementById('incomeCount').textContent = `${fmt(d.total.total)} in, ${fmt(d.total.spent)} out, from ${incomeDay(d.from).toLocaleDateString('en-GB')} to ${incomeDay(d.to).toLocaleDateString('en-GB')}`;
+    const bal = n => `<span style="color:${n < 0 ? '#dc2626' : '#15803d'}">${n < 0 ? '−' : ''}${fmt(Math.abs(n))}</span>`;
+    const card = (cls, label, o) => `<div class="finance-stat-card ${cls}"><span class="finance-stat-label">${label}</span><span class="finance-stat-value">${fmt(o.total)}</span><span class="finance-stat-sub">in · ${fmt(o.spent)} out · balance ${bal(o.balance)}</span></div>`;
     document.getElementById('incomeStats').innerHTML = card('stat-paid', 'Today', d.today) + card('stat-total', 'This Week', d.this_week) + card('stat-total', 'This Month', d.this_month);
     const best = Math.max(...d.periods.map(p => p.total), 0);
     body.innerHTML = d.periods.map(p => `<tr${p.start === d.today ? ' style="background:#f0fdf4"' : ''}>
         <td style="white-space:nowrap${p.total ? ';font-weight:600' : ';color:#9ca3af'}">${incomeLabel(p, by)}${p.start === d.today ? ' <span class="badge-paid">today</span>' : ''}</td>
-        <td style="text-align:right">${p.count || '—'}</td>
         <td style="text-align:right;font-weight:700${p.total && p.total === best ? ';color:#15803d' : ''}">${p.total ? fmt(p.total) : '—'}</td>
+        <td style="text-align:right;color:#b91c1c">${p.spent ? fmt(p.spent) : '—'}</td>
+        <td style="text-align:right;font-weight:600">${p.total || p.spent ? bal(p.balance) : '—'}</td>
+        <td style="text-align:right">${p.count || '—'}</td>
         <td style="text-align:right">${p.cash ? fmt(p.cash) : '—'}</td>
         <td style="text-align:right">${p.bank ? fmt(p.bank) : '—'}</td></tr>`).join('')
-      + `<tr class="debtor-class-header"><td>Total</td><td style="text-align:right">${d.total.count}</td><td style="text-align:right">${fmt(d.total.total)}</td><td style="text-align:right">${fmt(d.total.cash)}</td><td style="text-align:right">${fmt(d.total.bank)}</td></tr>`;
+      + `<tr class="debtor-class-header"><td>Total</td><td style="text-align:right">${fmt(d.total.total)}</td><td style="text-align:right">${fmt(d.total.spent)}</td><td style="text-align:right">${bal(d.total.balance)}</td><td style="text-align:right">${d.total.count}</td><td style="text-align:right">${fmt(d.total.cash)}</td><td style="text-align:right">${fmt(d.total.bank)}</td></tr>`;
   }
   document.getElementById('incomeBy').addEventListener('change', loadIncome);
   ['incomeFrom', 'incomeTo'].forEach(id => document.getElementById(id).addEventListener('change', loadIncome));
