@@ -117,3 +117,29 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
+
+/* SIDEBAR ICONS + phone-menu slide-in (Dec 2026) */
+document.addEventListener('DOMContentLoaded', () => {
+  const ICONS = { dashboard: '🏠', children: '👨‍👩‍👧', payments: '💳', results: '📄', announcements: '📢',
+    newsletter: '📰', 'school-info': '🏫', 'contact-admin': '✉️', profile: '🔑' };
+  const sidebar = document.querySelector('.pp-sidebar');
+  if (!sidebar) return;
+  sidebar.querySelectorAll('.pp-nav-link').forEach(a => {
+    const ico = a.querySelector('.pp-nav-icon');
+    if (!ico) return;
+    const href = a.getAttribute('href') || '';
+    const pic = a.hasAttribute('data-goto-evidence') ? '📤' : a.id === 'ppLogout' ? '🚪'
+      : href === '../index.html' ? '🌐' : href === 'dashboard.html' ? '⬅️' : ICONS[a.dataset.page];
+    if (pic) ico.textContent = pic;
+  });
+  let wasOpen = false;   // run only when the menu changes from closed to open
+  new MutationObserver(() => {
+    const isOpen = sidebar.classList.contains('open');
+    if (!isOpen || wasOpen) { wasOpen = isOpen; return; }
+    wasOpen = true;
+    let i = 0;
+    sidebar.querySelectorAll('.pp-nav-link').forEach(a => { if (a.offsetParent) a.style.setProperty('--sb-i', Math.min(i++, 20)); });
+    sidebar.classList.add('sb-drop');
+    setTimeout(() => sidebar.classList.remove('sb-drop'), 1200);
+  }).observe(sidebar, { attributes: true, attributeFilter: ['class'] });
+});

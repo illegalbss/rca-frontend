@@ -798,3 +798,42 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 });
+
+/* SIDEBAR ICONS + phone-menu slide-in (Dec 2026) — a picture for every
+   link instead of the plain ○, and the links slide in when the phone
+   menu opens. Runs after the menu has been built above. */
+document.addEventListener('DOMContentLoaded', () => {
+  const ICONS = {
+    'dashboard.html': '🏠', 'students.html': '🎒', 'admission-form.html': '📝', 'admission-register.html': '📒',
+    'applications.html': '📥', 'teachers.html': '👩‍🏫', 'classes.html': '🏫', 'discipline.html': '⚖️',
+    'promotion.html': '🎓', 'attendance.html': '✔️', 'score-entry.html': '✏️', 'class-review.html': '📋',
+    'class-results.html': '📊', 'approvals.html': '✅', 'report-card.html': '📄', 'fees.html': '💰',
+    'payments.html': '💳', 'receipts.html': '🧾', 'finance-reports.html': '📈', 'daily-account.html': '📅',
+    'session-account.html': '🗂️', 'expenses.html': '💸', 'bank-payments.html': '🏦', 'payment-evidence.html': '📤',
+    'payment-settings.html': '⚙️', 'announcements.html': '📢', 'announcements.html?tab=newsletter': '📰',
+    'school-programme.html': '🗓️', 'school-calendar.html': '📆', 'contact-messages.html': '✉️',
+    'ict-lab.html': '💻', 'ict-clubs.html': '🤖', 'ict-enrollment.html': '🧑‍💻', 'parent-accounts.html': '👪',
+    'user-management.html': '👥', 'activity-logs.html': '📜', 'parent-portal.html': '👪', '../index.html': '🌐',
+    'login.html': '🚪'
+  };
+  const sidebar = document.querySelector('.admin-sidebar');
+  if (!sidebar) return;
+  const paint = () => sidebar.querySelectorAll('.sidebar-link').forEach(a => {
+    const ico = a.querySelector('.icon');
+    if (!ico || ico.dataset.pic) return;
+    const pic = a.id === 'changePasswordBtn' ? '🔑' : ICONS[a.getAttribute('href')];
+    if (pic) { ico.textContent = pic; ico.dataset.pic = '1'; }
+  });
+  paint();
+  setTimeout(paint, 800);   // links added a little later (e.g. Change Password)
+  let wasOpen = false;   // run only when the menu changes from closed to open
+  new MutationObserver(() => {
+    const isOpen = sidebar.classList.contains('open');
+    if (!isOpen || wasOpen) { wasOpen = isOpen; return; }
+    wasOpen = true;
+    let i = 0;
+    sidebar.querySelectorAll('.sidebar-link').forEach(a => { if (a.offsetParent) a.style.setProperty('--sb-i', Math.min(i++, 20)); });
+    sidebar.classList.add('sb-drop');
+    setTimeout(() => sidebar.classList.remove('sb-drop'), 1200);
+  }).observe(sidebar, { attributes: true, attributeFilter: ['class'] });
+});
