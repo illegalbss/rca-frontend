@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // settings) is for the ICT Admin and the accountant only — the Head
   // Teacher and teachers are sent to the dashboard. Parents keep their own
   // receipts. The server refuses these requests as well.
-  const MONEY_PAGE = /\/(fees|payments|finance-reports|payment-settings|receipts|payment-evidence|expenses|bank-payments|daily-account)\.html$/;
+  const MONEY_PAGE = /\/(fees|payments|finance-reports|payment-settings|receipts|payment-evidence|expenses|bank-payments|daily-account|session-account)\.html$/;
   if (MONEY_PAGE.test(window.location.pathname)
       && !userRoles.some(r => r === 'ict_admin' || r === 'accountant')
       && !(/\/receipts\.html$/.test(window.location.pathname) && userRoles.includes('parent'))) {
@@ -249,6 +249,13 @@ document.addEventListener('DOMContentLoaded', () => {
     a.setAttribute('data-roles', 'ict_admin,accountant');
     a.innerHTML = '<i class="icon">&#9675;</i> Daily Account';
     fr.insertAdjacentElement('afterend', a);
+    // "Session Account" (the whole year of any session) right after it.
+    const s = document.createElement('a');
+    s.href = 'session-account.html';
+    s.className = 'sidebar-link' + (/session-account\.html$/.test(location.pathname) ? ' active' : '');
+    s.setAttribute('data-roles', 'ict_admin,accountant');
+    s.innerHTML = '<i class="icon">&#9675;</i> Session Account';
+    a.insertAdjacentElement('afterend', s);
   });
   // "Expenses" (money spent from the school account) under Finance
   // Reports — ICT Admin and the accountant only (money rule).

@@ -66,3 +66,13 @@
   .da-buttons { margin-left: 0; width: 100%; } .da-buttons .btn, .da-foot .btn { flex: 1 1 auto; justify-content: center; }
   .da-stat b { font-size: 1.05rem; }
 }
+
+/* Session Account page (uses the Daily Account styles) */
+.sa-table-wrap { overflow-x: auto; }
+.sa-break { grid-template-columns: repeat(4, 1fr); margin-bottom: 16px; }
+.da-table.sa-static tbody tr { cursor: default; }
+.da-table.sa-static tbody tr:hover { background: none; }
+.da-table tr.sa-total td { border-top: 2px solid #e5e7eb; background: #fafafa; }
+.da-table td small { font-size: 0.72rem; }
+@media (max-width: 1100px) { .sa-break { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .sa-break { grid-template-columns: 1fr; } .da-table.sa-static td, .da-table.sa-static th { padding: 8px 5px; font-size: 0.8rem; white-space: normal; } }

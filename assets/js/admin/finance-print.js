@@ -649,5 +649,78 @@
       </div>`, win);
   }
 
-  window.RCA_PRINT = { prepare, outstanding, paid, statement, newPupils, termSummary, account };
+  /* Session Account (A4): the whole year of one session — terms, months,
+     breakdowns, the sum line and the three signatures. */
+  function sessionAccount({ session, opening, closing, totals, terms, months, preparedBy, seal, win }) {
+    seal = seal || {}; totals = totals || {}; terms = terms || {}; months = months || [];
+    const now = new Date();
+    const printed = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const signedN = n => (n < 0 ? '−₦' : '₦') + money(Math.abs(n));
+    const plain = n => (n < 0 ? '−' : '') + money(Math.abs(n));
+    const sorted = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1]);
+    const miniTable = (name, rows) => `<div class="box"><div class="box-title">${name}</div><table class="mini"><tbody>
+      ${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r">${naira(v)}</td></tr>`).join('') || '<tr><td colspan="2">—</td></tr>'}</tbody></table></div>`;
+    const TERMS = [['term1', 'First Term'], ['term2', 'Second Term'], ['term3', 'Third Term']];
+    const inn = totals.in || 0, out = totals.out || 0;
+    const title = 'Session Account';
+    const sub = `${session} Academic Session`;
+
+    open(`${title} — ${session}`, `
+      <style>
+        .acct h2 { margin:14px 0 4px; font-size:13px; color:var(--navy); text-transform:uppercase; letter-spacing:.04em; }
+        .acct .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }
+        .acct .sum { margin-top:12px; border:1.5px solid var(--navy); border-radius:6px; padding:9px 12px; font-size:12.5px; text-align:center; background:var(--soft); }
+        .acct .signs { margin-top:16px; display:grid; grid-template-columns:1fr 1.3fr 1fr; gap:14px; align-items:end; page-break-inside:avoid; }
+        .acct .sg { font-size:11px; }
+        .acct .sg .ln { border-top:1.5px solid var(--ink); padding-top:4px; font-weight:700; }
+        .acct .sg span { display:block; color:var(--muted); font-weight:400; }
+        .acct .seal { position:relative; width:210px; height:140px; margin:0 auto 4px; }
+        .acct .seal img { position:absolute; object-fit:contain; }
+        .acct .seal .st { inset:0; width:100%; height:100%; }
+        .acct .seal .sig { left:40%; width:40%; top:22%; height:27%; }
+        .acct .seal .dt { position:absolute; left:43%; width:36%; top:48%; text-align:center; white-space:nowrap; font-family:'Segoe Script','Brush Script MT',cursive; font-size:11px; font-weight:700; color:#1e28be; transform:rotate(-3deg); }
+      </style>
+      <div class="sheet acct">
+        ${header()}
+        ${banner(title, sub)}
+        <div class="meta"><div>${icon('cal', 22)}<div><small>Session</small><b>${esc(session)}</b></div></div>
+          <div>${icon('user', 22)}<div><small>Prepared by</small><b>${esc(preparedBy || '—')}</b></div></div>
+          <div>${icon('print', 22)}<div><small>Printed</small><b>${esc(printed)}</b></div></div></div>
+        <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+          ${kpi('k-blue', 'coins', 'Balance Brought Forward', signedN(opening))}
+          ${kpi('k-green', 'check', `Money In (${totals.count || 0})`, naira(inn))}
+          ${kpi('k-amber', 'alert', `Money Out (${totals.out_count || 0})`, naira(out))}
+          ${kpi(closing < 0 ? 'k-red' : 'k-blue', 'coins', 'Balance Carried Forward', signedN(closing))}
+        </div>
+
+        <h2>A. Term by Term</h2>
+        <table class="grid"><thead><tr><th class="l">Term</th><th>Payments</th><th class="r">Money In (₦)</th><th>Expenses</th><th class="r">Money Out (₦)</th><th class="r">Left Over (₦)</th></tr></thead>
+          <tbody>${TERMS.map(([k, name]) => { const t = terms[k] || { in: 0, out: 0, count: 0, out_count: 0 }; return `<tr><td class="l">${name}</td><td>${t.count}</td><td class="r">${money(t.in)}</td><td>${t.out_count}</td><td class="r">${money(t.out)}</td><td class="r"><b>${plain(t.in - t.out)}</b></td></tr>`; }).join('')}
+            <tr class="total"><td class="l"><b>Whole session</b></td><td><b>${totals.count || 0}</b></td><td class="r"><b>${money(inn)}</b></td><td><b>${totals.out_count || 0}</b></td><td class="r"><b>${money(out)}</b></td><td class="r"><b>${plain(inn - out)}</b></td></tr></tbody></table>
+
+        <h2>B. Money Received</h2>
+        <div class="two">${miniTable('By purpose', sorted(totals.by_purpose))}${miniTable('By method of payment', sorted(totals.by_method))}</div>
+        <div class="two">${miniTable('By class', sorted(totals.by_class))}<div></div></div>
+
+        <h2>C. Money Spent</h2>
+        <div class="two">${miniTable('By type', sorted(totals.out_by_type))}<div></div></div>
+
+        <h2>D. Month by Month</h2>
+        <table class="grid"><thead><tr><th class="l">Month</th><th class="r">Money In (₦)</th><th class="r">Money Out (₦)</th><th class="r">Left Over (₦)</th></tr></thead>
+          <tbody>${months.map(m => `<tr><td class="l">${new Date(m.month + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</td><td class="r">${money(m.in)}</td><td class="r">${money(m.out)}</td><td class="r">${plain(m.in - m.out)}</td></tr>`).join('')
+            || '<tr><td colspan="4" class="empty">Nothing recorded for this session.</td></tr>'}</tbody></table>
+
+        <div class="sum">Balance brought forward <b>${signedN(opening)}</b> + money received <b>${naira(inn)}</b> − money spent <b>${naira(out)}</b> = balance carried forward <b>${signedN(closing)}</b></div>
+        <p class="note">Money received is every payment recorded on the school website for the ${esc(session)} session (cancelled payments are left out). Money spent is every entry on the website's Expenses page for the session. The balance brought forward is what was left from earlier sessions on the website, starting from zero.</p>
+        <div class="grow"></div>
+        <div class="signs">
+          <div class="sg"><div style="height:34px"></div><div class="ln">Prepared by<span>${esc(preparedBy || '')}</span></div></div>
+          <div class="sg">${seal.stamp ? `<div class="seal"><img class="st" src="${seal.stamp}" alt="School stamp">${seal.image ? `<img class="sig" src="${seal.image}" alt="Head Teacher's signature">` : ''}<span class="dt">${now.toLocaleDateString('en-GB')}</span></div>` : '<div style="height:34px"></div>'}<div class="ln">Checked by<span>Head Teacher</span></div></div>
+          <div class="sg"><div style="height:34px"></div><div class="ln">Approved by<span>Proprietor</span></div></div>
+        </div>
+        ${footer()}
+      </div>`, win);
+  }
+
+  window.RCA_PRINT = { prepare, outstanding, paid, statement, newPupils, termSummary, account, sessionAccount };
 })();
