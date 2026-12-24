@@ -26,12 +26,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
   let term = window.RCA_CONFIG?.CURRENT_TERM || 'term1';
-  let tab = 'new', search = '', data = null, pupils = [], loads = 0;
+  let tab = 'new', search = '', data = null, pupils = [], loads = 0, dir = 'in';
+  const CATS = { salary: 'Salaries & Wages', borrowed: 'Borrowed / Lent Out', items: 'Items Bought', repairs: 'Repairs & Maintenance',
+    utilities: 'Light, Water & Fuel', transport: 'Transport', feeding: 'Feeding & Entertainment', other: 'Other' };
 
   main.innerHTML = `
-    <p class="ex-intro">Money that <strong>entered</strong> the school's bank account, from the bank's email alerts or an uploaded statement. Payments that clearly match what you recorded are matched automatically; check the rest.
-      Nothing is recorded until you press <strong>Confirm</strong>. Only the ICT Administrator and the accountant can see this page.</p>
+    <p class="ex-intro">Money that <strong>entered</strong> or <strong>left</strong> the school's bank account, from the bank's email alerts or an uploaded statement. What clearly matches the payments and expenses you recorded is matched automatically; check the rest.
+      Only the ICT Administrator and the accountant can see this page.</p>
     <div id="bpAuto" class="ex-card bp-auto"></div>
+    <div class="bp-dir" role="tablist" aria-label="Money in or out">
+      <button type="button" role="tab" data-dir="in" aria-selected="true">⬇ Money in</button>
+      <button type="button" role="tab" data-dir="out" aria-selected="false">⬆ Money out</button></div>
     <div class="finance-toolbar ex-toolbar">
       <div class="form-group" style="margin:0"><label for="bpTerm">Term</label>
         <select id="bpTerm" class="form-control">${termOptions(term)}</select></div>
@@ -48,6 +53,12 @@ document.addEventListener('DOMContentLoaded', () => {
   async function load() {
     const mine = ++loads;
     if (!data) $('bpStats').innerHTML = '<p style="color:var(--color-text-muted)">Loading…</p>';
+    if (dir === 'out') {
+      const d = await api(`?term=${term}&dir=out`).catch(err => ({ error: err.message }));
+      if (mine !== loads) return;
+      data = d;
+      return render();
+    }
     const [d, paid, students] = await Promise.all([
       api('?term=' + term).catch(err => ({ error: err.message })),
       window.RCA_API.call('/payments/paid?term=' + term).catch(() => null),
@@ -106,11 +117,13 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   function render() {
+    $('bpUpload').hidden = $('bpManual').hidden = dir === 'out';   // statements and hand entries are money in
     if (data.error) {
       $('bpStats').innerHTML = `<div class="ex-card ex-warn" style="grid-column:1/-1">${esc(data.error)}</div>`;
       $('bpTabs').innerHTML = $('bpList').innerHTML = '';
       return;
     }
+    if (dir === 'out') return renderOut();
     const txs = data.transactions, real = txs.filter(t => t.status !== 'ignored');
     const sum = (l, k) => l.reduce((s, t) => s + kobo(t[k]), 0) / 100;
     const open = txs.filter(isOpen), missing = notSeen();
@@ -153,6 +166,87 @@ document.addEventListener('DOMContentLoaded', () => {
     list.querySelectorAll('[data-do]').forEach(b => { b.onclick = () => act(b, rows.find(t => String(t.id) === b.closest('.bp-tx').dataset.id)); });
   }
 
+  /* ---------- money out ---------- */
+  const near = (a, b) => Math.abs(new Date(String(a).slice(0, 10)) - new Date(String(b).slice(0, 10))) <= 7 * 864e5;
+  const expenseLine = e => `<strong>${esc(CATS[e.category] || e.category)}</strong>: ${esc(e.description)}${e.paid_to ? ' (to ' + esc(e.paid_to) + ')' : ''} · ${day(e.expense_date)}`;
+  function renderOut() {
+    const txs = data.transactions, real = txs.filter(t => t.status !== 'ignored'), open = txs.filter(t => t.status === 'new');
+    const sum = l => l.reduce((s, t) => s + kobo(t.amount), 0) / 100;
+    const missing = !data.from ? [] : data.unmatched_expenses.filter(e => { const d = String(e.expense_date).slice(0, 10); return !/cash/i.test(e.payment_method || '') && d >= data.from && d <= data.to; });
+    $('bpStats').innerHTML = `
+      <div class="finance-stat-card stat-total"><span class="finance-stat-label">Left the Bank</span>
+        <span class="finance-stat-value">${naira(sum(real))}</span><span class="finance-stat-sub">${plural(real.length, 'debit')}</span></div>
+      <div class="finance-stat-card stat-paid"><span class="finance-stat-label">Recorded</span>
+        <span class="finance-stat-value">${naira(sum(txs.filter(t => t.status === 'recorded')))}</span><span class="finance-stat-sub">on the Expenses page</span></div>
+      <div class="finance-stat-card stat-unpaid"><span class="finance-stat-label">Not Yet Recorded</span>
+        <span class="finance-stat-value">${naira(sum(open))}</span><span class="finance-stat-sub">${plural(open.length, 'debit')} to check</span></div>`;
+    const n = s => txs.filter(t => t.status === s).length;
+    $('bpTabs').innerHTML = [['new', `Not yet recorded (${open.length})`], ['recorded', `Recorded (${n('recorded')})`],
+      ['missing', `On Expenses, not in the bank (${missing.length})`], ['ignored', `Not an expense (${n('ignored')})`]]
+      .map(([k, l]) => `<button type="button" role="tab" class="bp-tab" data-tab="${k}" aria-selected="${k === tab}">${l}</button>`).join('');
+    $('bpTabs').querySelectorAll('button').forEach(b => { b.onclick = () => { tab = b.dataset.tab; render(); }; });
+
+    const q = search.toLowerCase(), list = $('bpList');
+    const hit = (...p) => !q || p.join(' ').toLowerCase().includes(q.replace(/[₦,]/g, ''));
+    const cover = data.from ? `<p class="bp-small" style="margin:0 0 12px">Bank debits on this page: ${day(data.from)} to ${day(data.to)}.</p>` : '';
+    if (tab === 'missing') {
+      const rows = missing.filter(e => hit(e.description, e.paid_to, e.amount));
+      list.innerHTML = cover + '<p class="bp-small" style="margin:0 0 12px">On the Expenses page as paid from the bank, but no matching money left the bank. Check it. Cash expenses are not listed.</p>'
+        + (rows.length ? rows.map(e => `<div class="bp-tx"><div class="bp-top"><span class="bp-amt">${naira(e.amount)}</span></div><p class="bp-desc">${expenseLine(e)}</p></div>`).join('')
+          : `<p class="ex-empty">${q ? 'Nothing matches your search.' : data.from ? '✔ Every bank expense for these dates was found in the bank.' : 'No bank debits yet.'}</p>`);
+      return;
+    }
+    const rows = (tab === 'new' ? open : txs.filter(t => t.status === tab)).filter(t => hit(t.description, t.amount, t.expense ? t.expense.description : ''));
+    list.innerHTML = cover + (rows.length ? rows.map(t => {
+      const sug = t.status === 'new' ? data.unmatched_expenses.filter(e => kobo(e.amount) === kobo(t.amount) && near(e.expense_date, t.tx_date)).slice(0, 3) : [];
+      return `<div class="bp-tx ${t.status}" data-id="${t.id}">
+        <div class="bp-top"><span class="bp-amt">−${naira(t.amount)}</span><span class="bp-date">${day(t.tx_date)}${t.source === 'Email alert' ? ' · email alert' : ''}</span></div>
+        <p class="bp-desc">${esc(t.description)}</p>
+        ${t.expense ? `<div class="bp-done"><div><span>✔ ${expenseLine(t.expense)}${t.expense.linked_by === 'Automatic' ? ' <span class="bp-auto-tag">matched automatically</span>' : ''}</span>
+          <button type="button" class="bp-link" data-do="unlink-expense">Wrong match?</button></div></div>` : ''}
+        ${t.status === 'ignored' ? `<div class="bp-small">Marked as: ${esc(t.ignore_reason)}</div><div class="bp-actions"><button class="btn btn-sm btn-outline" type="button" data-do="restore">Put back</button></div>` : ''}
+        ${sug.map(e => `<div class="bp-hint found"><span>Already on Expenses? ${expenseLine(e)}</span><button class="btn btn-sm btn-primary" type="button" data-do="link-expense" data-exp="${e.id}">Yes, match it</button></div>`).join('')}
+        ${t.status === 'new' ? `<div class="bp-actions"><button class="btn btn-sm btn-primary" type="button" data-do="expense">Record as expense</button>
+          <button class="btn btn-sm btn-outline" type="button" data-do="find-expense">Already on Expenses</button>
+          <button class="btn btn-sm btn-outline" type="button" data-do="ignore">Not an expense</button></div>` : ''}
+      </div>`;
+    }).join('') : `<p class="ex-empty">${!txs.length ? `No money out here yet for ${TERMS[term]}. Debit alerts from the bank appear here by themselves.` : q ? 'Nothing matches your search.' : tab === 'new' ? '✔ Every bank debit is recorded.' : 'Nothing here.'}</p>`);
+    list.querySelectorAll('[data-do]').forEach(b => { b.onclick = () => act(b, rows.find(t => String(t.id) === b.closest('.bp-tx').dataset.id)); });
+  }
+
+  function openExpense(t) {
+    const m = modal('Record as expense', `<h3>Record ${naira(t.amount)} as an expense</h3>
+      <p class="bp-small" style="margin:0 0 12px">${day(t.tx_date)} · ${esc(t.description)}<br>It goes on the Expenses page, dated the day it left the bank.</p>
+      <label>What was it for?<select class="form-control" data-cat><option value="">Choose…</option>${Object.entries(CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+      <label>Description<input class="form-control" data-desc maxlength="300" placeholder="e.g. December salary, Mrs Okafor"></label>
+      <label>Paid to (optional)<input class="form-control" data-to maxlength="120"></label>`, 'Save');
+    const f = s => m.querySelector(s);
+    f('[data-save]').onclick = async () => {
+      const body = { category: f('[data-cat]').value, description: f('[data-desc]').value.trim(), paid_to: f('[data-to]').value.trim() };
+      if (!body.category || !body.description) { f('[data-err]').textContent = 'Choose what it was for and write a short description.'; return; }
+      f('[data-save]').disabled = true;
+      try { await api(`/${t.id}/expense`, body); m.close(); await load(); }
+      catch (err) { f('[data-err]').textContent = err.message; f('[data-save]').disabled = false; }
+    };
+    f('[data-cat]').focus();
+  }
+
+  function openFindExpense(t) {
+    const list = data.unmatched_expenses.filter(e => kobo(e.amount) === kobo(t.amount));
+    const m = modal('Match to an expense', `<h3>Match ${naira(t.amount)} to an expense</h3>
+      <p class="bp-small" style="margin:0 0 12px">${day(t.tx_date)} · ${esc(t.description)}<br>Expenses of the same amount for ${TERMS[term]} not yet matched:</p>
+      <div class="bp-preview tall">${list.length ? `<table>${list.map(e => `<tr><td><input type="radio" name="bpExp" id="bpE${e.id}" value="${e.id}"></td><td><label for="bpE${e.id}">${expenseLine(e)}</label></td></tr>`).join('')}</table>`
+        : '<p class="ex-empty">No expense of this amount is waiting. Use Record as expense instead.</p>'}</div>`, 'Match');
+    const f = s => m.querySelector(s);
+    f('[data-save]').disabled = true;
+    m.querySelectorAll('[name="bpExp"]').forEach(x => { x.onchange = () => { f('[data-save]').disabled = false; }; });
+    f('[data-save]').onclick = async () => {
+      f('[data-save]').disabled = true;
+      try { await api(`/${t.id}/link-expense`, { expense_id: Number(m.querySelector('[name="bpExp"]:checked').value) }); m.close(); await load(); }
+      catch (err) { f('[data-err]').textContent = err.message; f('[data-save]').disabled = false; }
+    };
+  }
+
   function hints(t) {
     const recorded = suggestRecorded(t);
     if (recorded.length) return recorded.map(l => `<div class="bp-hint found"><span>Already recorded? <strong>${esc(l[0].full_name)}</strong> (${esc(l[0].class_name || '')}), ${l.map(p => feeName(p.fee_type) + ' ' + naira(p.amount)).join(' + ')} on ${day(l[0].payment_date)}</span>
@@ -179,14 +273,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const what = b.dataset.do;
     if (what === 'record') return openRecord(t, b.dataset.adm);
     if (what === 'find') return openFind(t);
+    if (what === 'expense') return openExpense(t);
+    if (what === 'find-expense') return openFindExpense(t);
+    if (what === 'unlink-expense' && !confirm('Undo this match? The expense itself stays on the Expenses page.')) return;
     let body = {};
+    if (what === 'link-expense') body = { expense_id: Number(b.dataset.exp) };
     if (what === 'link') body = { payment_ids: b.dataset.ids.split(',').map(Number) };
     if (what === 'unlink') {
       if (!confirm('Undo this match?\n\nThe recorded payment itself stays. If it was recorded for the wrong pupil, also cancel that payment.')) return;
       body = { payment_id: Number(b.dataset.pay) };
     }
     if (what === 'ignore') {
-      const reason = prompt(`${naira(t.amount)} is not school fees. What is it?\n\nFor example: refund, uniform money, Proprietor's deposit`);
+      const reason = prompt(dir === 'out' ? `${naira(t.amount)} is not a school expense. What is it?\n\nFor example: transfer to another school account, bank charges` : `${naira(t.amount)} is not school fees. What is it?\n\nFor example: refund, uniform money, Proprietor's deposit`);
       if (reason === null) return;
       if (!reason.trim()) { alert('Please write what it is.'); return; }
       body = { reason: reason.trim() };
@@ -513,6 +611,14 @@ function rcaText_(m) {
     m.querySelector('[data-save]').onclick = () => { m.close(); loadConnection(); };
     loadConnection();
   }
+
+  document.querySelectorAll('.bp-dir button').forEach(b => {
+    b.onclick = () => {
+      dir = b.dataset.dir; tab = 'new'; data = null;
+      document.querySelectorAll('.bp-dir button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+      load();
+    };
+  });
 
   function openTerm(t) { term = t; $('bpTerm').value = t; tab = 'new'; return load(); }
   $('bpUpload').onclick = openUpload;
