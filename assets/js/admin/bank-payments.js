@@ -627,7 +627,7 @@ function rcaText_(m) {
   let typing;
   $('bpSearch').oninput = e => { clearTimeout(typing); typing = setTimeout(() => { search = e.target.value.trim(); if (data) render(); }, 250); };
 
-  // Just before a new term, open on the term that is about to start.
-  window.RCA_API.call('/public/ict-fee').then(d => (TERMS[d.apply_term] ? d.apply_term : term), () => term).then(openTerm);
+  // Open on the term today falls in (bank money is filed by its date).
+  window.RCA_API.call('/public/current-term').then(d => (TERMS[d.term] ? d.term : term), () => term).then(openTerm);
   loadConnection();
 });
