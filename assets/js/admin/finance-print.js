@@ -567,5 +567,33 @@
       </div>`, win);
   }
 
-  window.RCA_PRINT = { prepare, outstanding, paid, statement, newPupils, termSummary };
+  /* ================= MONEY RECEIVED (each day / week) ================= */
+  function income({ session, data, win }) {
+    const byWeek = data.by === 'week';
+    const when = p => byWeek ? `${dateStr(p.start)} – ${dateStr(p.end)}` : new Date(p.start + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    const title = 'Money Received ' + (byWeek ? 'Each Week' : 'Each Day');
+    open(title, `
+      <div class="sheet">
+        ${header()}
+        ${banner(title, `From ${dateStr(data.from)} to ${dateStr(data.to)}`)}
+        <div class="meta"><div>${icon('cal', 22)}<div><small>Academic Session</small><b>${esc(session || '—')}</b></div></div><div>${icon('cal', 22)}<div><small>Period</small><b>${dateStr(data.from)} – ${dateStr(data.to)}</b></div></div><div>${icon('print', 22)}<div><small>Date Printed</small><b>${today()}</b></div></div></div>
+        <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+          ${kpi('k-green', 'coins', 'Total Received', naira(data.total.total))}
+          ${kpi('k-blue', 'check', 'Bank / Transfer', naira(data.total.bank))}
+          ${kpi('k-blue', 'users', 'Cash', naira(data.total.cash))}
+        </div>
+        <table class="grid">
+          <thead><tr><th>S/N</th><th class="l">${byWeek ? 'Week' : 'Day'}</th><th class="r">Payments</th><th class="r">School Fees (₦)</th><th class="r">Result Access Fee (₦)</th><th class="r">Cash (₦)</th><th class="r">Bank (₦)</th><th class="r">Total (₦)</th></tr></thead>
+          <tbody>
+            ${data.periods.map((p, i) => `<tr><td>${i + 1}</td><td class="l">${esc(when(p))}</td><td class="r">${p.count}</td><td class="r">${money(p.school_fees)}</td><td class="r">${money(p.ict_fee)}</td><td class="r">${money(p.cash)}</td><td class="r">${money(p.bank)}</td><td class="r"><b>${money(p.total)}</b></td></tr>`).join('')}
+            <tr class="total"><td></td><td class="l"><b>Total</b></td><td class="r"><b>${data.total.count}</b></td><td class="r"><b>${money(data.total.school_fees)}</b></td><td class="r"><b>${money(data.total.ict_fee)}</b></td><td class="r"><b>${money(data.total.cash)}</b></td><td class="r"><b>${money(data.total.bank)}</b></td><td class="r"><b>${money(data.total.total)}</b></td></tr>
+          </tbody>
+        </table>
+        <div class="grow"></div>
+        <div class="lower"><div></div>${signBlock('Finance Department')}</div>
+        ${footer()}
+      </div>`, win);
+  }
+
+  window.RCA_PRINT = { prepare, outstanding, paid, statement, newPupils, termSummary, income };
 })();
