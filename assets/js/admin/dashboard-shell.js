@@ -560,6 +560,87 @@ document.addEventListener('DOMContentLoaded', () => {
   })();
 
   /* --------------------------------------------
+     PHONE NOTIFICATIONS (Web Push) — alerts + the app icon number even
+     when the app is closed. Asked for with a button (phones only allow
+     the question after a tap). Once allowed, this device is linked to
+     whoever is logged in; logging out unlinks it.
+     -------------------------------------------- */
+  (function () {
+    const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    const api = p => (window.RCA_CONFIG ? window.RCA_CONFIG.API_URL : '/api') + p;
+    const toKey = b64 => { const p = '='.repeat((4 - b64.length % 4) % 4); const raw = atob((b64 + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...raw].map(c => c.charCodeAt(0))); };
+
+    async function linkDevice() {
+      const key = (await window.RCA_API.call('/notifications/push/key')).publicKey;
+      if (!key) return false;
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(key) });
+      await window.RCA_API.call('/notifications/push/subscribe', { method: 'POST', body: { subscription: sub.toJSON() } });
+      localStorage.setItem('rca_push_ep', sub.endpoint);
+      return true;
+    }
+
+    window.RCA_pushOff = function (token) {
+      const ep = localStorage.getItem('rca_push_ep');
+      if (!ep || !token) return;
+      fetch(api('/notifications/push/unsubscribe'), { method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ endpoint: ep }) }).catch(() => {});
+    };
+
+    function showCard() {
+      if (document.getElementById('rcaPushCard')) return;
+      const until = Number(localStorage.getItem('rca_push_later') || 0);
+      if (until > Date.now()) return;
+      const host = document.querySelector('.pp-main') || document.querySelector('.admin-main');
+      if (!host) return;
+      const card = document.createElement('div');
+      card.id = 'rcaPushCard';
+      card.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:linear-gradient(135deg,#fff7ed,#fef3c7);border:1px solid #fcd34d;border-radius:12px;padding:12px 16px;margin:0 0 16px;font-size:.9rem;color:#78350f';
+      card.innerHTML = '<span style="font-size:1.5rem">🔔</span>'
+        + '<span style="flex:1 1 220px"><strong>Get alerts on this phone</strong><br>Be told straight away when results are released or the school sends you a message, with a number on the app icon — even when the app is closed.</span>'
+        + '<span style="display:flex;gap:8px"><button type="button" class="btn btn-primary btn-sm" id="rcaPushOn">Turn on</button>'
+        + '<button type="button" class="btn btn-outline btn-sm" id="rcaPushLater">Later</button></span>';
+      host.insertBefore(card, host.firstChild);
+      card.querySelector('#rcaPushLater').addEventListener('click', () => {
+        localStorage.setItem('rca_push_later', String(Date.now() + 3 * 24 * 3600 * 1000));
+        card.remove();
+      });
+      card.querySelector('#rcaPushOn').addEventListener('click', async () => {
+        const btn = card.querySelector('#rcaPushOn');
+        btn.disabled = true; btn.textContent = 'Please wait…';
+        try {
+          const perm = await Notification.requestPermission();
+          if (perm !== 'granted') {
+            card.innerHTML = '<span>🔕 Alerts were not allowed. To turn them on later, allow notifications for this app in your phone settings.</span>';
+            setTimeout(() => card.remove(), 8000);
+            return;
+          }
+          if (!(await linkDevice())) throw new Error('not set up');
+          await window.RCA_API.call('/notifications/push/test', { method: 'POST' }).catch(() => {});
+          card.innerHTML = '<span>✅ Alerts are on for this phone.</span>';
+          setTimeout(() => card.remove(), 5000);
+        } catch (e) {
+          card.innerHTML = '<span>Alerts could not be turned on right now. Please try again later.</span>';
+          setTimeout(() => card.remove(), 6000);
+        }
+      });
+    }
+
+    async function start() {
+      if (!supported || !sessionStorage.getItem('rca_token') || !window.RCA_API?.call) return;
+      try {
+        if (Notification.permission === 'granted') { await linkDevice(); return; }
+        if (Notification.permission === 'denied') return;
+        const key = (await window.RCA_API.call('/notifications/push/key')).publicKey;
+        if (key) showCard();   // only once the server side is ready
+      } catch (e) { /* offline or not set up yet */ }
+    }
+    if (document.readyState === 'complete') setTimeout(start, 1500);
+    else window.addEventListener('load', () => setTimeout(start, 1500));
+  })();
+
+  /* --------------------------------------------
      LOGOUT
      -------------------------------------------- */
   const logoutBtn = document.getElementById('logoutBtn');
@@ -576,6 +657,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }).catch(() => {});
       }
       window.RCA_appBadge(0);
+      window.RCA_pushOff(token);
       if (window.RCA_CONFIG?.clearSession) window.RCA_CONFIG.clearSession();
       else ['rca_user_id', 'rca_demo_role', 'rca_demo_email', 'rca_demo_name', 'rca_user_data', 'rca_token']
         .forEach(k => sessionStorage.removeItem(k));
