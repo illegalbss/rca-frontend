@@ -148,7 +148,7 @@
       <!-- Printable receipt (hidden until a specific record is chosen) -->
       <div id="receiptPrintSection" style="display:none">
         <div class="receipt-print-btn no-print" style="margin-bottom:var(--space-md);display:flex;flex-wrap:wrap;gap:var(--space-md)">
-          <button onclick="window.print()" class="btn btn-primary">&#128424; Print Receipt</button>
+          <button id="printReceiptBtn" class="btn btn-primary">&#128424; Print Receipt</button>
           <button id="backToListBtn" class="btn btn-outline">&#8592; Back to List</button>
         </div>
         <div class="receipt-wrap">
@@ -259,17 +259,38 @@ document.addEventListener('DOMContentLoaded', () => {
     return words;
   }
 
-  /* ---- Recreated St. Joseph's Institute globe + accessibility mark ---- */
-  const INSTITUTE_LOGO_SVG = `
-    <svg viewBox="0 0 100 100" width="60" height="60" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="50" cy="50" r="46" fill="none" stroke="#1a3a6b" stroke-width="3"/>
-      <ellipse cx="50" cy="50" rx="20" ry="46" fill="none" stroke="#1a3a6b" stroke-width="2"/>
-      <ellipse cx="50" cy="50" rx="46" ry="20" fill="none" stroke="#1a3a6b" stroke-width="2"/>
-      <line x1="4" y1="50" x2="96" y2="50" stroke="#1a3a6b" stroke-width="2"/>
-      <g transform="translate(29,31) scale(1.7)">
-        <path fill="#1a3a6b" d="M13 5.5c0 .83-.67 1.5-1.5 1.5S10 6.33 10 5.5 10.67 4 11.5 4s1.5.67 1.5 1.5zm-1.5 2.5c-1.2 0-2.05.65-2.5 1.5l-1.5 3H4v2h4.5l1.75-3.5.75 1.5-1.5 3H6v2h4.5l1.32-2.65L13 15.5V20h2v-5.5l-1.9-1.9.65-1.3c.75.9 1.9 1.7 3.25 1.7v-2c-1.1 0-2-.6-2.45-1.5l-.5-1c-.4-.8-1.2-1.3-2.1-1.3zM6 15c0 2.76 2.24 5 5 5 1.7 0 3.2-.85 4.1-2.15l-1.1-1.1C13.36 17.55 12.24 18 11 18c-1.65 0-3-1.35-3-3 0-1.03.53-1.94 1.32-2.48l-.86-1.72C7.15 11.51 6 13.12 6 15z"/>
-      </g>
-    </svg>`;
+  /* ---- Royal Crystal Academy details for the top of the receipt
+     (the same as on the other printed reports) ---- */
+  const SCHOOL = {
+    name: 'Royal Crystal Academy',
+    tagline: 'Nursery & Primary School',
+    motto: 'Moral, Excellence & Greatness',
+    address: '20/22 Amaigbo Lane, Uwani, Enugu State',
+    phones: '08036721390 / 09080061094',
+    email: 'royalcrystalacademy12@gmail.com',
+    website: 'www.royalcrystalacademy.com.ng'
+  };
+  const LOGO_URL = new URL('../assets/images/logo.png', document.baseURI).href;
+  const shortDate = d => d ? String(d).substring(0, 10).split('-').reverse().join('/') : '';
+
+  // Wait until every picture inside el has loaded (or failed), at most 6s,
+  // so the printout never comes out with a blank logo or stamp.
+  function imagesReady(el) {
+    const imgs = [...el.querySelectorAll('img')];
+    const one = img => img.complete && img.naturalWidth ? Promise.resolve()
+      : new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); if (img.complete) r(); });
+    return Promise.race([Promise.all(imgs.map(one)), new Promise(r => setTimeout(r, 6000))]);
+  }
+
+  // The school stamp with the Head Teacher's signature on SIGN and the
+  // payment date on DATE. Fills in once the images arrive from the server.
+  function sealHtml(seal, dateText) {
+    if (!seal || !seal.stamp) return '<div class="receipt-seal-wait">School stamp</div>';
+    return `<img class="receipt-seal-img" src="${seal.stamp}" alt="School stamp">` +
+      (seal.image ? `<img class="receipt-seal-sig" src="${seal.image}" alt="Head Teacher's signature">` : '') +
+      `<span class="receipt-seal-date">${dateText}</span>`;
+  }
+  let receiptReady = Promise.resolve();
 
   /* ---- Build and display a single printable receipt, by row id ---- */
   window.showReceiptById = function(id) {
@@ -287,46 +308,24 @@ document.addEventListener('DOMContentLoaded', () => {
       ? new Date(String(payment.payment_date).substring(0, 10) + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
       : '';
 
+    const method       = String(payment.payment_method || '').trim() || 'Not stated';
+
     const card = document.getElementById('receiptCard');
     card.style.cssText = 'padding:0;background:transparent;border:none;box-shadow:none;border-radius:0';
     card.innerHTML = `
       <div class="receipt-physical">
-        <div class="receipt-physical-watermark">${INSTITUTE_LOGO_SVG}</div>
+        <div class="receipt-physical-watermark"><img src="${LOGO_URL}" alt=""></div>
 
         <div class="receipt-physical-header">
-          <div class="receipt-physical-logo">${INSTITUTE_LOGO_SVG}</div>
+          <img class="receipt-physical-logo" src="${LOGO_URL}" alt="Royal Crystal Academy badge">
           <div>
-            <div class="receipt-physical-org-name">St. Joseph's Institute</div>
-            <div class="receipt-physical-org-sub">Subsidiary of Development Projects Coordination</div>
-            <div class="receipt-physical-campuses">
-              St. Joseph Institute Agbani and Enugu Campuses<br>
-              St. Joseph Sc, Tech &amp; Voc College Agbani &amp; Enugu<br>
-              Royal Crystal Academy (Nursery And Primary School, Enugu)<br>
-              Chi's Ugbawka<br>
-              Voc Centre For Youths And Challenged<br>
-              Euro Hostel Independence Layout, Enugu.<br>
-              St. Joseph Hostel Independence Phase II, Enugu.<br>
-              www.st-joseph-enugu.com.ng
+            <div class="receipt-physical-org-name">${SCHOOL.name}</div>
+            <div class="receipt-physical-org-sub">${SCHOOL.tagline} · <em>${SCHOOL.motto}</em></div>
+            <div class="receipt-physical-contact">
+              ${SCHOOL.address}<br>
+              Tel: ${SCHOOL.phones}<br>
+              Email: ${SCHOOL.email} · ${SCHOOL.website}
             </div>
-          </div>
-        </div>
-
-        <div class="receipt-physical-offices">
-          <div class="receipt-physical-office">
-            <strong>Agbani Office:</strong><br>
-            Over-rail, Enugu Road,<br>
-            Agbani, Nkanu West L.G.A<br>
-            Enugu State<br>
-            Tel: 09131386243<br>
-            Email: stjosephinstitute1@gmail.com
-          </div>
-          <div class="receipt-physical-office">
-            <strong>Enugu Office:</strong><br>
-            20/22 Amaigbo/Mgbemene Lane<br>
-            Uwani, Enugu.<br>
-            Email: stjosephinstitute1@gmail.com<br>
-            &nbsp;&nbsp;&nbsp;&nbsp;stjosephinstitute01@gmail.com<br>
-            Tel: +234 813 369 7388
           </div>
         </div>
 
@@ -342,7 +341,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div><span>Pupil</span><strong>${esc(payment.full_name)}</strong><small>${esc(payment.admission_no)}</small></div>
             <div><span>Class</span><strong>${esc(payment.class_name)}</strong></div>
             <div><span>Term</span><strong>${esc(termLabel)}${payment.session ? ' · ' + esc(payment.session) : ''}</strong></div>
-            <div><span>Amount</span><strong>${esc(fmt(payment.amount))}</strong><small>${esc(feeName)}</small></div>
+            <div><span>Amount</span><strong>${esc(fmt(payment.amount))}</strong><small>${esc(feeName)} · ${esc(method)}</small></div>
           </div>
           <div class="receipt-physical-row">
             <div class="receipt-physical-field-inline">
@@ -365,6 +364,10 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="receipt-physical-suffix">Kobo</span>
           </div>
           <div class="receipt-physical-field">
+            <span class="receipt-physical-label">Mode of payment:</span>
+            <span class="receipt-physical-value">${esc(method)}</span>
+          </div>
+          <div class="receipt-physical-field">
             <span class="receipt-physical-label">Received by:</span>
             <span class="receipt-physical-value">${esc(payment.recorded_by_name || '')}</span>
           </div>
@@ -376,9 +379,13 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="receipt-physical-kobo-sep">:</span>
             <span class="receipt-physical-amount-kobo">${kobo}</span>
             <span class="receipt-physical-k">K</span>
+            <span class="receipt-physical-mode">${esc(method)}</span>
           </div>
 
           <div class="receipt-physical-sig-row">
+            <div class="receipt-seal-wrap">
+              <div class="receipt-seal" id="receiptSeal">${sealHtml(null)}</div>
+            </div>
             <div class="receipt-physical-sig-block">
               <div class="receipt-physical-sig-line"></div>
               <div class="receipt-physical-sig-label">Receiver's Signature</div>
@@ -390,7 +397,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('receiptListSection').style.display  = 'none';
     document.getElementById('receiptPrintSection').style.display = 'block';
+
+    receiptReady = (window.RCA_reportSeal ? window.RCA_reportSeal() : Promise.resolve({}))
+      .then(seal => {
+        const box = document.getElementById('receiptSeal');
+        if (box) box.innerHTML = sealHtml(seal, esc(shortDate(payment.payment_date)));
+      })
+      .then(() => imagesReady(card));
   };
+
+  // Print only once the logo, stamp and signature have loaded.
+  async function printReceipt() {
+    const btn = document.getElementById('printReceiptBtn');
+    btn.disabled = true;
+    try { await receiptReady; } finally { btn.disabled = false; }
+    window.print();
+  }
+  document.getElementById('printReceiptBtn').addEventListener('click', printReceipt);
 
   /* ---- Void a payment record (soft-delete — keeps financial history) ---- */
   window.deletePayment = async function(id) {
@@ -499,7 +522,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (match) {
           showReceiptById(match.id);
           // "Print receipt" after a payment: open the print dialog straight away.
-          if (lr.print) setTimeout(() => window.print(), 400);
+          if (lr.print) printReceipt();
         }
         return;
       } catch(e) { /* fall through to default load */ }

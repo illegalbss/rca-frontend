@@ -440,7 +440,7 @@
 
 .outstanding-card-header h3 { font-size: var(--fs-base); font-weight: 700; color: var(--color-danger); }
 
-/* ---- Physical / traditional receipt layout (St. Joseph's Institute) ---- */
+/* ---- Physical / traditional receipt layout ---- */
 .receipt-physical {
   background: #fff;
   border: 2px solid #1a3a6b;
@@ -706,6 +706,33 @@
 .receipt-physical-sig-label {
   font-size: 0.76rem;
   color: #555;
+}
+
+/* Royal Crystal Academy top, logo watermark, payment mode, signed stamp */
+.receipt-physical-watermark img { width: 100%; height: 100%; object-fit: contain; }
+.receipt-physical-watermark { opacity: 0.07; }
+.receipt-physical-logo { border-radius: 6px; }
+.receipt-physical-org-sub em { font-weight: 600; text-transform: none; letter-spacing: 0; }
+.receipt-physical-contact { font-size: 0.72rem; font-weight: 600; color: #333; line-height: 1.6; }
+.receipt-physical-header { border-bottom-width: 3px; }
+.receipt-physical-mode {
+  margin-left: auto; font-size: 0.8rem; font-weight: 700; color: #1a3a6b;
+  border: 1px solid #1a3a6b; border-radius: 20px; padding: 2px 10px; font-family: Arial, sans-serif;
+}
+.receipt-physical-sig-row { justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-top: 18px; }
+.receipt-seal-wrap { text-align: center; }
+.receipt-seal { position: relative; width: 210px; height: 140px; }
+.receipt-seal-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.receipt-seal-sig { position: absolute; left: 40%; width: 40%; top: 22%; height: 27%; object-fit: contain; }
+.receipt-seal-date { position: absolute; left: 43%; width: 36%; top: 48%; white-space: nowrap; text-align: center; font-family: 'Segoe Script', 'Brush Script MT', cursive; font-size: 10px; font-weight: 700; color: #1e28be; transform: rotate(-3deg); }
+.receipt-seal-wait { width: 100%; height: 100%; border: 1px dashed #c7d0e0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: #889; font-style: italic; }
+@media (max-width: 600px) {
+  .receipt-physical-row { flex-wrap: wrap; }
+  .receipt-physical-field-date { min-width: 0; flex: 1 1 100%; }
+  .receipt-physical-body { padding: 12px 14px 16px; }
+}
+@media print {
+  .receipt-seal, .receipt-physical-watermark, .receipt-physical-mode { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 /* ---- Print styles for receipt ---- */
