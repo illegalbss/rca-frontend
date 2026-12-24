@@ -162,36 +162,11 @@
         <p style="padding:10px 20px 14px;margin:0;font-size:0.75rem;color:#6b7280">Inter-house sports is paid on top of the school fees. A payment covers the school fees first, so sports counts as completed once the pupil's whole bill is paid. Pupils on Custom, New Intake or Scholarship fees have no separate sports money, so they are not listed.</p>
       </div>
 
-      <!-- Money received each day / week -->
-      <div class="outstanding-card" id="incomeCard" style="scroll-margin-top:80px">
-        <div class="outstanding-card-header">
-          <h3>&#128176; Money In &amp; Out &mdash; Each Day or Week</h3>
-          <span id="incomeCount" style="font-size:var(--fs-sm);color:var(--color-text-muted)"></span>
-        </div>
-        <div class="finance-stats" id="incomeStats" style="padding:14px 20px 0;margin-bottom:0"></div>
-        <div class="no-print" style="padding:14px 20px;border-bottom:1px solid #f3f4f6;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
-          <div class="form-group" style="margin:0;min-width:130px">
-            <label for="incomeBy" style="font-size:0.75rem;font-weight:600;color:#6b7280;margin-bottom:4px;display:block">Show</label>
-            <select id="incomeBy" class="form-control" style="padding:7px 10px;font-size:0.82rem"><option value="day">Each day</option><option value="week">Each week</option></select>
-          </div>
-          <div class="form-group" style="margin:0;min-width:140px">
-            <label for="incomeFrom" style="font-size:0.75rem;font-weight:600;color:#6b7280;margin-bottom:4px;display:block">From</label>
-            <input type="date" id="incomeFrom" class="form-control" style="padding:7px 10px;font-size:0.82rem">
-          </div>
-          <div class="form-group" style="margin:0;min-width:140px">
-            <label for="incomeTo" style="font-size:0.75rem;font-weight:600;color:#6b7280;margin-bottom:4px;display:block">To</label>
-            <input type="date" id="incomeTo" class="form-control" style="padding:7px 10px;font-size:0.82rem">
-          </div>
-          <button class="btn btn-outline btn-sm" id="printIncome" style="flex-shrink:0">&#128424; Print</button>
-        </div>
-        <div style="overflow:auto;max-height:380px">
-          <table class="finance-table" id="incomeTable">
-            <thead><tr><th id="incomeWhen">Day</th><th style="text-align:right">Received</th><th style="text-align:right">Spent</th><th style="text-align:right">Balance</th><th style="text-align:right">Payments</th><th style="text-align:right">Cash in</th><th style="text-align:right">Bank in</th></tr></thead>
-            <tbody id="incomeBody"></tbody>
-          </table>
-        </div>
-        <p style="padding:10px 20px 14px;margin:0;font-size:0.75rem;color:#6b7280">Received = every payment recorded on the site (school fees and Result Access Fee, cash and bank), by the date it was paid. Spent = the Expenses page, by the date spent. Balance = received minus spent. Cancelled entries are not counted.</p>
-      </div>
+      <!-- Money in and out each day: its own page -->
+      <a href="daily-account.html" class="outstanding-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;text-decoration:none;color:inherit">
+        <span><strong style="color:var(--color-primary)">&#128176; Daily Account</strong><br><span style="font-size:0.82rem;color:#6b7280">Money in and out each day or week, the balance carried forward, and the printed account.</span></span>
+        <span style="font-weight:700;color:var(--color-primary);white-space:nowrap">Open &rarr;</span>
+      </a>
 
       <!-- Top stat cards -->
       <div class="finance-stats" id="reportStats"></div>
@@ -931,55 +906,6 @@ document.addEventListener('DOMContentLoaded', () => {
     else window.RCA_PRINT.paid({ title: 'Inter-House Sports Report', subtitle: (show === 'done' ? 'Pupils Who Have Completed Their Inter-House Sports Money' : 'Inter-House Sports Status of Every Pupil') + tail, ...common });
   });
   loadSports().then(() => { if (location.hash === '#sportsCard') document.getElementById('sportsCard').scrollIntoView(); });
-
-  /* ── Money received each day / week ── */
-  let incomeData = null, incomeLoad = 0;
-  const incomeDay = d => new Date(String(d).slice(0, 10) + 'T00:00:00');
-  const incomeLabel = (p, by) => by === 'week'
-    ? `${incomeDay(p.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} – ${incomeDay(p.end).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`
-    : incomeDay(p.start).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-  async function loadIncome() {
-    const mine = ++incomeLoad, by = document.getElementById('incomeBy').value;
-    const body = document.getElementById('incomeBody');
-    body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--color-text-muted);padding:2rem">Loading…</td></tr>';
-    try {
-      const d = await window.RCA_API.call('/payments/income?' + new URLSearchParams({ by, from: document.getElementById('incomeFrom').value, to: document.getElementById('incomeTo').value }));
-      if (mine !== incomeLoad) return;
-      incomeData = d;
-    } catch (e) {
-      if (mine !== incomeLoad) return;
-      incomeData = null;
-      body.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#dc2626;padding:2rem">Could not load: ${escName(e.message)}</td></tr>`;
-      return;
-    }
-    const d = incomeData;
-    document.getElementById('incomeFrom').value = d.from;
-    document.getElementById('incomeTo').value = d.to;
-    document.getElementById('incomeWhen').textContent = by === 'week' ? 'Week (Mon – Sun)' : 'Day';
-    document.getElementById('incomeCount').textContent = `${fmt(d.total.total)} in, ${fmt(d.total.spent)} out, from ${incomeDay(d.from).toLocaleDateString('en-GB')} to ${incomeDay(d.to).toLocaleDateString('en-GB')}`;
-    const bal = n => `<span style="color:${n < 0 ? '#dc2626' : '#15803d'}">${n < 0 ? '−' : ''}${fmt(Math.abs(n))}</span>`;
-    const card = (cls, label, o) => `<div class="finance-stat-card ${cls}"><span class="finance-stat-label">${label}</span><span class="finance-stat-value">${fmt(o.total)}</span><span class="finance-stat-sub">in · ${fmt(o.spent)} out · balance ${bal(o.balance)}</span></div>`;
-    document.getElementById('incomeStats').innerHTML = card('stat-paid', 'Today', d.today) + card('stat-total', 'This Week', d.this_week) + card('stat-total', 'This Month', d.this_month);
-    const best = Math.max(...d.periods.map(p => p.total), 0);
-    body.innerHTML = d.periods.map(p => `<tr${p.start === d.today ? ' style="background:#f0fdf4"' : ''}>
-        <td style="white-space:nowrap${p.total ? ';font-weight:600' : ';color:#9ca3af'}">${incomeLabel(p, by)}${p.start === d.today ? ' <span class="badge-paid">today</span>' : ''}</td>
-        <td style="text-align:right;font-weight:700${p.total && p.total === best ? ';color:#15803d' : ''}">${p.total ? fmt(p.total) : '—'}</td>
-        <td style="text-align:right;color:#b91c1c">${p.spent ? fmt(p.spent) : '—'}</td>
-        <td style="text-align:right;font-weight:600">${p.total || p.spent ? bal(p.balance) : '—'}</td>
-        <td style="text-align:right">${p.count || '—'}</td>
-        <td style="text-align:right">${p.cash ? fmt(p.cash) : '—'}</td>
-        <td style="text-align:right">${p.bank ? fmt(p.bank) : '—'}</td></tr>`).join('')
-      + `<tr class="debtor-class-header"><td>Total</td><td style="text-align:right">${fmt(d.total.total)}</td><td style="text-align:right">${fmt(d.total.spent)}</td><td style="text-align:right">${bal(d.total.balance)}</td><td style="text-align:right">${d.total.count}</td><td style="text-align:right">${fmt(d.total.cash)}</td><td style="text-align:right">${fmt(d.total.bank)}</td></tr>`;
-  }
-  document.getElementById('incomeBy').addEventListener('change', loadIncome);
-  ['incomeFrom', 'incomeTo'].forEach(id => document.getElementById(id).addEventListener('change', loadIncome));
-  document.getElementById('printIncome').addEventListener('click', async () => {
-    if (!incomeData) return;
-    const win = window.RCA_PRINT.prepare();
-    if (!win) return;
-    window.RCA_PRINT.income({ session: await getSessionLabel(), data: incomeData, win });
-  });
-  loadIncome();
 
   /* ── Who Has Paid: every pupil's status per class, from /payments/paid ── */
   const paidClassSel = document.getElementById('paidClass');

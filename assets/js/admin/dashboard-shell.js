@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // settings) is for the ICT Admin and the accountant only — the Head
   // Teacher and teachers are sent to the dashboard. Parents keep their own
   // receipts. The server refuses these requests as well.
-  const MONEY_PAGE = /\/(fees|payments|finance-reports|payment-settings|receipts|payment-evidence|expenses|bank-payments)\.html$/;
+  const MONEY_PAGE = /\/(fees|payments|finance-reports|payment-settings|receipts|payment-evidence|expenses|bank-payments|daily-account)\.html$/;
   if (MONEY_PAGE.test(window.location.pathname)
       && !userRoles.some(r => r === 'ict_admin' || r === 'accountant')
       && !(/\/receipts\.html$/.test(window.location.pathname) && userRoles.includes('parent'))) {
@@ -237,6 +237,18 @@ document.addEventListener('DOMContentLoaded', () => {
     a.setAttribute('data-roles', 'ict_admin,accountant');
     a.innerHTML = '<i class="icon">&#9675;</i> Bank Payments';
     pay.insertAdjacentElement('afterend', a);
+  });
+  // "Daily Account" (money in and out each day, printed account) under
+  // Finance Reports — ICT Admin and the accountant only.
+  document.querySelectorAll('.sidebar-link[href="finance-reports.html"]').forEach(fr => {
+    if (fr.parentNode.querySelector('.sidebar-link[href="daily-account.html"]')) return;
+    const here = /daily-account\.html$/.test(location.pathname);
+    const a = document.createElement('a');
+    a.href = 'daily-account.html';
+    a.className = 'sidebar-link' + (here ? ' active' : '');
+    a.setAttribute('data-roles', 'ict_admin,accountant');
+    a.innerHTML = '<i class="icon">&#9675;</i> Daily Account';
+    fr.insertAdjacentElement('afterend', a);
   });
   // "Expenses" (money spent from the school account) under Finance
   // Reports — ICT Admin and the accountant only (money rule).

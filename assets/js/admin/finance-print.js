@@ -567,34 +567,87 @@
       </div>`, win);
   }
 
-  /* ================= MONEY RECEIVED (each day / week) ================= */
-  function income({ session, data, win }) {
-    const byWeek = data.by === 'week';
-    const when = p => byWeek ? `${dateStr(p.start)} – ${dateStr(p.end)}` : new Date(p.start + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-    const title = 'Money In & Out ' + (byWeek ? 'Each Week' : 'Each Day');
-    const signed = n => (n < 0 ? '−' : '') + money(Math.abs(n));
-    open(title, `
-      <div class="sheet">
+  /* ================= DAILY / WEEKLY ACCOUNT ================= */
+  // { from, to, opening, closing, days, payments, expenses, preparedBy, seal:{stamp,image}, win }
+  function account({ from, to, opening, closing, days, payments, expenses, preparedBy, seal, win }) {
+    payments = payments || []; expenses = expenses || []; days = days || []; seal = seal || {};
+    const one = from === to;
+    const mon = d => { const t = new Date(d + 'T00:00:00Z'); return new Date(t.getTime() - ((t.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); };
+    const week = !one && from === mon(from) && new Date(to + 'T00:00:00Z') - new Date(from + 'T00:00:00Z') <= 6 * 864e5;
+    const title = one ? 'Daily Account' : week ? 'Weekly Account' : 'Account Statement';
+    const long = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const short = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+    const period = one ? long(from) : `${dateStr(from)} – ${dateStr(to)}`;
+    const now = new Date();
+    const printed = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const signedN = n => (n < 0 ? '−₦' : '₦') + money(Math.abs(n));
+    const sum = l => l.reduce((s, x) => s + Number(x.amount), 0);
+    const inn = sum(payments), out = sum(expenses);
+    const groupBy = (l, k) => Object.entries(l.reduce((o, x) => { o[x[k]] = (o[x[k]] || 0) + Number(x.amount); return o; }, {})).sort((a, b) => b[1] - a[1]);
+    const miniTable = (name, rows) => `<div class="box"><div class="box-title">${name}</div><table class="mini"><tbody>
+      ${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r">${naira(v)}</td></tr>`).join('') || '<tr><td colspan="2">—</td></tr>'}</tbody></table></div>`;
+
+    let run = opening;
+    const dayRows = days.map(d => { const b = run; run = b + d.in - d.out; return { ...d, b, e: run }; });
+    const date = one ? '' : '<th>Date</th>';
+
+    open(`${title} — ${period}`, `
+      <style>
+        .acct h2 { margin:14px 0 4px; font-size:13px; color:var(--navy); text-transform:uppercase; letter-spacing:.04em; }
+        .acct .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }
+        .acct .sum { margin-top:12px; border:1.5px solid var(--navy); border-radius:6px; padding:9px 12px; font-size:12.5px; text-align:center; background:var(--soft); }
+        .acct .signs { margin-top:16px; display:grid; grid-template-columns:1fr 1.3fr 1fr; gap:14px; align-items:end; page-break-inside:avoid; }
+        .acct .sg { font-size:11px; }
+        .acct .sg .ln { border-top:1.5px solid var(--ink); padding-top:4px; font-weight:700; }
+        .acct .sg span { display:block; color:var(--muted); font-weight:400; }
+        .acct .seal { position:relative; width:210px; height:140px; margin:0 auto 4px; }
+        .acct .seal img { position:absolute; object-fit:contain; }
+        .acct .seal .st { inset:0; width:100%; height:100%; }
+        .acct .seal .sig { left:40%; width:40%; top:22%; height:27%; }
+        .acct .seal .dt { position:absolute; left:43%; width:36%; top:48%; text-align:center; white-space:nowrap; font-family:'Segoe Script','Brush Script MT',cursive; font-size:11px; font-weight:700; color:#1e28be; transform:rotate(-3deg); }
+      </style>
+      <div class="sheet acct">
         ${header()}
-        ${banner(title, `From ${dateStr(data.from)} to ${dateStr(data.to)}`)}
-        <div class="meta"><div>${icon('cal', 22)}<div><small>Academic Session</small><b>${esc(session || '—')}</b></div></div><div>${icon('cal', 22)}<div><small>Period</small><b>${dateStr(data.from)} – ${dateStr(data.to)}</b></div></div><div>${icon('print', 22)}<div><small>Date Printed</small><b>${today()}</b></div></div></div>
-        <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
-          ${kpi('k-green', 'coins', 'Total Received', naira(data.total.total))}
-          ${kpi('k-red', 'alert', 'Total Spent', naira(data.total.spent))}
-          ${kpi(data.total.balance < 0 ? 'k-red' : 'k-blue', 'check', 'Balance (In − Out)', (data.total.balance < 0 ? '−₦' : '₦') + money(Math.abs(data.total.balance)))}
+        ${banner(title, period)}
+        <div class="meta"><div>${icon('cal', 22)}<div><small>${one ? 'Date' : 'Period'}</small><b>${esc(period)}</b></div></div>
+          <div>${icon('user', 22)}<div><small>Prepared by</small><b>${esc(preparedBy || '—')}</b></div></div>
+          <div>${icon('print', 22)}<div><small>Printed</small><b>${esc(printed)}</b></div></div></div>
+        <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+          ${kpi('k-blue', 'coins', 'Balance Brought Forward', signedN(opening))}
+          ${kpi('k-green', 'check', `Money In (${payments.length})`, naira(inn))}
+          ${kpi('k-amber', 'alert', `Money Out (${expenses.length})`, naira(out))}
+          ${kpi(closing < 0 ? 'k-red' : 'k-blue', 'coins', 'Balance Carried Forward', signedN(closing))}
         </div>
-        <table class="grid">
-          <thead><tr><th>S/N</th><th class="l">${byWeek ? 'Week' : 'Day'}</th><th class="r">School Fees (₦)</th><th class="r">Result Access Fee (₦)</th><th class="r">Cash In (₦)</th><th class="r">Bank In (₦)</th><th class="r">Received (₦)</th><th class="r">Spent (₦)</th><th class="r">Balance (₦)</th></tr></thead>
-          <tbody>
-            ${data.periods.map((p, i) => `<tr><td>${i + 1}</td><td class="l">${esc(when(p))}</td><td class="r">${money(p.school_fees)}</td><td class="r">${money(p.ict_fee)}</td><td class="r">${money(p.cash)}</td><td class="r">${money(p.bank)}</td><td class="r"><b>${money(p.total)}</b></td><td class="r">${money(p.spent)}</td><td class="r"><b>${signed(p.balance)}</b></td></tr>`).join('')}
-            <tr class="total"><td></td><td class="l"><b>Total</b></td><td class="r"><b>${money(data.total.school_fees)}</b></td><td class="r"><b>${money(data.total.ict_fee)}</b></td><td class="r"><b>${money(data.total.cash)}</b></td><td class="r"><b>${money(data.total.bank)}</b></td><td class="r"><b>${money(data.total.total)}</b></td><td class="r"><b>${money(data.total.spent)}</b></td><td class="r"><b>${signed(data.total.balance)}</b></td></tr>
-          </tbody>
-        </table>
+
+        <h2>A. Money Received</h2>
+        <table class="grid"><thead><tr><th>S/N</th>${date}<th class="l">Student</th><th>Adm. No.</th><th>Class</th><th>Payment For</th><th>Paid By</th><th>Ref.</th><th class="r">Amount (₦)</th></tr></thead>
+          <tbody>${payments.map((p, i) => `<tr><td>${i + 1}</td>${one ? '' : `<td>${short(p.date)}</td>`}<td class="l">${esc(p.full_name)}</td><td>${esc(p.admission_no)}</td><td>${esc(p.class_name)}</td><td>${esc(p.purpose)}</td><td>${esc(p.method)}</td><td>${esc(p.reference)}</td><td class="r">${money(p.amount)}</td></tr>`).join('')
+            || `<tr><td colspan="${one ? 8 : 9}" class="empty">No money received.</td></tr>`}
+            <tr class="total"><td colspan="${one ? 7 : 8}" class="r"><b>Total received</b></td><td class="r"><b>${money(inn)}</b></td></tr></tbody></table>
+        ${payments.length ? `<div class="two">${miniTable('By purpose', groupBy(payments, 'purpose'))}${miniTable('By method of payment', groupBy(payments, 'method'))}</div>` : ''}
+
+        <h2>B. Money Spent</h2>
+        <table class="grid"><thead><tr><th>S/N</th>${date}<th>Type</th><th class="l">Details</th><th>Paid To</th><th>Account / How Paid</th><th class="r">Amount (₦)</th></tr></thead>
+          <tbody>${expenses.map((e, i) => `<tr><td>${i + 1}</td>${one ? '' : `<td>${short(e.date)}</td>`}<td>${esc(e.type)}</td><td class="l">${esc(e.details)}</td><td>${esc(e.paid_to)}</td><td>${esc(e.account)}</td><td class="r">${money(e.amount)}</td></tr>`).join('')
+            || `<tr><td colspan="${one ? 6 : 7}" class="empty">No money spent.</td></tr>`}
+            <tr class="total"><td colspan="${one ? 5 : 6}" class="r"><b>Total spent</b></td><td class="r"><b>${money(out)}</b></td></tr></tbody></table>
+        ${expenses.length ? `<div class="two">${miniTable('By type', groupBy(expenses, 'type'))}<div></div></div>` : ''}
+
+        ${one ? '' : `<h2>C. Day by Day</h2>
+        <table class="grid"><thead><tr><th class="l">Date</th><th class="r">Brought Forward (₦)</th><th class="r">Money In (₦)</th><th class="r">Money Out (₦)</th><th class="r">Balance (₦)</th></tr></thead>
+          <tbody>${dayRows.map(d => `<tr><td class="l">${new Date(d.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}</td><td class="r">${signedN(d.b).replace('₦', '')}</td><td class="r">${money(d.in)}</td><td class="r">${money(d.out)}</td><td class="r"><b>${signedN(d.e).replace('₦', '')}</b></td></tr>`).join('')}</tbody></table>`}
+
+        <div class="sum">Balance brought forward <b>${signedN(opening)}</b> + money received <b>${naira(inn)}</b> − money spent <b>${naira(out)}</b> = balance carried forward <b>${signedN(closing)}</b></div>
+        <p class="note">Money received is every payment recorded on the school website for these dates (cancelled payments are left out). Money spent is every entry on the website's Expenses page for these dates. The balance starts from zero on the first day the website has records.</p>
         <div class="grow"></div>
-        <div class="lower"><div></div>${signBlock('Finance Department')}</div>
+        <div class="signs">
+          <div class="sg"><div style="height:34px"></div><div class="ln">Prepared by<span>${esc(preparedBy || '')}</span></div></div>
+          <div class="sg">${seal.stamp ? `<div class="seal"><img class="st" src="${seal.stamp}" alt="School stamp">${seal.image ? `<img class="sig" src="${seal.image}" alt="Head Teacher's signature">` : ''}<span class="dt">${now.toLocaleDateString('en-GB')}</span></div>` : '<div style="height:34px"></div>'}<div class="ln">Checked by<span>Head Teacher</span></div></div>
+          <div class="sg"><div style="height:34px"></div><div class="ln">Approved by<span>Proprietor</span></div></div>
+        </div>
         ${footer()}
       </div>`, win);
   }
 
-  window.RCA_PRINT = { prepare, outstanding, paid, statement, newPupils, termSummary, income };
+  window.RCA_PRINT = { prepare, outstanding, paid, statement, newPupils, termSummary, account };
 })();
