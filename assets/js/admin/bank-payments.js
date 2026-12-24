@@ -29,8 +29,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let tab = 'new', search = '', data = null, pupils = [], loads = 0;
 
   main.innerHTML = `
-    <p class="ex-intro">Money that <strong>entered</strong> the school's bank account. Upload the bank statement, then match each payment to a pupil.
+    <p class="ex-intro">Money that <strong>entered</strong> the school's bank account, from the bank's email alerts or an uploaded statement. Payments that clearly match what you recorded are matched automatically; check the rest.
       Nothing is recorded until you press <strong>Confirm</strong>. Only the ICT Administrator and the accountant can see this page.</p>
+    <div id="bpAuto" class="ex-card bp-auto"></div>
     <div class="finance-toolbar ex-toolbar">
       <div class="form-group" style="margin:0"><label for="bpTerm">Term</label>
         <select id="bpTerm" class="form-control">${termOptions(term)}</select></div>
@@ -162,9 +163,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function txHtml(t) {
     return `<div class="bp-tx ${t.status}" data-id="${t.id}">
-      <div class="bp-top"><span class="bp-amt">${naira(t.amount)}</span><span class="bp-date">${day(t.tx_date)}</span></div>
+      <div class="bp-top"><span class="bp-amt">${naira(t.amount)}</span><span class="bp-date">${day(t.tx_date)}${t.source === 'Email alert' ? ' · email alert' : ''}</span></div>
       <p class="bp-desc">${esc(t.description)}</p>${t.reference ? `<div class="bp-small">Ref: ${esc(t.reference)}</div>` : ''}
-      ${t.payments.length ? `<div class="bp-done">${t.payments.map(p => `<div><span>✔ <strong>${esc(p.full_name || p.admission_no)}</strong> (${esc(p.class_name || '')}): ${feeName(p.fee_type)} ${naira(p.amount)}${p.term && p.term !== term ? ', ' + TERMS[p.term] : ''}</span>
+      ${t.payments.length ? `<div class="bp-done">${t.payments.map(p => `<div><span>✔ <strong>${esc(p.full_name || p.admission_no)}</strong> (${esc(p.class_name || '')}): ${feeName(p.fee_type)} ${naira(p.amount)}${p.term && p.term !== term ? ', ' + TERMS[p.term] : ''}${p.linked_by_name === 'Automatic' ? ' <span class="bp-auto-tag">matched automatically</span>' : ''}</span>
         <button type="button" class="bp-link" data-do="unlink" data-pay="${p.payment_id}">Wrong match?</button></div>`).join('')}</div>` : ''}
       ${t.status === 'part' ? `<div class="bp-small" style="color:#b45309;font-weight:700">${naira(t.left)} of this money is still to be matched.</div>` : ''}
       ${t.status === 'ignored' ? `<div class="bp-small">Marked as: ${esc(t.ignore_reason)}</div><div class="bp-actions"><button class="btn btn-sm btn-outline" type="button" data-do="restore">Put back</button></div>` : ''}
@@ -428,6 +429,90 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  /* ---------- automatic alerts from the school Gmail ---------- */
+  const isIct = roles.includes('ict_admin');
+  async function loadConnection() {
+    const box = $('bpAuto');
+    let c;
+    try { c = await api('/connection'); } catch (e) { box.hidden = true; return; }
+    box.hidden = false;
+    const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 2 ? 'just now' : m < 60 ? m + ' minutes ago' : m < 1440 ? Math.round(m / 60) + ' hours ago' : 'on ' + day(d); };
+    const live = c.last_contact && Date.now() - new Date(c.last_contact) < 3 * 3600e3;
+    box.innerHTML = `<div class="bp-auto-row"><span class="bp-dot ${live ? 'on' : c.last_contact ? 'late' : ''}" aria-hidden="true"></span>
+      <div style="flex:1;min-width:200px"><strong>Automatic bank alerts: ${live ? 'working' : c.last_contact ? 'stopped' : 'not set up yet'}</strong><br>
+      <span class="bp-small">${c.last_contact
+        ? `School Gmail last checked ${ago(c.last_contact)}. ${plural(c.alerts, 'payment')} brought in from alerts so far.${live ? '' : ' Ask the ICT Administrator to press Set up again.'}`
+        : 'Once set up, money from the Union Bank alerts in the school Gmail comes here by itself and is matched to the payments you record. You only check what does not match.'}</span></div>
+      ${isIct ? `<button class="btn btn-sm ${c.key_made ? 'btn-outline' : 'btn-primary'}" type="button" id="bpSetup">${c.key_made ? 'Set up again' : 'Set up'}</button>` : ''}</div>`;
+    if (isIct) $('bpSetup').onclick = () => openSetup(c.key_made);
+  }
+
+  async function openSetup(again) {
+    if (again && !confirm('This makes a new key. The script now in the school Gmail stops working until you paste the new script there.\n\nContinue?')) return;
+    let key;
+    try { ({ key } = await api('/key', {})); } catch (err) { alert(err.message); return; }
+    const url = new URL(window.RCA_CONFIG.API_URL + '/bank-alerts', location.href).href;
+    const script = `// Royal Crystal Academy: sends Union Bank alerts from this Gmail to the school website.
+// Keep it private: the key below lets it add bank money to the website.
+var RCA_URL = ${JSON.stringify(url)};
+var RCA_KEY = ${JSON.stringify(key)};
+
+function setUp() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('checkBankAlerts').timeBased().everyMinutes(10).create();
+  rcaSend_(30);   // the first time, bring in the last 30 days
+}
+
+function checkBankAlerts() { rcaSend_(2); }
+
+function rcaSend_(days) {
+  var since = new Date(Date.now() - days * 864e5), alerts = [];
+  GmailApp.search('from:(unionbankng.com OR "union bank") newer_than:' + days + 'd', 0, 300).forEach(function (th) {
+    th.getMessages().forEach(function (m) { if (m.getDate() > since) alerts.push({ id: m.getId(), body: rcaText_(m) }); });
+  });
+  for (var i = 0; i === 0 || i < alerts.length; i += 100) {
+    var r = UrlFetchApp.fetch(RCA_URL, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'X-RCA-Key': RCA_KEY }, payload: JSON.stringify({ alerts: alerts.slice(i, i + 100) }) });
+    Logger.log(r.getResponseCode() + ' ' + r.getContentText());
+    if (r.getResponseCode() !== 200) throw new Error('The school website said: ' + r.getContentText());
+  }
+}
+
+// Only the transaction part of the email is sent, and the account balance is removed.
+function rcaText_(m) {
+  var t = m.getPlainBody() || '', a = t.search(/Transaction Details|Transaction Type/i), e;
+  if (a > 0) t = t.slice(a);
+  e = t.search(/For enquiries/i);
+  if (e > 0) t = t.slice(0, e);
+  return t.replace(/Balance[\\s:]*(NGN|₦|N)?\\s*-?[\\d,]+(\\.\\d+)?/gi, 'Balance removed').slice(0, 3000);
+}
+`;
+    const m = modal('Set up automatic bank alerts', `<h3>Set up automatic bank alerts</h3>
+      <p class="bp-small" style="margin:0 0 10px">Do this once, on a computer. It takes about 5 minutes. Nobody needs the Gmail password; you just sign in yourself.</p>
+      <ol class="bp-steps">
+        <li>Sign in to the <strong>school Gmail</strong>, the one the Union Bank alerts come to.</li>
+        <li>In the same browser, open <strong>script.google.com</strong> and press <strong>New project</strong>.</li>
+        <li>Delete what is in the box, then press <strong>Copy script</strong> below and paste it there.</li>
+        <li>Press the <strong>Save</strong> icon. At the top, choose <strong>setUp</strong>, then press <strong>Run</strong>.</li>
+        <li>Google asks for permission: press <strong>Review permissions</strong>, choose the school Gmail, then <strong>Advanced</strong> → <strong>Go to … (unsafe)</strong> → <strong>Allow</strong>. It says "unsafe" only because the school wrote the script itself.</li>
+        <li>Come back here and refresh this page. It should say <strong>working</strong>.</li>
+      </ol>
+      <textarea class="form-control" data-script rows="6" readonly aria-label="Script" style="font-family:monospace;font-size:0.72rem"></textarea>
+      <p class="bp-small" style="margin:6px 0 0">This key is shown only now. If you lose it, press Set up again for a new one.</p>`, 'Done');
+    const box = m.querySelector('[data-script]');
+    box.value = script;
+    const copy = document.createElement('button');
+    copy.type = 'button'; copy.className = 'btn btn-outline'; copy.textContent = 'Copy script';
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(script); } catch (e) { box.select(); document.execCommand('copy'); }
+      copy.textContent = 'Copied ✔';
+    };
+    m.querySelector('.bp-foot').prepend(copy);
+    m.querySelector('[data-close]').remove();
+    m.querySelector('[data-save]').onclick = () => { m.close(); loadConnection(); };
+    loadConnection();
+  }
+
   function openTerm(t) { term = t; $('bpTerm').value = t; tab = 'new'; return load(); }
   $('bpUpload').onclick = openUpload;
   $('bpManual').onclick = openManual;
@@ -437,4 +522,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Just before a new term, open on the term that is about to start.
   window.RCA_API.call('/public/ict-fee').then(d => (TERMS[d.apply_term] ? d.apply_term : term), () => term).then(openTerm);
+  loadConnection();
 });

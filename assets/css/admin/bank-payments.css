@@ -40,6 +40,13 @@
 .bp-results button:hover, .bp-results button:focus-visible { background: #fdf0f2; }
 .bp-sum { display: flex; justify-content: space-between; border-top: 1px solid #e5e7eb; padding-top: 10px; font-size: 0.88rem; }
 .bp-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.bp-auto-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 0.88rem; }
+.bp-dot { width: 12px; height: 12px; border-radius: 50%; background: #9ca3af; flex: none; }
+.bp-dot.on { background: #16a34a; box-shadow: 0 0 0 4px #dcfce7; }
+.bp-dot.late { background: #dc2626; box-shadow: 0 0 0 4px #fee2e2; }
+.bp-auto-tag { display: inline-block; background: #dcfce7; color: #166534; border-radius: 999px; padding: 1px 8px; font-size: 0.7rem; font-weight: 700; }
+.bp-steps { margin: 0 0 12px; padding-left: 20px; font-size: 0.84rem; line-height: 1.55; color: #374151; }
+.bp-steps li { margin-bottom: 4px; }
 @media (max-width: 560px) {
   .bp-stats.ex-stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .bp-stats .finance-stat-card { padding: 10px 8px; min-width: 0; }
