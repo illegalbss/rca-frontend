@@ -149,6 +149,7 @@
       <div id="receiptPrintSection" style="display:none">
         <div class="receipt-print-btn no-print" style="margin-bottom:var(--space-md);display:flex;flex-wrap:wrap;gap:var(--space-md)">
           <button id="printReceiptBtn" class="btn btn-primary">&#128424; Print Receipt</button>
+          <button id="printTillBtn" class="btn btn-outline">&#129534; Print small receipt (till)</button>
           <button id="backToListBtn" class="btn btn-outline">&#8592; Back to List</button>
         </div>
         <div class="receipt-wrap">
@@ -291,6 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
       `<span class="receipt-seal-date">${dateText}</span>`;
   }
   let receiptReady = Promise.resolve();
+  let shownPayment = null;
 
   /* ---- Build and display a single printable receipt, by row id ---- */
   window.showReceiptById = function(id) {
@@ -398,6 +400,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('receiptListSection').style.display  = 'none';
     document.getElementById('receiptPrintSection').style.display = 'block';
 
+    shownPayment = payment;
     receiptReady = (window.RCA_reportSeal ? window.RCA_reportSeal() : Promise.resolve({}))
       .then(seal => {
         const box = document.getElementById('receiptSeal');
@@ -414,6 +417,118 @@ document.addEventListener('DOMContentLoaded', () => {
     window.print();
   }
   document.getElementById('printReceiptBtn').addEventListener('click', printReceipt);
+
+  /* ---- Small 80mm till receipt, printed through a hidden frame ----
+     Black only, typewriter letters, like a shop till slip. */
+  async function printTill() {
+    const p = shownPayment;
+    if (!p) return;
+    const btn = document.getElementById('printTillBtn');
+    btn.disabled = true;
+    try {
+      const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const n2 = v => Number(v || 0).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const method   = String(p.payment_method || '').trim() || 'Not stated';
+      const feeName  = p.fee_type === 'ict_fee' ? 'Result Access Fee' : 'School Fees';
+      const termText = (TERM_LABELS[p.term] || p.term || '') + (p.session ? ' ' + p.session : '');
+      const words    = numberToWords(p.amount).replace(/ Only$/, '') + ' Naira Only';
+
+      // The seal (stamp + Head Teacher's signature) and the balance still
+      // owed. If the balance can't be worked out, it is simply left off.
+      const [seal, owed] = await Promise.all([
+        window.RCA_reportSeal ? window.RCA_reportSeal() : Promise.resolve({}),
+        (async () => {
+          if (p.voided || !p.admission_no || !p.term) return null;
+          try {
+            const q = new URLSearchParams({ admission_no: p.admission_no, term: p.term });
+            const d = await window.RCA_API.call('/payments/lookup?' + q);
+            if (!d || typeof d.balance !== 'number' || (p.session && d.session && d.session !== p.session)) return null;
+            return d.balance;
+          } catch (e) { return null; }
+        })()
+      ]);
+
+      const row = (l, r) => `<div class="r"><span>${l}</span><span>${r}</span></div>`;
+      const stamp = seal && seal.stamp ? `
+        <div class="seal">
+          <img class="seal-img" src="${seal.stamp}" alt="">
+          ${seal.image ? `<img class="seal-sig" src="${seal.image}" alt="">` : ''}
+          <span class="seal-date">${esc(shortDate(p.payment_date))}</span>
+        </div>` : '';
+
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Receipt ${esc(p.reference || '')}</title>
+<style>
+  @page { size: 80mm auto; margin: 0; }
+  * { box-sizing: border-box; color: #000 !important; }
+  html, body { margin: 0; background: #fff; }
+  body { width: 80mm; padding: 4mm 4mm 6mm; font: 12px/1.35 'Courier New', Courier, monospace; }
+  .c { text-align: center; }
+  .logo { display: block; width: 18mm; height: 18mm; margin: 0 auto 1mm; object-fit: contain; filter: grayscale(1) contrast(1.4); }
+  .name { font-size: 15px; font-weight: 700; letter-spacing: .5px; }
+  .small { font-size: 10.5px; }
+  .hr { border-top: 1px dashed #000; margin: 2mm 0; }
+  .title { font-weight: 700; font-size: 13px; letter-spacing: 1px; margin-top: 1mm; }
+  .no { display: inline-block; border: 1.5px solid #000; padding: 1mm 3mm; margin: 1mm 0; font-weight: 700; }
+  .r { display: flex; justify-content: space-between; gap: 3mm; }
+  .r span:last-child { text-align: right; }
+  .head { font-weight: 700; border-bottom: 1px solid #000; padding-bottom: .5mm; margin-bottom: .5mm; }
+  .big { font-weight: 700; font-size: 13.5px; }
+  .words { font-style: italic; }
+  .sign { margin-top: 7mm; border-top: 1px solid #000; width: 60%; padding-top: .5mm; font-size: 10.5px; }
+  .seal { position: relative; width: 44mm; height: 29mm; margin: 2mm auto 0; filter: grayscale(1) brightness(.55) contrast(2.2); }
+  .seal-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .seal-sig { position: absolute; left: 40%; width: 40%; top: 22%; height: 27%; object-fit: contain; }
+  .seal-date { position: absolute; left: 43%; width: 36%; top: 48%; text-align: center; white-space: nowrap; font: 700 8px 'Courier New', monospace; transform: rotate(-3deg); }
+</style></head><body>
+  <img class="logo" src="${LOGO_URL}" alt="">
+  <div class="c name">ROYAL CRYSTAL ACADEMY</div>
+  <div class="c small">${SCHOOL.tagline}<br>${SCHOOL.address}<br>Tel: ${SCHOOL.phones}<br>${SCHOOL.website}</div>
+  <div class="hr"></div>
+  <div class="c title">OFFICIAL RECEIPT</div>
+  <div class="c"><span class="no">${esc(p.reference || '—')}</span></div>
+  ${row('Date:', esc(shortDate(p.payment_date)))}
+  <div class="hr"></div>
+  ${row('Pupil:', esc(p.full_name))}
+  ${row('Adm No:', esc(p.admission_no))}
+  ${row('Class:', esc(p.class_name))}
+  ${row('Term:', esc(termText))}
+  <div class="hr"></div>
+  <div class="r head"><span>ITEM</span><span>AMOUNT (₦)</span></div>
+  ${row(esc(feeName), n2(p.amount))}
+  <div class="hr"></div>
+  <div class="r big"><span>TOTAL</span><span>₦${n2(p.amount)}</span></div>
+  ${row('Method:', esc(method))}
+  <div class="r big"><span>AMOUNT PAID</span><span>(₦${n2(p.amount)})</span></div>
+  ${owed === null ? '' : row(owed > 0 ? 'Balance owed:' : 'Balance:', owed > 0 ? "₦" + n2(owed) : "₦0.00 (fully paid)")}
+  <div class="hr"></div>
+  <div class="small">Amount in words:</div>
+  <div class="words">${esc(words)}</div>
+  ${p.recorded_by_name ? `<div class="small" style="margin-top:1.5mm">Received by: ${esc(p.recorded_by_name)}</div>` : ''}
+  <div class="sign">Cashier's signature</div>
+  ${stamp}
+  <div class="hr"></div>
+  <div class="c big">Thank you</div>
+  <div class="c small">Please keep this receipt safe.</div>
+</body></html>`;
+
+      // One hidden frame, replaced each time.
+      document.getElementById('tillFrame')?.remove();
+      const frame = document.createElement('iframe');
+      frame.id = 'tillFrame';
+      frame.setAttribute('aria-hidden', 'true');
+      frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+      document.body.appendChild(frame);
+      const doc = frame.contentDocument;
+      doc.open(); doc.write(html); doc.close();
+      await imagesReady(doc.body);
+      frame.dataset.printed = '1';
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+    } finally {
+      btn.disabled = false;
+    }
+  }
+  document.getElementById('printTillBtn').addEventListener('click', printTill);
 
   /* ---- Void a payment record (soft-delete — keeps financial history) ---- */
   window.deletePayment = async function(id) {
