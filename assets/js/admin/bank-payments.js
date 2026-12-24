@@ -434,7 +434,8 @@ document.addEventListener('DOMContentLoaded', () => {
   async function loadConnection() {
     const box = $('bpAuto');
     let c;
-    try { c = await api('/connection'); } catch (e) { box.hidden = true; return; }
+    try { c = await api('/connection'); }
+    catch (e) { box.innerHTML = `<div class="bp-auto-row"><span class="bp-dot late" aria-hidden="true"></span><span><strong>Automatic bank alerts:</strong> could not check (${esc(e.status || '')} ${esc(e.message)}). Refresh the page.</span></div>`; return; }
     box.hidden = false;
     const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 2 ? 'just now' : m < 60 ? m + ' minutes ago' : m < 1440 ? Math.round(m / 60) + ' hours ago' : 'on ' + day(d); };
     const live = c.last_contact && Date.now() - new Date(c.last_contact) < 3 * 3600e3;
