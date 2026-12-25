@@ -92,3 +92,28 @@
   .rca-look table.rca-cards tbody td > div, .rca-look table.rca-cards tbody td > small { text-align: right; }
   .rca-look table.rca-cards tbody td .row-actions, .rca-look table.rca-cards tbody td [class*="actions"] { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 }
+
+/* ---- Results pages (Score Entry, Class Review, Class Results, Approvals, Report Cards) ---- */
+.rca-look .data-notice { border-radius: 14px; border: 1px solid rgba(232, 176, 42, 0.45); border-left: 4px solid #E8B02A; background: #fffaf0; font-size: 0.86rem; line-height: 1.55; }
+.rca-look .cr-intro { background: #fffaf0; border: 1px solid rgba(232, 176, 42, 0.45); border-left: 4px solid #E8B02A; border-radius: 14px; padding: 10px 14px; font-size: 0.86rem; color: #475569; }
+.rca-look .approval-banner:not(:empty) { border-radius: 14px; }
+.rca-look .score-toolbar, .rca-look .cr-toolbar, .rca-look .picker-toolbar, .rca-look .term-filter {
+  background: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(15, 23, 42, 0.05); border-top: 3px solid #E8B02A; align-items: flex-end; gap: 12px;
+}
+.rca-look .score-toolbar .form-group, .rca-look .cr-toolbar .form-group, .rca-look .picker-toolbar .form-group { margin-bottom: 0; }
+.rca-look .term-filter { display: inline-flex; align-items: center; margin-bottom: 14px; }
+.rca-look .term-filter label { font-weight: 700; color: var(--color-primary, #6B0F1A); }
+.rca-look .approval-card, .rca-look .cr-sheet-card, .rca-look .pupil-list-card, .rca-look .review-panel-card { border-radius: 16px; position: relative; overflow: hidden; }
+.rca-look .approval-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, #E8B02A, var(--color-primary, #6B0F1A)); }
+.rca-look .approval-card-meta { color: #64748b; }
+@media screen and (max-width: 600px) {
+  .rca-look .score-toolbar, .rca-look .cr-toolbar, .rca-look .picker-toolbar { padding: 12px; gap: 10px; align-items: stretch; }
+  .rca-look .score-toolbar .form-group, .rca-look .cr-toolbar .form-group, .rca-look .picker-toolbar .form-group { margin: 0 !important; }
+  .rca-look .data-notice, .rca-look .cr-intro { font-size: 0.8rem; padding: 10px 12px; }
+  .rca-look .term-filter { display: flex; }
+  .rca-look .review-panel-card { min-height: 0 !important; }
+  .rca-look .review-empty-state { padding: 24px 8px; }
+  .rca-look .approval-stats, .rca-look .score-summary { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; overflow: visible !important; }
+  .rca-look .approval-stats > *, .rca-look .score-summary > * { min-width: 0 !important; width: auto !important; }
+}

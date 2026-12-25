@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="approval-card-header">
           <div>
             <h3>${record.class_name}</h3>
-            <p class="approval-card-meta">${record.pupil_count} pupils &middot; ${termLabel(term)}</p>
+            <p class="approval-card-meta">${record.pupil_count} ${Number(record.pupil_count) === 1 ? "pupil" : "pupils"} &middot; ${termLabel(term)}</p>
           </div>
           <span class="badge-status tone-${info.tone}">${info.label}</span>
         </div>
