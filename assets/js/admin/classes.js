@@ -8,6 +8,9 @@
    a real database JOIN.
 */
 
+function cEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const C_ROLES = { ict_admin: 'ICT Administrator', head_teacher: 'Head Teacher', class_teacher: 'Form Teacher', subject_teacher: 'Subject Teacher', accountant: 'Accountant', proprietor: 'School Proprietor' };
+
 document.addEventListener('DOMContentLoaded', async () => {
 
   const allStudents = await window.RCA_API.getStudents();
@@ -142,16 +145,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const teacherRowHtml = data.classTeacher
         ? `<div class="class-mgmt-card-teacher">
-             <div class="mini-avatar">${getInitials(data.classTeacher.full_name)}</div>
-             <span>${data.classTeacher.full_name}</span>
+             <div class="mini-avatar">${cEsc(getInitials(data.classTeacher.full_name))}</div>
+             <span>${cEsc(data.classTeacher.full_name)}</span>
            </div>`
         : `<div class="class-mgmt-card-teacher">
              <span class="no-teacher-text">No teacher assigned</span>
            </div>`;
 
       card.innerHTML = `
-        <span class="class-mgmt-card-name">${className}</span>
-        <span class="class-mgmt-card-count">${data.pupilCount} pupils &middot; ${data.maleCount}M / ${data.femaleCount}F</span>
+        <span class="class-mgmt-card-name">${cEsc(className)}</span>
+        <span class="class-mgmt-card-count">${data.pupilCount} ${data.pupilCount === 1 ? 'pupil' : 'pupils'} &middot; ${data.maleCount}M / ${data.femaleCount}F</span>
         ${teacherRowHtml}
       `;
 
@@ -173,7 +176,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     classDetailView.style.display = 'block';
 
     classDetailTitle.textContent = className;
-    classDetailSubtitle.textContent = `${data.pupilCount} pupils enrolled`;
+    classDetailSubtitle.textContent = `${data.pupilCount} ${data.pupilCount === 1 ? 'pupil' : 'pupils'} enrolled`;
     topbarTitle.textContent = `Classes — ${className}`;
 
     // Build the "View Pupils" link so it deep-links directly into
@@ -208,11 +211,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const t = data.classTeacher;
     classTeacherInfo.innerHTML = t ? `
       <div class="teacher-info-block">
-        <div class="teacher-info-avatar">${getInitials(t.full_name)}</div>
+        <div class="teacher-info-avatar">${cEsc(getInitials(t.full_name))}</div>
         <div>
-          <div class="teacher-info-name">${t.full_name}</div>
-          ${t.staff_id ? `<div class="teacher-info-meta">${t.staff_id}</div>` : ''}
-          <div class="teacher-info-meta">${t.phone}</div>
+          <div class="teacher-info-name">${cEsc(t.full_name)}</div>
+          ${t.staff_id ? `<div class="teacher-info-meta">Staff ID: ${cEsc(t.staff_id)}</div>` : ''}
+          <div class="teacher-info-meta">${cEsc(t.phone || 'No phone number')}</div>
         </div>
       </div>
     ` :`<p class="empty-state-text">No class teacher has been assigned to this class yet.</p>`;
@@ -243,7 +246,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           ${candidates.map(t => {
             const formOf = t.primary_role === 'class_teacher' ? t.assigned_classes[0] : '';
             const note = formOf && formOf !== data.className ? ` (now form teacher of ${formOf})` : '';
-            return `<option value="${t.id}"${t.id === current ? ' selected' : ''}>${t.full_name}${note}</option>`;
+            return `<option value="${t.id}"${t.id === current ? ' selected' : ''}>${cEsc(t.full_name)}${cEsc(note)}</option>`;
           }).join('')}
         </select>
         <button type="button" class="btn btn-primary btn-sm">Save</button>
@@ -352,8 +355,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       const teachers = data.otherStaff
         .filter(t => t.subject_codes.includes(subject.id))
         .map(t => t.full_name);
-      return `<span class="subject-chip">${subject.name}` +
-        (teachers.length ? ` <small class="subject-chip-teacher">&middot; ${teachers.join(', ')}</small>` : '') +
+      return `<span class="subject-chip">${cEsc(subject.name)}` +
+        (teachers.length ? ` <small class="subject-chip-teacher">&middot; ${cEsc(teachers.join(', '))}</small>` : '') +
         `</span>`;
     }).join('');
   }
@@ -369,10 +372,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     otherStaffList.innerHTML = data.otherStaff.map(t => `
       <div class="other-staff-row">
-        <div class="mini-avatar">${getInitials(t.full_name)}</div>
+        <div class="mini-avatar">${cEsc(getInitials(t.full_name))}</div>
         <div>
-          <div class="other-staff-name">${t.full_name} &middot; ${t.legacy_role || t.role || ''}</div>
-          <div class="other-staff-subject">${t.subjects.join(', ') || 'General'}</div>
+          <div class="other-staff-name">${cEsc(t.full_name)} &middot; ${cEsc(C_ROLES[t.legacy_role || t.role] || t.legacy_role || t.role || '')}</div>
+          <div class="other-staff-subject">${cEsc(t.subjects.join(', ') || 'General')}</div>
         </div>
       </div>
     `).join('');

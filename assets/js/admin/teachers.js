@@ -20,16 +20,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     return s ? s.name : code;
   }
 
+  const ROLE_NAMES = { ict_admin: 'ICT Administrator', head_teacher: 'Head Teacher', class_teacher: 'Form Teacher', subject_teacher: 'Subject Teacher', accountant: 'Accountant', proprietor: 'School Proprietor' };
+  function tEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
   var users = await window.RCA_API.getUsers({ status: 'all' });
   const allTeachers = (users || []).filter(function (u) { return u.primary_role !== 'parent'; }).map(function (u) {
     return {
       id: u.id,
-      staff_id: u.staff_id,
+      staff_id: u.staff_id || '',
       full_name: u.full_name,
       email: u.email,
       phone: u.phone,
       primary_role: u.primary_role,
-      legacy_role: u.job_title || u.primary_role,
+      legacy_role: u.job_title || ROLE_NAMES[u.primary_role] || u.primary_role || '',
       date_joined: u.created_at,
       assigned_classes: u.linked_classes || [],
       subjects: (u.linked_subjects || []).map(subjectLabel),
@@ -80,7 +83,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const visible = classes.slice(0, maxVisible);
     const remaining = classes.length - visible.length;
 
-    let html = visible.map(c => `<span class="class-chip">${c}</span>`).join('');
+    let html = visible.map(c => `<span class="class-chip">${tEsc(c)}</span>`).join('');
 
     if (remaining > 0) {
       html += `<span class="class-chip class-chip-more">+${remaining} more</span>`;
@@ -104,7 +107,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     let teachers = allTeachers.filter(t => {
       const matchesSearch = !searchTerm ||
         t.full_name.toLowerCase().includes(searchTerm) ||
-        t.staff_id.toLowerCase().includes(searchTerm);
+        (t.staff_id || '').toLowerCase().includes(searchTerm) ||
+        (t.legacy_role || '').toLowerCase().includes(searchTerm);
 
       const matchesRole = selectedRole === 'all' || (t.roles ? t.roles.includes(selectedRole) : t.legacy_role === selectedRole);
 
@@ -123,11 +127,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     cardsContainer.innerHTML = teachers.map(teacher => `
       <div class="card teacher-card" data-teacher-id="${teacher.id}">
-        <div class="teacher-card-avatar">${getInitials(teacher.full_name)}</div>
+        <div class="teacher-card-avatar">${tEsc(getInitials(teacher.full_name))}</div>
         <div class="teacher-card-body">
-          <div class="teacher-card-name">${teacher.full_name}</div>
-          <div class="teacher-card-role">${teacher.legacy_role || teacher.primary_role || ''}</div>
-          <div class="teacher-card-meta">${teacher.staff_id}</div>
+          <div class="teacher-card-name">${tEsc(teacher.full_name)}</div>
+          <div class="teacher-card-role">${tEsc(teacher.legacy_role || teacher.primary_role || '')}</div>
+          ${teacher.staff_id ? `<div class="teacher-card-meta">Staff ID: ${tEsc(teacher.staff_id)}</div>` : ''}
           <div class="teacher-card-classes">
             ${renderClassChips(teacher.assigned_classes)}
           </div>
@@ -173,17 +177,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   function openTeacherModal(teacher) {
     _buildTeacherModal(`
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #f1f5f9">
-        <div style="width:58px;height:58px;border-radius:50%;background:#6b1220;color:#fff;font-weight:700;font-size:1.2rem;display:flex;align-items:center;justify-content:center;flex-shrink:0">${getInitials(teacher.full_name)}</div>
+        <div style="width:58px;height:58px;border-radius:50%;background:#6b1220;color:#fff;font-weight:700;font-size:1.2rem;display:flex;align-items:center;justify-content:center;flex-shrink:0">${tEsc(getInitials(teacher.full_name))}</div>
         <div>
-          <div style="font-family:var(--font-heading);font-size:1.05rem;font-weight:700;color:#111827">${teacher.full_name}</div>
-          <span style="display:inline-block;background:rgba(107,18,32,0.1);color:#6b1220;font-size:0.75rem;font-weight:600;padding:2px 10px;border-radius:999px;margin-top:3px">${teacher.legacy_role || teacher.primary_role || ''}</span>
+          <div style="font-family:var(--font-heading);font-size:1.05rem;font-weight:700;color:#111827">${tEsc(teacher.full_name)}</div>
+          <span style="display:inline-block;background:rgba(107,18,32,0.1);color:#6b1220;font-size:0.75rem;font-weight:600;padding:2px 10px;border-radius:999px;margin-top:3px">${tEsc(teacher.legacy_role || teacher.primary_role || '')}</span>
         </div>
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px">
         <div style="background:#f8fafc;border-radius:10px;padding:12px">
           <div style="font-size:0.7rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px">Staff ID</div>
-          <div style="font-weight:600;color:#111827;font-size:0.88rem">${teacher.staff_id}</div>
+          <div style="font-weight:600;color:#111827;font-size:0.88rem">${tEsc(teacher.staff_id || '—')}</div>
         </div>
         <div style="background:#f8fafc;border-radius:10px;padding:12px">
           <div style="font-size:0.7rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px">Date Joined</div>
@@ -191,11 +195,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
         <div style="background:#f8fafc;border-radius:10px;padding:12px">
           <div style="font-size:0.7rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px">Phone</div>
-          <div style="font-weight:600;color:#111827;font-size:0.88rem">${teacher.phone || '—'}</div>
+          <div style="font-weight:600;color:#111827;font-size:0.88rem">${tEsc(teacher.phone || '—')}</div>
         </div>
         <div style="background:#f8fafc;border-radius:10px;padding:12px">
           <div style="font-size:0.7rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px">Email</div>
-          <div style="font-weight:600;color:#111827;font-size:0.82rem;word-break:break-all">${teacher.email || '—'}</div>
+          <div style="font-weight:600;color:#111827;font-size:0.82rem;word-break:break-all">${tEsc(teacher.email || '—')}</div>
         </div>
       </div>
 
@@ -203,7 +207,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div style="font-size:0.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px">Subjects Taught</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px">
           ${teacher.subjects.length > 0
-            ? teacher.subjects.map(s => `<span style="background:#eff6ff;color:#1e40af;font-size:0.78rem;font-weight:600;padding:3px 10px;border-radius:999px">${s}</span>`).join('')
+            ? teacher.subjects.map(s => `<span style="background:#eff6ff;color:#1e40af;font-size:0.78rem;font-weight:600;padding:3px 10px;border-radius:999px">${tEsc(s)}</span>`).join('')
             : '<span style="color:#9ca3af;font-size:0.82rem">None assigned</span>'}
         </div>
       </div>
@@ -212,13 +216,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div style="font-size:0.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px">Assigned Classes</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px">
           ${teacher.assigned_classes.length > 0
-            ? teacher.assigned_classes.map(c => `<span style="background:#f0fdf4;color:#166534;font-size:0.78rem;font-weight:600;padding:3px 10px;border-radius:999px">${c}</span>`).join('')
+            ? teacher.assigned_classes.map(c => `<span style="background:#f0fdf4;color:#166534;font-size:0.78rem;font-weight:600;padding:3px 10px;border-radius:999px">${tEsc(c)}</span>`).join('')
             : '<span style="color:#9ca3af;font-size:0.82rem">None assigned</span>'}
         </div>
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end">
-        ${canEditStaff ? `<button onclick="window._editStaffProfile('${teacher.staff_id}')" style="padding:9px 20px;border:1.5px solid #d1d5db;border-radius:8px;background:#fff;color:#374151;font-size:0.85rem;font-weight:600;cursor:pointer">Edit Profile</button>` : ''}
+        ${canEditStaff ? `<button onclick="window._editStaffProfile('${Number(teacher.id)}')" style="padding:9px 20px;border:1.5px solid #d1d5db;border-radius:8px;background:#fff;color:#374151;font-size:0.85rem;font-weight:600;cursor:pointer">Edit Profile</button>` : ''}
         ${canEditStaff ? `<button onclick="window.location.href='user-management.html'" style="padding:9px 20px;background:#1a3a5c;color:#fff;border:none;border-radius:8px;font-size:0.85rem;font-weight:600;cursor:pointer">Manage Accounts</button>` : ''}
       </div>
     `);
@@ -227,15 +231,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* EDIT PROFILE — renders an edit form in a fresh modal */
   window._editStaffProfile = function(staffId) {
     if (typeof staffId === 'object') staffId = staffId.getAttribute('data-id');
-    const teacher = allTeachers.find(t => t.staff_id === staffId);
+    const teacher = allTeachers.find(t => String(t.id) === String(staffId));
     if (!teacher) return;
 
     _buildTeacherModal(`
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #f1f5f9">
-        <div style="width:48px;height:48px;border-radius:50%;background:#6b1220;color:#fff;font-weight:700;font-size:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0">${getInitials(teacher.full_name)}</div>
+        <div style="width:48px;height:48px;border-radius:50%;background:#6b1220;color:#fff;font-weight:700;font-size:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0">${tEsc(getInitials(teacher.full_name))}</div>
         <div>
           <div style="font-family:var(--font-heading);font-size:0.95rem;font-weight:700;color:#111827">Edit Profile</div>
-          <div style="font-size:0.78rem;color:#9ca3af">${teacher.staff_id}</div>
+          <div style="font-size:0.78rem;color:#9ca3af">${tEsc(teacher.staff_id || '—')}</div>
         </div>
       </div>
 
@@ -243,15 +247,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         ${[['ep_name','text','Full Name',teacher.full_name],['ep_phone','tel','Phone',teacher.phone||''],['ep_email','email','Email',teacher.email||'']].map(([id,type,label,val])=>`
           <div>
             <label style="display:block;font-size:0.78rem;font-weight:600;color:#374151;margin-bottom:5px">${label}</label>
-            <input id="${id}" type="${type}" value="${val}" style="width:100%;padding:10px 13px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.88rem;outline:none">
+            <input id="${id}" type="${type}" value="${tEsc(val)}" style="width:100%;padding:10px 13px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.88rem;outline:none">
           </div>`).join('')}
         <div>
           <label style="display:block;font-size:0.78rem;font-weight:600;color:#374151;margin-bottom:5px">Job Title</label>
-          <input id="ep_role" type="text" value="${teacher.legacy_role || ''}" placeholder="e.g. Head Teacher" style="width:100%;padding:10px 13px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.88rem">
+          <input id="ep_role" type="text" value="${tEsc(teacher.legacy_role || '')}" placeholder="e.g. Head Teacher" style="width:100%;padding:10px 13px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.88rem">
         </div>
         <div>
           <label style="display:block;font-size:0.78rem;font-weight:600;color:#374151;margin-bottom:5px">Assigned Class(es)</label>
-          <input id="ep_class" type="text" value="${teacher.assigned_classes.join(', ')}" placeholder="e.g. Basic 3A, Basic 4B" style="width:100%;padding:10px 13px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.88rem">
+          <input id="ep_class" type="text" value="${tEsc(teacher.assigned_classes.join(', '))}" placeholder="e.g. Basic 3A, Basic 4B" style="width:100%;padding:10px 13px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.88rem">
         </div>
       </div>
 
@@ -265,7 +269,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   window._saveStaffProfile = async function(staffId) {
-    const teacher = allTeachers.find(t => t.staff_id === staffId);
+    const teacher = allTeachers.find(t => String(t.id) === String(staffId));
     if (!teacher) return;
     const name  = document.getElementById('ep_name').value.trim();
     const phone = document.getElementById('ep_phone').value.trim();
@@ -301,7 +305,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   window._cancelEditProfile = function(staffId) {
-    const teacher = allTeachers.find(t => t.staff_id === staffId);
+    const teacher = allTeachers.find(t => String(t.id) === String(staffId));
     if (teacher) openTeacherModal(teacher);
   };
 

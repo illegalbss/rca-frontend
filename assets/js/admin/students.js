@@ -23,6 +23,8 @@
    we never reload the page or navigate to a new URL.
 */
 
+function sEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
 document.addEventListener('DOMContentLoaded', async () => {
 
   let allStudents = [];
@@ -175,8 +177,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       const card = document.createElement('div');
       card.className = 'card class-card';
       card.innerHTML = `
-        <span class="class-card-name">${className}</span>
-        <span class="class-card-count">${studentsInClass.length} pupils</span>
+        <span class="class-card-name">${sEsc(className)}</span>
+        <span class="class-card-count">${studentsInClass.length} ${studentsInClass.length === 1 ? 'pupil' : 'pupils'}</span>
         <div class="class-card-genders">
           <span class="gender-pill male">${maleCount} M</span>
           <span class="gender-pill female">${femaleCount} F</span>
@@ -277,12 +279,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         <td class="col-avatar">
           <div class="row-avatar">${getInitials(student.full_name)}</div>
         </td>
-        <td>${student.full_name}</td>
-        <td>${student.admission_no}</td>
+        <td>${sEsc(student.full_name)}</td>
+        <td>${sEsc(student.admission_no)}</td>
         <td>${(student.gender || '').toLowerCase() === 'male' ? 'Male' : 'Female'}</td>
         <td style="font-size:0.78rem;color:#6b7280">${formatDOB(student.date_of_birth) || '<span style="color:#d1d5db">—</span>'}</td>
         <td style="font-size:0.78rem">${student.parent_phone
-          ? `<a href="tel:${student.parent_phone}" style="color:#1d4ed8;font-weight:600;text-decoration:none">${student.parent_phone}</a>`
+          ? `<a href="tel:${sEsc(student.parent_phone)}" style="color:#1d4ed8;font-weight:600;text-decoration:none">${sEsc(student.parent_phone)}</a>`
           : '<span style="color:#d1d5db">—</span>'}</td>
         <td>
           <span class="badge ${student.status === 'active' ? 'badge-success' : 'badge-danger'}">
@@ -291,9 +293,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         </td>
         <td class="col-actions">
           <div class="row-actions">
-            <button class="row-action-btn" onclick="window._viewStudent('${student.admission_no}')">View</button>
-            ${canEditStudents ? `<button class="row-action-btn" onclick="window._editStudent('${student.admission_no}')">Edit</button>` : ''}
-            ${canEditStudents ? `<button class="row-action-btn" style="color:#dc2626;border-color:#fca5a5" onclick="window._deleteStudent('${student.admission_no}')">Remove</button>` : ''}
+            <button class="row-action-btn" onclick="window._viewStudent('${sEsc(student.admission_no)}')">View</button>
+            ${canEditStudents ? `<button class="row-action-btn" onclick="window._editStudent('${sEsc(student.admission_no)}')">Edit</button>` : ''}
+            ${canEditStudents ? `<button class="row-action-btn" style="color:#dc2626;border-color:#fca5a5" onclick="window._deleteStudent('${sEsc(student.admission_no)}')">Remove</button>` : ''}
           </div>
         </td>
       </tr>
@@ -376,11 +378,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       return `
       <div class="search-result-item">
         <div>
-          <div class="search-result-name">${student.full_name}</div>
-          <div class="search-result-meta">${student.class_name} &middot; ${student.admission_no}</div>
+          <div class="search-result-name">${sEsc(student.full_name)}</div>
+          <div class="search-result-meta">${sEsc(student.class_name)} &middot; ${sEsc(student.admission_no)}</div>
           ${parentLine}
         </div>
-        <button class="row-action-btn" data-jump-class="${student.class_name}">Go to class</button>
+        <button class="row-action-btn" data-jump-class="${sEsc(student.class_name)}">Go to class</button>
       </div>`;
     }).join('');
 
@@ -445,7 +447,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     modal.innerHTML = `
       <div style="background:#fff;border-radius:16px;width:100%;max-width:480px;box-shadow:0 8px 40px rgba(0,0,0,0.2);overflow:hidden">
         <div style="padding:18px 22px;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between">
-          <span style="font-family:var(--font-heading);font-weight:700;font-size:1rem;color:#111827">${title}</span>
+          <span style="font-family:var(--font-heading);font-weight:700;font-size:1rem;color:#111827">${sEsc(title)}</span>
           <button onclick="document.getElementById('studentModal').remove()" style="background:#f3f4f6;border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:1rem">✕</button>
         </div>
         <div style="padding:20px 22px">
@@ -453,11 +455,11 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
             <div>
               <label style="font-size:0.78rem;font-weight:600;color:#374151;display:block;margin-bottom:4px">First Name *</label>
-              <input id="sFirstName" type="text" value="${firstName}" class="form-control" placeholder="First name">
+              <input id="sFirstName" type="text" value="${sEsc(firstName)}" class="form-control" placeholder="First name">
             </div>
             <div>
               <label style="font-size:0.78rem;font-weight:600;color:#374151;display:block;margin-bottom:4px">Last Name *</label>
-              <input id="sLastName" type="text" value="${lastName}" class="form-control" placeholder="Last name">
+              <input id="sLastName" type="text" value="${sEsc(lastName)}" class="form-control" placeholder="Last name">
             </div>
             <div>
               <label style="font-size:0.78rem;font-weight:600;color:#374151;display:block;margin-bottom:4px">Gender *</label>
@@ -478,7 +480,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             </div>
             <div>
               <label style="font-size:0.78rem;font-weight:600;color:#374151;display:block;margin-bottom:4px">Parent Phone</label>
-              <input id="sPhone" type="text" value="${student?.parent_phone || ''}" class="form-control" placeholder="08012345678">
+              <input id="sPhone" type="text" value="${sEsc(student?.parent_phone || '')}" class="form-control" placeholder="08012345678">
             </div>
           </div>
         </div>
@@ -595,7 +597,7 @@ Status:       ${student.status}
     const student = allStudents.find(s => s.admission_no === admNo);
     if (!student) return;
 
-    showStudentModal(`Edit — ${student.full_name}`, student, async ({ firstName, lastName, gender, className: cls, dob, phone }) => {
+    showStudentModal(`Edit — ${sEsc(student.full_name)}`, student, async ({ firstName, lastName, gender, className: cls, dob, phone }) => {
       if (!window.RCA_API) throw new Error('Cannot reach the server. Please check your connection.');
 
       // Admission numbers contain slashes (e.g. RCA/2026/016), so they
@@ -623,7 +625,7 @@ Status:       ${student.status}
   window._deleteStudent = async function(admNo) {
     const student = allStudents.find(s => s.admission_no === admNo);
     if (!student) return;
-    if (!confirm(`Remove ${student.full_name} (${admNo})?
+    if (!confirm(`Remove ${sEsc(student.full_name)} (${admNo})?
 
 Use this for a duplicate or a mistake. Nothing is deleted: the record is hidden, and can be brought back from Admission Register → status filter "Removed (duplicates)" → Reinstate.`)) return;
 

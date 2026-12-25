@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../assets/css/admin/dashboard-shell.css">
   <link rel="stylesheet" href="../assets/css/admin/classes.css">
+  <link rel="stylesheet" href="../assets/css/admin/rca-look.css">
   <!-- School app (PWA) -->
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#6B0F1A">
@@ -136,12 +137,21 @@
         </div>
       </header>
 
-      <main class="admin-main">
+      <main class="admin-main rca-look">
 
         <!-- ============================================
              VIEW 1: CLASS GRID (shown by default)
              ============================================ -->
         <section id="classGridView">
+        <section class="rca-hero">
+          <div class="rca-hero-txt">
+            <span class="rca-hero-tag">&#127979; Every class</span>
+            <h2>Classes</h2>
+            <p>Each class, its form teacher and how many pupils it has. Tap a class to see more.</p>
+          </div>
+          <span class="rca-hero-icon" aria-hidden="true">&#127979;</span>
+        </section>
+
 
           <div class="classes-toolbar">
             <p class="classes-intro">An overview of every class level, its assigned teacher, and pupil count.</p>

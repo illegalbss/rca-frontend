@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../assets/css/admin/dashboard-shell.css">
   <link rel="stylesheet" href="../assets/css/admin/students.css">
+  <link rel="stylesheet" href="../assets/css/admin/rca-look.css">
   <!-- School app (PWA) -->
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#6B0F1A">
@@ -136,12 +137,21 @@
         </div>
       </header>
 
-      <main class="admin-main">
+      <main class="admin-main rca-look">
 
         <!-- ============================================
              VIEW 1: CLASS PICKER (shown by default)
              ============================================ -->
         <section id="classPickerView">
+        <section class="rca-hero">
+          <div class="rca-hero-txt">
+            <span class="rca-hero-tag">&#127890; Class by class</span>
+            <h2>Students</h2>
+            <p>Pick a class to see its pupils, or search any pupil by name or admission number.</p>
+          </div>
+          <span class="rca-hero-icon" aria-hidden="true">&#127890;</span>
+        </section>
+
 
           <div class="students-toolbar">
             <div class="search-wrap">
