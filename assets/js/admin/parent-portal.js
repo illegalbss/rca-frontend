@@ -1286,11 +1286,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  /* Some messages were saved with formatting codes (<p>, <strong> …). Turn them
+     back into plain words and line breaks; DOMParser never runs any code. */
+  function annPlain(v) {
+    const s = String(v ?? '');
+    if (!/<[a-z\/!]/i.test(s)) return s;
+    const marked = s.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h[1-6]|tr)>/gi, '$&\n').replace(/<li[^>]*>/gi, '$&• ');
+    let t = '';
+    try { t = new DOMParser().parseFromString(marked, 'text/html').body.textContent || ''; }
+    catch (e) { t = marked.replace(/<[^>]*>/g, ''); }
+    return t.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
   // Strips tags for a clean preview snippet regardless of whether body is
   // older plain text or rich HTML from the newsletter composer's toolbar.
   function plainTextPreview(html, maxLen) {
-    const text = (html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-    return text.length > maxLen ? text.slice(0, maxLen).trim() + '…' : text;
+    // DOMParser never runs scripts; it only reads the words out.
+    const raw = String(html || '').replace(/<(br|\/p|\/div|\/li)[^>]*>/gi, ' $&');
+    let text = '';
+    try { text = new DOMParser().parseFromString(raw, 'text/html').body.textContent || ''; }
+    catch (e) { text = raw.replace(/<[^>]*>/g, ' '); }
+    text = text.replace(/\s+/g, ' ').trim();
+    return escText(text.length > maxLen ? text.slice(0, maxLen).replace(/\s+\S*$/, '') + '…' : text);
   }
 
   window.showAnnouncementModal = function (id) {
@@ -1310,16 +1326,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     modal.innerHTML = `
       <div style="background:#fff;border-radius:16px;width:100%;max-width:640px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
         <div style="background:${tc.color};padding:16px 22px;display:flex;align-items:center;justify-content:space-between;border-radius:16px 16px 0 0;position:sticky;top:0">
-          <span style="color:#fff;font-weight:700;font-size:1rem">${tc.icon} ${a.title}</span>
+          <span style="color:#fff;font-weight:700;font-size:1rem">${tc.icon} ${escText(a.title)}</span>
           <button id="ppAnnModalClose" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:1rem">✕</button>
         </div>
         <div style="padding:24px 26px">
           <div style="font-size:0.75rem;color:#9ca3af;margin-bottom:16px">
             ${new Date(a.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}
-            ${a.issue ? ' • ' + a.issue : ''}
+            ${a.issue ? ' • ' + escText(a.issue) : ''}
           </div>
-          <div class="pp-ann-body">${a.body}</div>
-          ${a.author ? `<div style="margin-top:18px;padding-top:14px;border-top:1px solid #f1f5f9;font-size:0.82rem;color:#6b7280">— ${a.author}</div>` : ''}
+          ${a.type === 'newsletter'
+            ? `<div class="pp-ann-body">${a.body}</div>`
+            : `<div class="pp-ann-body" style="white-space:pre-wrap;line-height:1.65">${escText(annPlain(a.body))}</div>`}
+          ${a.author ? `<div style="margin-top:18px;padding-top:14px;border-top:1px solid #f1f5f9;font-size:0.82rem;color:#6b7280">— ${escText(a.author)}</div>` : ''}
         </div>
       </div>`;
     document.body.appendChild(modal);
@@ -1357,15 +1375,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       newsletter:   { bg:'#f0fdf4', color:'#047857', icon:'📰' },
     };
     const tc = typeColors[a.type] || typeColors.announcement;
-    const preview = plainTextPreview(a.body, 160);
+    const preview = plainTextPreview(a.body, 120);
     return `
-      <div onclick="showAnnouncementModal(${a.id})" style="border-left:4px solid ${tc.color};background:${tc.bg};border-radius:8px;padding:12px 16px;margin-bottom:10px;cursor:pointer">
+      <div style="border-left:4px solid ${tc.color};background:${tc.bg};border-radius:8px;padding:12px 16px;margin-bottom:10px">
         <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px">
-          <strong style="font-size:0.85rem;color:#111827">${tc.icon} ${a.title}</strong>
+          <strong style="font-size:0.85rem;color:#111827">${tc.icon} ${escText(a.title)}</strong>
           <span style="font-size:0.7rem;color:#9ca3af;white-space:nowrap">${new Date(a.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>
         </div>
-        <p style="font-size:0.8rem;color:#374151;line-height:1.5;margin-bottom:6px">${preview}</p>
-        <span style="font-size:0.75rem;font-weight:700;color:${tc.color}">Read more →</span>
+        <p style="font-size:0.8rem;color:#374151;line-height:1.5;margin-bottom:8px">${preview}</p>
+        <button type="button" class="pp-ann-view" onclick="showAnnouncementModal(${Number(a.id)})" style="background:#fff;border:1px solid ${tc.color};color:${tc.color};border-radius:999px;padding:5px 14px;font-size:0.76rem;font-weight:700;cursor:pointer;font-family:inherit">👁 View</button>
       </div>`;
   }
 
@@ -1410,8 +1428,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <div style="font-size:0.6rem;text-transform:uppercase">${new Date(ev.event_date).toLocaleString('en',{month:'short'})}</div>
               </div>
               <div>
-                <div style="font-weight:600;font-size:0.85rem;color:#111827">${ev.title}</div>
-                ${ev.location ? `<div style="font-size:0.72rem;color:#6b7280">📍 ${ev.location}</div>` : ''}
+                <div style="font-weight:600;font-size:0.85rem;color:#111827">${escText(ev.title)}</div>
+                ${ev.location ? `<div style="font-size:0.72rem;color:#6b7280">📍 ${escText(ev.location)}</div>` : ''}
               </div>
             </div>`).join('')
         : '<p style="color:#9ca3af;font-size:0.82rem">No upcoming events.</p>';
@@ -1450,14 +1468,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     grid.innerHTML = items.length
       ? items.map(n => `
-          <div class="pp-card" onclick="showAnnouncementModal(${n.id})" style="padding:18px;margin-bottom:14px;cursor:pointer">
+          <div class="pp-card" onclick="showAnnouncementModal(${Number(n.id)})" style="padding:18px;margin-bottom:14px;cursor:pointer">
             <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:8px">
-              <strong style="font-size:0.95rem;color:#111827">📰 ${n.title}</strong>
+              <strong style="font-size:0.95rem;color:#111827">📰 ${escText(n.title)}</strong>
               <span style="font-size:0.72rem;color:#9ca3af;white-space:nowrap">${new Date(n.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span>
             </div>
             <p style="font-size:0.85rem;color:#374151;line-height:1.6">${plainTextPreview(n.body, 180)}</p>
             <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
-              <span style="font-size:0.75rem;color:#6b7280">— ${n.author || 'Administration'}</span>
+              <span style="font-size:0.75rem;color:#6b7280">— ${escText(n.author || 'Administration')}</span>
               <span style="font-size:0.78rem;font-weight:700;color:#047857">Read full newsletter →</span>
             </div>
           </div>`).join('')

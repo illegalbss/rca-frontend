@@ -1,9 +1,20 @@
 /* Shows saved text as plain text on the page. */
 function commEsc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+/* Some messages were saved with formatting codes (<p>, <strong> …). Turn them
+   back into plain words and line breaks; DOMParser never runs any code. */
+function annPlain(v) {
+  const s = String(v ?? '');
+  if (!/<[a-z\/!]/i.test(s)) return s;
+  const marked = s.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h[1-6]|tr)>/gi, '$&\n').replace(/<li[^>]*>/gi, '$&• ');
+  let t = '';
+  try { t = new DOMParser().parseFromString(marked, 'text/html').body.textContent || ''; }
+  catch (e) { t = marked.replace(/<[^>]*>/g, ''); }
+  return t.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
 /* Announcement message: a short preview first; the whole message only
    after "View" is pressed (like the newsletters). */
 function annBodyHtml(ann) {
-  const full = String(ann.body || '');
+  const full = annPlain(ann.body);
   const flat = full.replace(/\s+/g, ' ').trim();
   const short = flat.length > 140 ? flat.slice(0, 140).replace(/\s+\S*$/, '') + '…' : flat;
   const cut = short !== flat || /\n/.test(full.trim());
