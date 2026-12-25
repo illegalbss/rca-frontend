@@ -1,3 +1,5 @@
+/* Crest loading look for every "Loading…" message (assets/js/rca-loader.js). */
+(function(){if(!window.__rcaBusyWrap&&window.fetch){window.__rcaBusyWrap=1;window.__rcaBusy=0;var f=window.fetch,ping=function(){try{document.dispatchEvent(new Event('rca-busy'));}catch(e){}};window.fetch=function(u){var s=String(u&&u.url||u||'');if(s.indexOf('/api/')<0||/\/(notifications|push)\b/.test(s))return f.apply(this,arguments);window.__rcaBusy++;ping();var p=f.apply(this,arguments);p.then(function(){window.__rcaBusy--;ping();},function(){window.__rcaBusy--;ping();});return p;};}if(window.__rcaLoader||document.querySelector('script[src*="rca-loader.js"]'))return;var s=document.createElement('script');s.src='/assets/js/rca-loader.js';(document.head||document.documentElement).appendChild(s);})();
 /* PARENT PORTAL — gentle animation (Dec 2026)
    Loaded after parent-portal.js. Only adds looks; changes no data.
    - "Good morning / afternoon / evening" greeting with today's date
