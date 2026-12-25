@@ -194,6 +194,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     </div>`;
   }
 
+  function dEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
   function actItem(color, text, time) {
     return `<div class="activity-item">
       <div class="activity-dot ${color}"></div>
@@ -305,7 +307,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     mainEl.innerHTML = `
       <div class="welcome-banner">
         <div>
-          <h2>Welcome back, ${user.full_name}! 👋</h2>
+          <h2>Welcome back, ${dEsc(user.full_name)}! 👋</h2>
           <p>Here's what's happening at Royal Crystal Academy today.</p>
         </div>
         <span class="welcome-emoji">🎓</span>
@@ -453,7 +455,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     mainEl.innerHTML = `
       <div class="welcome-banner" style="background:linear-gradient(135deg,#4c1d95,#7c3aed)">
         <div>
-          <h2>${who} — ${user.full_name} 🛡️</h2>
+          <h2>${who} — ${dEsc(user.full_name)} 🛡️</h2>
           <p>${activeAccounts} of ${allUsers.length} accounts active.</p>
         </div>
         <span class="welcome-emoji">💻</span>
@@ -579,7 +581,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     mainEl.innerHTML = `
       <div class="welcome-banner" style="background:linear-gradient(135deg,#166534,#16a34a)">
         <div>
-          <h2>Welcome, ${user.full_name}! 👩‍🏫</h2>
+          <h2>Welcome, ${dEsc(user.full_name)}! 👩‍🏫</h2>
           <p>${title} — ${TERM_LABEL}${SESSION ? ', ' + SESSION : ''}</p>
         </div>
         <span class="welcome-emoji">📋</span>
@@ -607,7 +609,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                   }[status] || '#9ca3af';
                   return `<div class="my-class-row">
                     <div>
-                      <div class="my-class-name">${cls}</div>
+                      <div class="my-class-name">${dEsc(cls)}</div>
                       <div class="my-class-role" style="display:flex;align-items:center;gap:5px">
                         <span style="width:6px;height:6px;border-radius:50%;background:${statusColor};display:inline-block"></span>
                         ${status.charAt(0).toUpperCase()+status.slice(1)}
@@ -626,8 +628,8 @@ document.addEventListener('DOMContentLoaded', async () => {
               : mySubjects.map(sub => `
                 <div class="my-subject-row">
                   <div>
-                    <div class="my-subject-name">${subjectName(sub)}</div>
-                    <div class="my-subject-classes">${myClasses.join(' · ') || 'All assigned classes'}</div>
+                    <div class="my-subject-name">${dEsc(subjectName(sub))}</div>
+                    <div class="my-subject-classes">${dEsc(myClasses.join(' · ') || 'All assigned classes')}</div>
                   </div>
                   <a href="score-entry.html" class="qa-btn qa-blue" style="font-size:0.72rem;padding:4px 10px;display:inline-block">Enter</a>
                 </div>`).join('')}
@@ -651,7 +653,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div class="task-list">
             ${tasks.slice(0,6).map(t => `
               <div class="task-row">
-                <span class="task-label">${t.label}</span>
+                <span class="task-label">${dEsc(t.label)}</span>
                 <span class="task-badge ${t.status==='done'?'task-done':'task-pending'}">${t.status==='done'?'Done':'Pending'}</span>
               </div>`).join('')}
             ${tasks.length > 6 ? `<div style="font-size:0.75rem;color:#6b7280;text-align:center;padding-top:8px">+${tasks.length-6} more tasks</div>` : ''}
@@ -686,7 +688,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     mainEl.innerHTML = `
       <div class="welcome-banner" style="background:linear-gradient(135deg,#064e3b,#059669)">
         <div>
-          <h2>Accountant Dashboard — ${user.full_name} 💰</h2>
+          <h2>Accountant Dashboard — ${dEsc(user.full_name)} 💰</h2>
           <p>Fee collection — ${TERM_LABEL}${SESSION ? ', ' + SESSION : ''}${termReport ? '' : ' (figures could not be loaded)'}</p>
         </div>
         <span class="welcome-emoji">📊</span>

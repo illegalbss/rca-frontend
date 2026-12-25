@@ -29,3 +29,65 @@
 [data-role-view="head_teacher"] .dash-card-header { border-left: 3px solid #1d4ed8; }
 [data-role-view="ict_admin"]    .dash-card-header { border-left: 3px solid #7c3aed; }
 [data-role-view="teacher"]      .dash-card-header { border-left: 3px solid #16a34a; }
+
+/* ═══════════════════════════════════════════════════════════
+   NEW LOOK (Dec 2026) — same family as the Admission Register:
+   maroon & gold banner, tidy tappable totals, softer cards,
+   and on phones the totals sit in a neat grid (no side-scrolling).
+   ═══════════════════════════════════════════════════════════ */
+#dashboardMain .welcome-banner {
+  position: relative; overflow: hidden; border-radius: 18px; padding: 24px 26px; margin-bottom: 18px;
+  background: linear-gradient(120deg, var(--color-primary-dark, #4A0A12), var(--color-primary, #6B0F1A) 55%, #8B1A28) !important;
+  box-shadow: 0 10px 30px rgba(107, 15, 26, 0.22); gap: 16px;
+}
+#dashboardMain .welcome-banner::after { content: ""; position: absolute; right: -60px; top: -90px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(232, 176, 42, 0.38), transparent 70%); pointer-events: none; }
+#dashboardMain .welcome-banner > div { position: relative; z-index: 1; min-width: 0; }
+#dashboardMain .welcome-banner h2 { font-family: var(--font-heading, Poppins, sans-serif); font-size: 1.35rem; margin: 0 0 6px; color: #fff; overflow-wrap: anywhere; }
+#dashboardMain .welcome-banner p { font-size: 0.88rem; color: rgba(255, 255, 255, 0.85); margin: 0; }
+#dashboardMain .welcome-banner p::before { content: ""; display: block; width: 46px; height: 3px; border-radius: 3px; background: #E8B02A; margin: 0 0 10px; }
+#dashboardMain .welcome-emoji { position: relative; z-index: 1; flex: none; width: 64px; height: 64px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 2rem; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22); backdrop-filter: blur(4px); }
+
+#dashboardMain .dash-stat-card { border-radius: 16px; padding: 16px; border: 1.5px solid transparent; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; position: relative; min-width: 0; }
+#dashboardMain .dash-stat-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09); border-color: rgba(107, 15, 26, 0.15); }
+#dashboardMain .dash-stat-icon { width: 42px; height: 42px; border-radius: 12px; }
+#dashboardMain .dash-stat-num { font-size: 1.55rem; }
+#dashboardMain .dash-stat-label { font-size: 0.76rem; color: #64748b; }
+#dashboardMain .dash-stat-link { color: var(--color-primary, #6B0F1A); font-weight: 700; }
+#dashboardMain .dash-stat-link::after { content: " →"; }
+#dashboardMain a.dash-stat-link { position: static; }
+#dashboardMain a.dash-stat-link::before { content: ""; position: absolute; inset: 0; border-radius: 16px; } /* the whole card is tappable */
+
+#dashboardMain .dash-card { border-radius: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); border: 1px solid rgba(15, 23, 42, 0.04); overflow: hidden; }
+#dashboardMain .dash-card-header { border-left: none !important; position: relative; padding-left: 22px; }
+#dashboardMain .dash-card-header::before { content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 4px; height: 22px; border-radius: 0 4px 4px 0; background: linear-gradient(180deg, #E8B02A, var(--color-primary, #6B0F1A)); }
+#dashboardMain .dash-card-title { font-family: var(--font-heading, Poppins, sans-serif); color: #0f172a; }
+#dashboardMain .dash-card-link { color: var(--color-primary, #6B0F1A); font-weight: 700; }
+
+#dashboardMain .qa-btn { border-radius: 12px; font-weight: 700; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1); }
+#dashboardMain .my-class-row, #dashboardMain .my-subject-row, #dashboardMain .task-row { border-radius: 12px; gap: 10px; }
+#dashboardMain .my-subject-row > div:first-child, #dashboardMain .my-class-row > div:first-child { min-width: 0; flex: 1 1 auto; }
+#dashboardMain .my-subject-row .qa-btn { flex: none; width: auto !important; }
+
+@media (max-width: 900px) {
+  #dashboardMain .dash-stats { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; overflow: visible !important; gap: 10px !important; padding-bottom: 0 !important; }
+  #dashboardMain .dash-stat-card { min-width: 0 !important; text-align: left !important; padding: 12px !important; }
+}
+@media (max-width: 600px) {
+  #dashboardMain .welcome-banner { padding: 18px; border-radius: 16px; }
+  #dashboardMain .welcome-banner h2 { font-size: 1.12rem; }
+  #dashboardMain .welcome-emoji { width: 48px; height: 48px; font-size: 1.5rem; border-radius: 14px; align-self: flex-start; }
+  #dashboardMain .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  #dashboardMain .dash-stat-num { font-size: 1.3rem !important; }
+  #dashboardMain .dash-stat-icon { width: 34px; height: 34px; font-size: 0.95rem; }
+}
+@media (max-width: 600px) {
+  #dashboardMain .welcome-banner { flex-direction: row !important; align-items: flex-start !important; text-align: left !important; }
+  #dashboardMain .dash-stats { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+  #dashboardMain .dash-stat-card { padding: 10px !important; gap: 2px !important; }
+  #dashboardMain .dash-stat-icon-row { margin-bottom: 2px; }
+  #dashboardMain .dash-stat-icon { width: 30px; height: 30px; font-size: 0.85rem; border-radius: 9px; }
+  #dashboardMain .dash-stat-num { font-size: 1.2rem !important; }
+  #dashboardMain .dash-stat-label { font-size: 0.68rem; line-height: 1.25; }
+  #dashboardMain .dash-stat-link { font-size: 0; height: 0; margin: 0; }
+  #dashboardMain .dash-stat-link::after { content: none; }
+}
