@@ -1729,3 +1729,15 @@ strong.tone-good { color: #059669; } strong.tone-ok { color: #d97706; } strong.t
 .pp-sidebar > .pp-sidebar-logo, .pp-sidebar > .pp-sidebar-profile { flex: none; }
 .pp-sidebar > .pp-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.15) transparent; }
 .pp-sidebar > .pp-sidebar-footer { flex: none; }
+
+/* ---- Maroon & gold banner on every parent page (same as the Dashboard) ---- */
+.pp-hero-page { padding: 22px 26px; }
+.pp-hero-page h2 { font-size: 1.35rem; }
+.pp-hero-page .pp-hero-art { font-size: 2.4rem; width: 64px; height: 64px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); flex: none; }
+@media (max-width: 600px) {
+  .pp-hero-page { padding: 18px 16px; align-items: flex-start; }
+  .pp-hero-page h2 { font-size: 1.15rem; }
+  .pp-hero-page p { font-size: 0.8rem; }
+  .pp-hero-page .pp-hero-art { width: 48px; height: 48px; font-size: 1.6rem; border-radius: 14px; }
+}
+@media print { .pp-hero-page { display: none !important; } }
