@@ -2,14 +2,16 @@
    ACTIVITY LOGS — activity-logs.js
    Royal Crystal Academy
    ============================================
-   Renders the activity log table from the real backend
-   (GET /api/activity-logs). Real rows use user_name/role/created_at,
-   not the old demo fixture's user/timestamp field names.
+   Who did what, and when (GET /api/activity-logs — ICT Admin only on the
+   server). Shown as a timeline grouped by day: Today, Yesterday, then each
+   date. Quick buttons for Today / Last 7 days / Everything, search, type
+   and role filters, 60 entries at a time with "Show more".
+   Every piece of text from the database is shown as plain text.
 */
 
 document.addEventListener('DOMContentLoaded', async () => {
 
-  /* Access restricted to ICT Admin only */
+  /* Access restricted to ICT Admin (the server checks this too) */
   const user = window.CURRENT_USER;
   const role = user ? (user.primary_role || user.role) : sessionStorage.getItem('rca_demo_role');
   if (!['ict_admin', 'proprietor'].includes(role)) {
@@ -22,51 +24,96 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  const searchEl     = document.getElementById('logSearch');
-  const categoryEl   = document.getElementById('logCategory');
-  const roleFilterEl = document.getElementById('logRoleFilter');
-  const tableBody    = document.getElementById('logTableBody');
-  const totalPill    = document.getElementById('logTotal');
-  const statsEl      = document.getElementById('logStats');
+  const $ = id => document.getElementById(id);
+  const searchEl = $('logSearch'), categoryEl = $('logCategory'), roleFilterEl = $('logRoleFilter');
+  const listEl = $('logList'), totalPill = $('logTotal'), statsEl = $('logStats'), moreBtn = $('logMore');
+  const rangeBox = $('logRange');
+
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   let allLogs = [];
+  let range = 'week';
+  let shown = 60;
+  let loadError = '';
+
   async function fetchLogs() {
-    allLogs = (await window.RCA_API.getActivityLogs({ limit: 500 })) || [];
+    try {
+      allLogs = (await window.RCA_API.getActivityLogs({ limit: 500 })) || [];
+      loadError = '';
+    } catch (e) {
+      loadError = e.message || 'Could not load the activity log.';
+    }
   }
 
-  const ACTION_BADGES = {
-    login:       { cls:'log-login',    label:'Login'     },
-    create:      { cls:'log-create',   label:'Created'   },
-    update:      { cls:'log-update',   label:'Updated'   },
-    approve:     { cls:'log-approve',  label:'Approved'  },
-    publish:     { cls:'log-publish',  label:'Published' },
-    delete:      { cls:'log-delete',   label:'Deleted'   },
-    payment:     { cls:'log-payment',  label:'Payment'   },
-    system:      { cls:'log-system',   label:'System'    },
-    discipline:  { cls:'log-delete',   label:'Discipline'},
-    announcements:{ cls:'log-publish', label:'Announce'  },
+  // What happened → icon and colour.
+  const ACTIONS = {
+    login:         ['🔑', 'Logged in',      'blue'],
+    logout:        ['🚪', 'Logged out',     'grey'],
+    login_failed:  ['⛔', 'Wrong password', 'red'],
+    login_blocked: ['🛑', 'Login blocked',  'red'],
+    create:        ['➕', 'Added',          'green'],
+    update:        ['✏️', 'Changed',        'amber'],
+    delete:        ['🗑️', 'Removed',        'red'],
+    approve:       ['✅', 'Approved',       'green'],
+    publish:       ['📣', 'Published',      'purple'],
+    payment:       ['💳', 'Payment',        'teal'],
+    promote:       ['⬆️', 'Promoted',       'green'],
+    repeat:        ['🔁', 'Repeat class',   'purple'],
+    password_help: ['🔐', 'Password help',  'amber'],
+    parent:        ['👪', 'Parent',         'teal'],
+    system:        ['⚙️', 'System',         'grey']
   };
-
+  // Which part of the website.
+  const CATEGORIES = {
+    login: 'Logins', users: 'Staff accounts', students: 'Pupils', admissions: 'Admissions',
+    scores: 'Score entry', approvals: 'Result approvals', results: 'Results', review: 'Class review',
+    payments: 'Payments', expenses: 'Expenses', settings: 'Settings', calendar: 'School calendar',
+    events: 'Events', announcements: 'Announcements', school_programme: 'School programme',
+    attendance: 'Attendance', discipline: 'Discipline', parent: 'Parents', activation: 'Parent accounts',
+    system: 'System'
+  };
   const ROLE_LABELS = {
-    proprietor:      'School Proprietor',
-    ict_admin:       'ICT Administrator',
-    head_teacher:    'Head Teacher',
-    class_teacher:   'Form Teacher',
-    subject_teacher: 'Subject Teacher',
-    accountant:      'Accountant',
-    parent:          'Parent',
+    proprietor: 'School Proprietor', ict_admin: 'ICT Administrator', head_teacher: 'Head Teacher',
+    class_teacher: 'Form Teacher', subject_teacher: 'Subject Teacher', accountant: 'Accountant', parent: 'Parent'
   };
+  const nice = k => CATEGORIES[k] || (k ? String(k).replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) : 'Other');
+
+  // Lagos day for a timestamp, as YYYY-MM-DD.
+  const dayOf = ts => {
+    const d = new Date(ts);
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
+  };
+  const todayStr = () => dayOf(Date.now());
+  const daysAgo = n => dayOf(Date.now() - n * 864e5);
+
+  function dayLabel(day) {
+    if (day === todayStr()) return 'Today';
+    if (day === daysAgo(1)) return 'Yesterday';
+    const [y, m, d] = day.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function fillCategoryOptions() {
+    const cur = categoryEl.value;
+    const cats = [...new Set(allLogs.map(l => l.category).filter(Boolean))].sort((a, b) => nice(a).localeCompare(nice(b)));
+    categoryEl.innerHTML = '<option value="all">Everything</option>' +
+      cats.map(c => `<option value="${esc(c)}">${esc(nice(c))}</option>`).join('');
+    if ([...categoryEl.options].some(o => o.value === cur)) categoryEl.value = cur;
+  }
 
   function getFiltered() {
-    const search   = searchEl?.value.trim().toLowerCase() || '';
-    const category = categoryEl?.value || 'all';
-    const role     = roleFilterEl?.value || 'all';
-
+    const search = (searchEl.value || '').trim().toLowerCase();
+    const category = categoryEl.value || 'all';
+    const roleF = roleFilterEl.value || 'all';
+    const from = range === 'today' ? todayStr() : range === 'week' ? daysAgo(6) : '';
     return allLogs.filter(log => {
       if (category !== 'all' && log.category !== category) return false;
-      if (role     !== 'all' && log.role     !== role)     return false;
+      if (roleF !== 'all' && log.role !== roleF) return false;
+      if (from && dayOf(log.created_at) < from) return false;
       if (search) {
-        const hay = `${log.user_name} ${log.target} ${log.action} ${log.category}`.toLowerCase();
+        const a = ACTIONS[log.action];
+        const hay = `${log.user_name} ${log.target} ${log.action} ${a ? a[1] : ''} ${nice(log.category)} ${ROLE_LABELS[log.role] || ''}`.toLowerCase();
         if (!hay.includes(search)) return false;
       }
       return true;
@@ -74,70 +121,91 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function renderStats() {
-    const logs     = allLogs;
-    const logins   = logs.filter(l => l.category === 'login').length;
-    const scores   = logs.filter(l => l.category === 'scores').length;
-    const pays     = logs.filter(l => l.category === 'payments').length;
-    const today    = new Date().toISOString().split('T')[0];
-    const todayCount = logs.filter(l => (l.created_at || '').startsWith(today)).length;
+    const t = todayStr(), w = daysAgo(6);
+    const today = allLogs.filter(l => dayOf(l.created_at) === t);
+    const week = allLogs.filter(l => dayOf(l.created_at) >= w);
+    const staffToday = new Set(today.map(l => l.user_id || l.user_name).filter(Boolean)).size;
+    const failed = week.filter(l => l.action === 'login_failed' || l.action === 'login_blocked').length;
+    const tile = (icon, cls, num, label) => `<div class="lg-stat ${cls}"><span class="lg-stat-ico">${icon}</span><div><div class="lg-stat-num">${num}</div><div class="lg-stat-label">${label}</div></div></div>`;
+    statsEl.innerHTML =
+      tile('📅', 'blue', today.length, 'Things done today') +
+      tile('👥', 'green', staffToday, 'People active today') +
+      tile('🗓️', 'purple', week.length, 'In the last 7 days') +
+      tile('⛔', failed ? 'red' : 'grey', failed, 'Wrong passwords (7 days)');
+  }
 
-    statsEl.innerHTML = `
-      <div class="comm-stat"><span class="comm-stat-num">${logs.length}</span><div class="comm-stat-label">Total Events</div></div>
-      <div class="comm-stat s-green"><span class="comm-stat-num">${logins}</span><div class="comm-stat-label">Login Events</div></div>
-      <div class="comm-stat s-orange"><span class="comm-stat-num">${scores}</span><div class="comm-stat-label">Score Submissions</div></div>
-      <div class="comm-stat s-red"><span class="comm-stat-num">${todayCount}</span><div class="comm-stat-label">Events Today</div></div>
-    `;
+  function entry(log) {
+    const a = ACTIONS[log.action] || ['•', log.action ? nice(log.action) : 'Activity', 'grey'];
+    const ts = new Date(log.created_at);
+    const time = isNaN(ts) ? '' : ts.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' });
+    const name = log.user_name || 'System';
+    const initials = name.split(/\s+/).map(p => p[0] || '').join('').substring(0, 2).toUpperCase();
+    return `<li class="lg-item lg-${a[2]}">
+      <div class="lg-time">${esc(time)}</div>
+      <div class="lg-dot" aria-hidden="true">${a[0]}</div>
+      <div class="lg-card">
+        <div class="lg-top">
+          <span class="lg-badge">${esc(a[1])}</span>
+          <span class="lg-cat">${esc(nice(log.category))}</span>
+        </div>
+        <div class="lg-what">${esc(log.target || '—')}</div>
+        <div class="lg-who"><span class="lg-av">${esc(initials)}</span><b>${esc(name)}</b><span>${esc(ROLE_LABELS[log.role] || log.role || '')}</span></div>
+      </div>
+    </li>`;
   }
 
   function render() {
-    const logs = getFiltered();
-    totalPill.textContent = `${logs.length} event${logs.length !== 1 ? 's' : ''}`;
-
-    if (logs.length === 0) {
-      tableBody.innerHTML = `
-        <tr><td colspan="5" style="text-align:center;color:#9ca3af;padding:48px 24px">
-          <div style="font-size:2rem;margin-bottom:10px">📋</div>
-          <div style="font-size:0.85rem">No activity yet. Events appear here as staff log in and perform actions.</div>
-        </td></tr>`;
+    rangeBox.querySelectorAll('[data-range]').forEach(b => b.classList.toggle('on', b.dataset.range === range));
+    if (loadError && !allLogs.length) {
+      totalPill.textContent = '—';
+      listEl.innerHTML = `<div class="lg-empty"><div>⚠️</div><p>${esc(loadError)}</p></div>`;
+      moreBtn.hidden = true;
       return;
     }
-
-    tableBody.innerHTML = logs.map(log => {
-      const badge   = ACTION_BADGES[log.action] || { cls:'log-system', label: log.action };
-      const roleLabel = ROLE_LABELS[log.role] || log.role || '—';
-      const ts      = log.created_at ? new Date(log.created_at) : new Date();
-      const timeStr = ts.toLocaleString('en-NG', {
-        day:'numeric', month:'short', year:'numeric',
-        hour:'2-digit', minute:'2-digit'
-      });
-      const initials = (log.user_name || 'SY').split(' ').map(p => p[0]).join('').substring(0, 2).toUpperCase();
-
-      return `<tr>
-        <td style="white-space:nowrap;color:#6b7280;font-size:0.72rem">${timeStr}</td>
-        <td>
-          <div style="display:flex;align-items:center;gap:8px">
-            <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#6366f1);color:#fff;font-size:0.62rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">${initials}</div>
-            <div>
-              <div style="font-size:0.8rem;font-weight:600;color:#111827">${log.user_name || 'System'}</div>
-              <div style="font-size:0.7rem;color:#9ca3af">${roleLabel}</div>
-            </div>
-          </div>
-        </td>
-        <td><span class="log-action-badge ${badge.cls}">${badge.label}</span></td>
-        <td style="font-size:0.78rem;color:#374151;max-width:320px">${log.target || '—'}</td>
-        <td style="font-size:0.72rem;color:#9ca3af">${log.category || '—'}</td>
-      </tr>`;
-    }).join('');
+    const logs = getFiltered();
+    totalPill.textContent = `${logs.length} event${logs.length !== 1 ? 's' : ''}`;
+    if (!logs.length) {
+      listEl.innerHTML = `<div class="lg-empty"><div>📋</div><p>${allLogs.length
+        ? 'Nothing matches. Try “Everything” or clear the search.'
+        : 'No activity yet. Events appear here as staff log in and work.'}</p></div>`;
+      moreBtn.hidden = true;
+      return;
+    }
+    const part = logs.slice(0, shown);
+    const groups = [];
+    part.forEach(l => {
+      const d = dayOf(l.created_at) || 'unknown';
+      const g = groups[groups.length - 1];
+      if (g && g.day === d) g.items.push(l); else groups.push({ day: d, items: [l] });
+    });
+    listEl.innerHTML = groups.map(g => `
+      <section class="lg-day">
+        <h3 class="lg-day-head"><span>${esc(g.day === 'unknown' ? 'Date not known' : dayLabel(g.day))}</span><em>${g.items.length}</em></h3>
+        <ul class="lg-list">${g.items.map(entry).join('')}</ul>
+      </section>`).join('');
+    moreBtn.hidden = logs.length <= shown;
+    moreBtn.textContent = `Show more (${logs.length - shown} left)`;
   }
 
-  searchEl?.addEventListener('input', render);
-  categoryEl?.addEventListener('change', render);
-  roleFilterEl?.addEventListener('change', render);
+  const rerender = () => { shown = 60; render(); };
+  searchEl.addEventListener('input', rerender);
+  categoryEl.addEventListener('change', rerender);
+  roleFilterEl.addEventListener('change', rerender);
+  rangeBox.addEventListener('click', e => {
+    const b = e.target.closest('[data-range]'); if (!b) return;
+    range = b.dataset.range; rerender();
+  });
+  moreBtn.addEventListener('click', () => { shown += 60; render(); });
+  $('logPrint').addEventListener('click', () => { const keep = shown; shown = 100000; render(); window.print(); shown = keep; render(); });
 
-  /* Auto-refresh every 30 seconds to pick up new entries */
-  setInterval(async () => { await fetchLogs(); renderStats(); render(); }, 30000);
+  /* Refresh every 30 seconds to pick up new entries */
+  setInterval(async () => {
+    if (document.hidden) return;
+    await fetchLogs(); fillCategoryOptions(); renderStats(); render();
+  }, 30000);
 
   await fetchLogs();
+  fillCategoryOptions();
   renderStats();
   render();
 });

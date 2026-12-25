@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../assets/css/admin/dashboard-shell.css">
   <link rel="stylesheet" href="../assets/css/admin/communications.css">
+  <link rel="stylesheet" href="../assets/css/admin/activity-logs.css">
   <!-- School app (PWA) -->
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#6B0F1A">
@@ -101,57 +102,46 @@
           <div class="user-avatar" id="userAvatar"><img src="../assets/images/logo.png" alt="RCA" style="width:36px;height:36px;object-fit:contain;border-radius:6px;"></div>
         </div>
       </header>
-          <main class="admin-main">
+    <main class="admin-main">
 
-      <div class="comm-stats" id="logStats"></div>
-
-      <div class="comm-toolbar">
-        <div class="comm-search-wrap">
-          <span class="comm-search-icon">🔍</span>
-          <input type="search" id="logSearch" class="form-control" placeholder="Search user, action or target…" autocomplete="new-password">
+      <section class="lg-hero">
+        <div>
+          <span class="lg-hero-tag">&#128065; ICT Admin only</span>
+          <h2>Activity Log</h2>
+          <p>Who did what on the website, and when &mdash; newest first. Refreshes by itself every 30 seconds.</p>
         </div>
-        <select id="logCategory" class="form-control" style="min-width:150px">
-          <option value="all">All Categories</option>
-          <option value="login">Login Events</option>
-          <option value="scores">Score Entry</option>
-          <option value="approvals">Approvals</option>
-          <option value="payments">Payments</option>
-          <option value="users">User Management</option>
-          <option value="results">Results / Published</option>
-          <option value="review">Class Review</option>
-          <option value="system">System</option>
-        </select>
-        <select id="logRoleFilter" class="form-control" style="min-width:160px">
-          <option value="all">All Roles</option>
+        <button type="button" class="lg-hero-btn" id="logPrint">&#128424; Print</button>
+      </section>
+
+      <div class="lg-stats" id="logStats"></div>
+
+      <div class="lg-toolbar">
+        <div class="lg-range" id="logRange" role="group" aria-label="Time">
+          <button type="button" data-range="today">Today</button>
+          <button type="button" data-range="week" class="on">Last 7 days</button>
+          <button type="button" data-range="all">Everything</button>
+        </div>
+        <div class="lg-search">
+          <span aria-hidden="true">&#128269;</span>
+          <input type="search" id="logSearch" placeholder="Search a name, pupil or what was done…" autocomplete="new-password" aria-label="Search the activity log">
+        </div>
+        <select id="logCategory" aria-label="Part of the website"><option value="all">Everything</option></select>
+        <select id="logRoleFilter" aria-label="Who">
+          <option value="all">Everyone</option>
           <option value="ict_admin">ICT Administrator</option>
           <option value="head_teacher">Head Teacher</option>
           <option value="class_teacher">Form Teacher</option>
           <option value="subject_teacher">Subject Teacher</option>
           <option value="accountant">Accountant</option>
+          <option value="proprietor">School Proprietor</option>
+          <option value="parent">Parent</option>
         </select>
-        <span class="um-total-pill" id="logTotal">Loading…</span>
-        <button class="btn btn-outline" onclick="window.print()" style="font-size:0.82rem;white-space:nowrap">🖨 Export</button>
+        <span class="lg-count" id="logTotal">Loading…</span>
       </div>
 
-      <div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,0.07);overflow:hidden">
-        <div style="padding:12px 18px;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between">
-          <span style="font-family:var(--font-heading);font-weight:700;font-size:0.875rem;color:#111827">System Activity Log</span>
-          <span style="font-size:0.72rem;color:#6b7280">Auto-refreshes every 30 seconds</span>
-        </div>
-        <div style="overflow-x:auto">
-          <table class="log-table">
-            <thead>
-              <tr>
-                <th>Timestamp</th>
-                <th>User</th>
-                <th>Action</th>
-                <th>Details</th>
-                <th>Category</th>
-              </tr>
-            </thead>
-            <tbody id="logTableBody"></tbody>
-          </table>
-        </div>
+      <div class="lg-wrap">
+        <div id="logList"><div style="padding:30px;text-align:center;color:#94a3b8">Loading the activity log…</div></div>
+        <button type="button" class="lg-more" id="logMore" hidden>Show more</button>
       </div>
 
     </main>
