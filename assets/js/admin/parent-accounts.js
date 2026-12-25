@@ -517,7 +517,7 @@
       <div class="slip"><div class="h"><img src="${logo}"><div><div class="n">Royal Crystal Academy</div><small>${r.reset ? "Parent Portal Password Reset" : "Parent Portal Activation"}</small></div></div>
       <p style="font-size:13px;margin:0">Dear <strong>${esc(r.full_name)}</strong>, your ${r.reset ? "password reset" : "activation"} code is:</p>
       <div class="code">${esc(r.code)}</div>
-      <ol><li>Go to <strong>${site}</strong></li><li>Click <strong>Use my code</strong></li>
+      <ol><li>Go to <strong>${site}</strong></li><li>Tap the <strong>Use my code</strong> tab at the top (not the password box)</li>
       <li>Enter your phone number (<strong>${esc(r.phone_display)}</strong>) and this code</li><li>Choose ${r.reset ? "a new" : "your own"} password, then sign in</li></ol>
       <small>Code expires ${fmtDate(r.expires_at)}. Keep it private — do not share it. School staff will never ask for your password.</small></div>
       <script>window.onload=function(){window.print()}<\/script></body></html>`);
@@ -751,7 +751,7 @@
         <div class="row"><span>${s.children.length > 1 ? 'Children' : 'Child'}</span><b>${s.children.map(c => `${esc(c.full_name)} <i>(${esc(c.class_name)})</i>`).join('<br>')}</b></div>
         <div class="row"><span>Phone</span><b>${esc(s.phone_display)}</b></div>
         <div class="code">${esc(s.code)}</div>
-        <ol><li>Go to <b>${site}</b></li><li>Click <b>Use my code</b></li><li>Type the phone number above and this code</li><li>${s.reset ? 'Choose a new password (your old one also works until then)' : 'Choose your own password'}, then log in</li></ol>
+        <ol><li>Go to <b>${site}</b></li><li>Tap the <b>Use my code</b> tab at the top (not the password box)</li><li>Type the phone number above and this code</li><li>${s.reset ? 'Choose a new password (your old one also works until then)' : 'Choose your own password'}, then log in</li></ol>
         <div class="f">Code works until ${fmtDate(s.expires_at)}. Keep it private. Help: 08036721390 / 09080061094</div>
       </div>`;
     w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Parent Login Slips</title>

@@ -759,7 +759,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="slip"><div class="h"><img src="${logo}" alt=""><div><div class="n">Royal Crystal Academy</div><small>Parent Portal Login</small></div></div>
         <p style="font-size:13px;margin:0">Dear <strong>${escH(r.full_name)}</strong>, your one-time code is:</p>
         <div class="code">${escH(r.code)}</div>
-        <ol><li>Go to <strong>www.royalcrystalacademy.com.ng/parent-login.html</strong></li><li>Tap <strong>Use my code</strong></li>
+        <ol><li>Go to <strong>www.royalcrystalacademy.com.ng/parent-login.html</strong></li><li>Tap the <strong>Use my code</strong> tab at the top (not the password box)</li>
         <li>Type your phone number (<strong>${escH(r.phone_display)}</strong>) and this code</li><li>Choose your own password, then log in</li></ol>
         <small>Code works until ${when(r.expires_at)}. Keep it private. Help: 08036721390 / 09080061094</small></div>
         <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`);

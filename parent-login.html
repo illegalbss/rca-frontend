@@ -305,6 +305,22 @@
     @keyframes forgotGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(249,115,22,.0); } 50% { box-shadow: 0 0 0 7px rgba(249,115,22,.18); } }
     @keyframes forgotWiggle { 0%,70%,100% { transform: rotate(0); } 75% { transform: rotate(-18deg); } 82% { transform: rotate(14deg); } 89% { transform: rotate(-8deg); } 95% { transform: rotate(4deg); } }
     @media (prefers-reduced-motion: reduce) { .forgot-pill, .forgot-key { animation: none !important; } }
+    /* Two clear choices at the top: password or code */
+    .pl-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #f5eef0; padding: 6px; border-radius: 16px; margin: 0 0 16px; }
+    .pl-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 2px solid transparent; background: transparent; border-radius: 12px; padding: 10px 6px; cursor: pointer; font-family: inherit; color: #6b7280; transition: background .15s, border-color .15s, color .15s; }
+    .pl-tab .ico { font-size: 1.5rem; line-height: 1; }
+    .pl-tab b { font-size: 0.95rem; color: inherit; }
+    .pl-tab small { font-size: 0.7rem; line-height: 1.25; text-align: center; }
+    .pl-tab.on { background: #fff; border-color: #6B0F1A; color: #6B0F1A; box-shadow: 0 4px 12px rgba(107,15,26,.15); }
+    .pl-tab.on small { color: #7c2d3a; }
+    .pl-tab:focus-visible { outline: 3px solid #E8B02A; outline-offset: 2px; }
+    .pl-hint { background: #fffaf0; border: 1px solid #f3dca4; border-left: 4px solid #E8B02A; border-radius: 10px; padding: 9px 12px; font-size: 0.8rem; color: #5b4a1f; margin: 0 0 14px; line-height: 1.45; }
+    .pl-hint b { color: #6B0F1A; }
+    .pl-code-help { display: flex; justify-content: space-between; gap: 8px; font-size: 0.75rem; color: #6b7280; margin-top: 4px; }
+    .pl-code-help .warn { color: #b45309; font-weight: 600; }
+    .pl-code-help .good { color: #15803d; font-weight: 700; }
+    #act_code { font-size: 1.25rem; font-weight: 700; text-align: center; font-family: 'Courier New', monospace; }
+    .info-box { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 8px; padding: 10px 14px; font-size: 0.85rem; margin-bottom: 14px; }
   </style>
   <!-- School app (PWA) -->
   <link rel="manifest" href="/manifest.webmanifest">
@@ -362,7 +378,15 @@
 
     <div class="success-box" id="parentSuccess" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:8px;padding:10px 14px;font-size:0.85rem;margin-bottom:14px"></div>
 
+    <div class="info-box" id="parentInfo" style="display:none"></div>
+
+    <div class="pl-tabs" id="plTabs" role="tablist" aria-label="How do you want to log in?">
+      <button type="button" class="pl-tab on" data-mode="password" role="tab" aria-selected="true"><span class="ico" aria-hidden="true">🔑</span><b>My password</b><small>I have already chosen my password</small></button>
+      <button type="button" class="pl-tab" data-mode="code" role="tab" aria-selected="false"><span class="ico" aria-hidden="true">🎟️</span><b>Use my code</b><small>First time, or the school gave me a code</small></button>
+    </div>
+
     <form id="parentLoginForm" novalidate>
+      <p class="pl-hint">Got a <b>code on a slip</b> from the school? Don't type it here — tap <b>🎟️ Use my code</b> above.</p>
       <div class="form-group">
         <label for="parent_email">Email or Phone Number</label>
         <input type="text" id="parent_email" class="form-control"
@@ -409,20 +433,21 @@
     <!-- Activation: phone + school-issued code, then choose a password -->
     <div id="activatePanel" style="display:none">
       <form id="activateStep1" novalidate>
-        <p style="font-size:0.85rem;color:#374151;margin-bottom:14px">Enter the <strong>phone number printed on your slip</strong> and the <strong>code</strong> on the same slip (an activation code, or a reset code if you forgot your password).</p>
+        <p class="pl-hint" style="margin-bottom:14px"><b>Step 1 of 2.</b> Type the <b>phone number printed on your slip</b> and the <b>code</b> on the same slip. Next you'll choose your own password — after that, you log in with the <b>🔑 My password</b> tab. A code works only once.</p>
         <div class="form-group">
           <label for="act_phone">Phone Number (exactly as printed on your slip)</label>
           <input type="tel" id="act_phone" class="form-control" placeholder="0803 123 4567" autocomplete="tel" required>
         </div>
         <div class="form-group">
           <label for="act_code">Code from the School</label>
-          <input type="text" id="act_code" class="form-control" placeholder="ABCDE-23456" autocomplete="one-time-code" style="text-transform:uppercase;letter-spacing:0.1em" required>
+          <input type="text" id="act_code" class="form-control" placeholder="ABCDE-23456" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="14" style="text-transform:uppercase;letter-spacing:0.1em" required>
+          <div class="pl-code-help"><span id="actCodeMsg">10 letters and numbers, as on the slip</span><span id="actCodeCount">0 / 10</span></div>
         </div>
         <button type="submit" class="parent-login-btn" id="actVerifyBtn">Continue →</button>
       </form>
 
       <form id="activateStep2" novalidate style="display:none">
-        <p style="font-size:0.85rem;color:#374151;margin-bottom:14px" id="actWelcome">Code accepted. Now choose your password.</p>
+        <p class="pl-hint" style="margin-bottom:14px"><b>Step 2 of 2.</b> <span id="actWelcome">Code accepted. Now choose your password.</span></p>
         <div class="form-group">
           <label for="act_password">New Password</label>
           <input type="password" id="act_password" class="form-control" autocomplete="new-password" required>
@@ -509,7 +534,18 @@ document.addEventListener('DOMContentLoaded', () => {
   function clearMessages() {
     errorBox.style.display = 'none';
     successBox.style.display = 'none';
+    infoBox.style.display = 'none';
   }
+  const infoBox = document.getElementById('parentInfo');
+  function showInfo(msg) { infoBox.textContent = msg; infoBox.style.display = 'block'; }
+
+  /* ---- School codes: 10 characters from A–Z and 2–9 (never O, 0, I or 1),
+     usually printed as ABCDE-23456. ---- */
+  const CODE_CHARS = /^[A-HJ-NP-Z2-9]{10}$/;
+  const codeOnly = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const looksLikeCode = v => CODE_CHARS.test(codeOnly(v)) && /^[A-Za-z0-9\s-]+$/.test(String(v || '').trim());
+  const prettyCode = c => c.length > 5 ? c.slice(0, 5) + '-' + c.slice(5, 10) : c;
+  const looksLikePhone = v => { const d = String(v || '').replace(/\D/g, ''); return /^(0\d{10}|234\d{10}|[789]\d{9})$/.test(d) && !/@/.test(v); };
 
   /* ---- "Can't log in?" — WhatsApp the school. Shown as a pop-up when a
      login, code or reset request fails. The message is written for the
@@ -602,6 +638,24 @@ document.addEventListener('DOMContentLoaded', () => {
         window.location.href = 'admin/parent-portal.html';
         return;
       }
+      // The school code typed in the password box: move it to the code
+      // boxes and check it there, so the parent doesn't get stuck.
+      if (!ok && looksLikeCode(pwd)) {
+        btn.textContent = 'Sign In to Parent Portal →';
+        btn.disabled = false;
+        document.getElementById('parent_password').value = '';
+        showActivation(true);
+        codeEl.value = pwd; codeEl.dispatchEvent(new Event('input'));
+        if (looksLikePhone(identifier)) {
+          document.getElementById('act_phone').value = identifier;
+          showInfo('That looks like the code from your slip, so we moved it to the code box for you. Checking it now…');
+          step1.requestSubmit();
+        } else {
+          showInfo('That looks like the code from your slip, so we moved it to the code box. Now type the phone number printed on your slip and press Continue.');
+          document.getElementById('act_phone').focus();
+        }
+        return;
+      }
       failWithHelp(ok ? 'This account is not a parent account. Staff should use the Staff Portal.'
                    : (data.error || 'Could not sign in. Please try again.'), identifier);
     } catch (err) {
@@ -618,6 +672,7 @@ document.addEventListener('DOMContentLoaded', () => {
     clearMessages();
     form.style.display = 'none';
     actPanel.style.display = 'none';
+    tabs.style.display = 'none';
     changePanel.style.display = '';
     const cur = document.getElementById('chg_current');
     if (currentPassword) cur.value = currentPassword;
@@ -669,6 +724,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ['rca_token', 'rca_user_data', 'rca_demo_role', 'rca_demo_name'].forEach(k => sessionStorage.removeItem(k));
     changePanel.style.display = 'none';
     form.style.display = '';
+    tabs.style.display = '';
     clearMessages();
   });
   // Sent here because the server asked for a new password (?change=1).
@@ -678,7 +734,32 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ---- Activation ---- */
+  const tabs = document.getElementById('plTabs');
+  function setTabs(mode) {
+    tabs.querySelectorAll('.pl-tab').forEach(t => { const on = t.dataset.mode === mode; t.classList.toggle('on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  }
+  tabs.addEventListener('click', e => {
+    const t = e.target.closest('.pl-tab'); if (!t) return;
+    showActivation(t.dataset.mode === 'code');
+    document.getElementById(t.dataset.mode === 'code' ? 'act_phone' : 'parent_email').focus();
+  });
+  // Tidy the code as it is typed: capitals, a dash after 5, and a warning
+  // for letters that never appear in a school code.
+  const codeEl = document.getElementById('act_code');
+  codeEl.addEventListener('input', () => {
+    const raw = codeEl.value.toUpperCase();
+    const bad = /[O0I1]/.test(raw);
+    const c = codeOnly(raw).slice(0, 10);
+    codeEl.value = prettyCode(c);
+    const msg = document.getElementById('actCodeMsg');
+    document.getElementById('actCodeCount').textContent = c.length + ' / 10';
+    msg.className = bad ? 'warn' : c.length === 10 ? 'good' : '';
+    msg.textContent = bad ? 'Codes never have O, 0, I or 1 — look at the slip again (it may be Q, D, J, L or 7).'
+      : c.length === 10 ? '✓ Code complete' : '10 letters and numbers, as on the slip';
+  });
   function showActivation(show) {
+    setTabs(show ? 'code' : 'password');
+    tabs.style.display = '';
     clearMessages();
     form.style.display = show ? 'none' : '';
     actPanel.style.display = show ? '' : 'none';
@@ -754,7 +835,14 @@ document.addEventListener('DOMContentLoaded', () => {
     b.disabled = true;
     try {
       const { ok, data } = await post('/parent-activation/verify', { phone, code });
-      if (!ok) { failWithHelp(data.error || 'Could not verify. Please try again.', phone); return; }
+      if (!ok) {
+        infoBox.style.display = 'none';
+        const hint = ok === false && data.error && !/too many/i.test(data.error)
+          ? ' If you have already chosen your password before, a code no longer works — use the 🔑 My password tab, or tap “Forgot your password”.' : '';
+        failWithHelp((data.error || 'Could not verify. Please try again.') + hint, phone);
+        return;
+      }
+      infoBox.style.display = 'none';
       activationToken = data.token;
       document.getElementById('actWelcome').textContent =
         `Welcome${data.first_name ? ', ' + data.first_name : ''}! Your code is accepted — now choose your own password.`;
@@ -795,6 +883,9 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('act_password2').value = '';
     }
   });
+
+  // A link with ?code=1 (on the school's slips) opens straight on "Use my code".
+  if (new URLSearchParams(window.location.search).get('code') === '1') showActivation(true);
 });
 </script>
 </body>
