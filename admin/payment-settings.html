@@ -226,6 +226,25 @@
       </div>
 
       <!-- ── Section 1: Payment Mode ── -->
+      <!-- School bank account(s) — shown to parents on their dashboard -->
+      <div class="ps-section" id="bankAccSection">
+        <div class="ps-section-header">
+          <div class="ps-section-icon ps-icon-green">&#127974;</div>
+          <div>
+            <div class="ps-section-title">School Bank Account (shown to parents)</div>
+            <div class="ps-section-desc">The account parents should pay fees into. It appears on every parent's dashboard with a Copy button. Up to 3 accounts.</div>
+          </div>
+        </div>
+        <div class="ps-section-body">
+          <div id="bankAccRows"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px">
+            <button type="button" class="btn btn-outline btn-sm" id="bankAccAdd">+ Add another account</button>
+            <button type="button" class="btn btn-primary btn-sm" id="bankAccSave">Save bank account</button>
+            <span id="bankAccMsg" style="font-size:0.82rem;font-weight:600"></span>
+          </div>
+        </div>
+      </div>
+
       <div class="ps-section">
         <div class="ps-section-header">
           <div class="ps-section-icon ps-icon-blue">&#128179;</div>
@@ -465,6 +484,7 @@
 <script src="../assets/js/admin/finance-data.js"></script>
 <script src="../assets/js/admin/localstorage.js"></script>
 <script src="../assets/js/admin/dashboard-shell.js"></script>
+<script src="../assets/js/admin/school-bank-accounts.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', async function () {
 
