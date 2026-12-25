@@ -714,3 +714,42 @@
   .ar-table .col-class, .ar-table .col-admission, .ar-table .col-parent { justify-self: stretch; }
   .ar-acts { display: flex; }
 }
+
+/* Tablets, small laptops and phones: pupil cards (the full table only on wide screens),
+   and long names / phone numbers wrap instead of running off the edge. */
+@media (max-width: 1280px) {
+  .ar-table-note { display: none; }
+  .ar-table-card .table-scroll { overflow: visible; }
+  .data-table.ar-table { display: block !important; overflow: visible !important; white-space: normal !important; min-width: 0 !important; width: 100% !important; }
+  .ar-table thead { display: none; }
+  .ar-table tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; padding: 12px; }
+  .ar-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; padding: 14px; border: 1px solid #eef2f7; border-radius: 14px; background: #fff !important; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); min-width: 0; width: auto; box-sizing: border-box; }
+  .ar-table tbody tr:hover { box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08); }
+  .ar-table tbody td { display: block; padding: 0; border: none; width: auto !important; min-width: 0; max-width: none; }
+  .ar-table tbody td, .ar-table tbody td * { white-space: normal !important; }
+  .ar-table .col-serial { display: none; }
+  .ar-table .col-name { grid-column: 1 / 2; grid-row: 1; }
+  .ar-table .col-status { grid-column: 2 / 3; grid-row: 1; justify-self: end; align-self: start; }
+  .ar-table .col-class, .ar-table .col-admission, .ar-table .col-parent { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 4px 8px; font-size: 0.84rem; flex-wrap: wrap; min-width: 0; }
+  .ar-table .col-class::before, .ar-table .col-admission::before, .ar-table .col-parent::before { content: attr(data-label); flex: 0 0 74px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #94a3b8; }
+  .ar-table .col-parent .ar-parent-name { display: inline; min-width: 0; overflow-wrap: anywhere; }
+  .ar-table .col-parent .ar-phone { margin-left: 0; white-space: nowrap !important; }
+  .ar-table .col-class .ar-class-chip { white-space: nowrap !important; }
+  .ar-table .col-actions { grid-column: 1 / -1; padding-top: 4px; border-top: 1px dashed #eef2f7; margin-top: 2px; }
+  .ar-acts { display: flex; justify-content: stretch; gap: 8px; }
+  .ar-acts .ar-act { flex: 1; padding: 8px; font-size: 0.82rem; }
+  .ar-acts .ar-act-more { flex: 0 0 48px; }
+  .ar-st-withdrawn, .ar-st-transferred, .ar-st-deceased, .ar-st-archived { opacity: 0.85; }
+}
+.ar-pupil { align-items: flex-start; }
+.ar-pupil .row-avatar { flex: none; margin-top: 2px; }
+.ar-name-btn { display: block; line-height: 1.3; overflow-wrap: anywhere; word-break: normal; }
+.ar-pupil .ar-admno { white-space: nowrap; }
+@media (min-width: 1281px) {
+  .ar-table .col-name { min-width: 230px; }
+  .ar-table .col-parent { min-width: 170px; }
+  .ar-table .col-admission, .ar-table .col-class .ar-class-chip { white-space: nowrap; }
+}
+@media (max-width: 480px) {
+  .ar-table tbody { grid-template-columns: minmax(0, 1fr); padding: 8px; gap: 10px; }
+}
