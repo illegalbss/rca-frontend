@@ -1,5 +1,27 @@
 /* Shows saved text as plain text on the page. */
 function commEsc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+/* Announcement message: a short preview first; the whole message only
+   after "View" is pressed (like the newsletters). */
+function annBodyHtml(ann) {
+  const full = String(ann.body || '');
+  const flat = full.replace(/\s+/g, ' ').trim();
+  const short = flat.length > 140 ? flat.slice(0, 140).replace(/\s+\S*$/, '') + '…' : flat;
+  const cut = short !== flat || /\n/.test(full.trim());
+  if (!cut) return `<p style="font-size:0.85rem;color:#374151;line-height:1.6;margin:0">${commEsc(full)}</p>`;
+  return `<p class="ann-preview" style="font-size:0.85rem;color:#374151;line-height:1.6;margin:0">${commEsc(short)}</p>` +
+    `<p class="ann-full" hidden style="font-size:0.85rem;color:#374151;white-space:pre-wrap;line-height:1.6;margin:0">${commEsc(full)}</p>` +
+    `<button type="button" class="ann-view" aria-expanded="false" style="margin-top:10px;padding:6px 14px;background:#fff;border:1px solid #6B0F1A;color:#6B0F1A;border-radius:999px;font-size:0.78rem;font-weight:700;cursor:pointer">👁 View</button>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.ann-view');
+  if (!b) return;
+  const card = b.parentElement;
+  const open = b.getAttribute('aria-expanded') !== 'true';
+  card.querySelector('.ann-full').hidden = !open;
+  card.querySelector('.ann-preview').hidden = open;
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  b.textContent = open ? '▲ Hide' : '👁 View';
+});
 /* ============================================
    ANNOUNCEMENTS & EVENTS — announcements.js
    Royal Crystal Academy
@@ -141,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <span style="font-size:0.75rem;color:#9ca3af">${new Date(ann.created_at).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'})}</span>
           </div>
           <h3 style="font-size:1rem;color:#111827;margin-bottom:6px">${commEsc(ann.title)}</h3>
-          <p style="font-size:0.85rem;color:#374151;white-space:pre-wrap;line-height:1.6">${ann.body}</p>
+          ${annBodyHtml(ann)}
           <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
             <span style="font-size:0.75rem;color:#6b7280">— ${commEsc(ann.author || 'Administration')}</span>
             ${canManage ? `
@@ -240,11 +262,11 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <div class="form-group" style="margin-bottom:16px">
             <label class="form-label">Title *</label>
-            <input type="text" id="ann_title" class="form-control" placeholder="e.g. School Closing for Mid-Term Break" value="${existing?.title || ''}">
+            <input type="text" id="ann_title" class="form-control" placeholder="e.g. School Closing for Mid-Term Break" value="${commEsc(existing?.title || '')}">
           </div>
           <div class="form-group" style="margin-bottom:16px">
             <label class="form-label">Message *</label>
-            <textarea id="ann_body" class="form-control" rows="6" placeholder="Type the full announcement here...">${existing?.body || ''}</textarea>
+            <textarea id="ann_body" class="form-control" rows="6" placeholder="Type the full announcement here...">${commEsc(existing?.body || '')}</textarea>
           </div>
           <div class="form-group" style="margin-bottom:16px">
             <label class="form-label">Send To *</label>
@@ -262,7 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <div class="form-group" style="margin-bottom:20px">
             <label class="form-label">Author Name</label>
-            <input type="text" id="ann_author" class="form-control" value="${existing?.author || user?.full_name || 'Administration'}">
+            <input type="text" id="ann_author" class="form-control" value="${commEsc(existing?.author || user?.full_name || 'Administration')}">
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px">
             <button id="closeAnnModal2" class="btn btn-outline" style="flex:1 1 100px">Cancel</button>
@@ -333,25 +355,25 @@ document.addEventListener('DOMContentLoaded', () => {
         <div style="padding:24px">
           <div class="form-group" style="margin-bottom:16px">
             <label class="form-label">Event Title *</label>
-            <input type="text" id="evt_title" class="form-control" placeholder="e.g. Annual Sports Day" value="${existing?.title || ''}">
+            <input type="text" id="evt_title" class="form-control" placeholder="e.g. Annual Sports Day" value="${commEsc(existing?.title || '')}">
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
             <div class="form-group">
               <label class="form-label">Date *</label>
-              <input type="date" id="evt_date" class="form-control" value="${existing?.event_date || ''}">
+              <input type="date" id="evt_date" class="form-control" value="${commEsc(existing?.event_date || '')}">
             </div>
             <div class="form-group">
               <label class="form-label">Time</label>
-              <input type="time" id="evt_time" class="form-control" value="${existing?.time || ''}">
+              <input type="time" id="evt_time" class="form-control" value="${commEsc(existing?.time || '')}">
             </div>
           </div>
           <div class="form-group" style="margin-bottom:16px">
             <label class="form-label">Location</label>
-            <input type="text" id="evt_location" class="form-control" placeholder="e.g. School compound, Church Hall" value="${existing?.location || ''}">
+            <input type="text" id="evt_location" class="form-control" placeholder="e.g. School compound, Church Hall" value="${commEsc(existing?.location || '')}">
           </div>
           <div class="form-group" style="margin-bottom:16px">
             <label class="form-label">Description</label>
-            <textarea id="evt_description" class="form-control" rows="3" placeholder="Brief description of the event...">${existing?.description || ''}</textarea>
+            <textarea id="evt_description" class="form-control" rows="3" placeholder="Brief description of the event...">${commEsc(existing?.description || '')}</textarea>
           </div>
           <div class="form-group" style="margin-bottom:20px">
             <label class="form-label">Visible To *</label>
