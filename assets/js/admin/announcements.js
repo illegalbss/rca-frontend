@@ -1,3 +1,5 @@
+/* Shows saved text as plain text on the page. */
+function commEsc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 /* ============================================
    ANNOUNCEMENTS & EVENTS — announcements.js
    Royal Crystal Academy
@@ -138,14 +140,14 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <span style="font-size:0.75rem;color:#9ca3af">${new Date(ann.created_at).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'})}</span>
           </div>
-          <h3 style="font-size:1rem;color:#111827;margin-bottom:6px">${ann.title}</h3>
+          <h3 style="font-size:1rem;color:#111827;margin-bottom:6px">${commEsc(ann.title)}</h3>
           <p style="font-size:0.85rem;color:#374151;white-space:pre-wrap;line-height:1.6">${ann.body}</p>
           <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-            <span style="font-size:0.75rem;color:#6b7280">— ${ann.author || 'Administration'}</span>
+            <span style="font-size:0.75rem;color:#6b7280">— ${commEsc(ann.author || 'Administration')}</span>
             ${canManage ? `
               <div style="display:flex;gap:8px">
-                <button onclick="editAnnouncement(${ann.id})" style="padding:5px 12px;background:#fff;border:1px solid #d1d5db;border-radius:6px;font-size:0.75rem;cursor:pointer;font-weight:600">✏️ Edit</button>
-                <button onclick="deleteAnnouncement(${ann.id})" style="padding:5px 12px;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:6px;font-size:0.75rem;cursor:pointer;font-weight:600">🗑 Delete</button>
+                <button onclick="editAnnouncement(${Number(ann.id)})" style="padding:5px 12px;background:#fff;border:1px solid #d1d5db;border-radius:6px;font-size:0.75rem;cursor:pointer;font-weight:600">✏️ Edit</button>
+                <button onclick="deleteAnnouncement(${Number(ann.id)})" style="padding:5px 12px;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:6px;font-size:0.75rem;cursor:pointer;font-weight:600">🗑 Delete</button>
               </div>
             ` : ''}
           </div>
@@ -193,19 +195,19 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <div style="flex:1;min-width:0">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
-              <h3 style="font-size:0.95rem;color:#111827;font-weight:700">${ev.title}</h3>
+              <h3 style="font-size:0.95rem;color:#111827;font-weight:700">${commEsc(ev.title)}</h3>
               ${isToday ? '<span style="background:#4f46e5;color:#fff;font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:20px">TODAY</span>' : ''}
               ${isPast ? '<span style="background:#e5e7eb;color:#6b7280;font-size:0.68rem;padding:2px 8px;border-radius:20px">Past</span>' : ''}
             </div>
-            ${ev.time ? `<p style="font-size:0.78rem;color:#6b7280;margin-bottom:4px">🕐 ${ev.time}</p>` : ''}
-            ${ev.location ? `<p style="font-size:0.78rem;color:#6b7280;margin-bottom:4px">📍 ${ev.location}</p>` : ''}
-            ${ev.description ? `<p style="font-size:0.82rem;color:#374151;margin-top:6px">${ev.description}</p>` : ''}
+            ${ev.time ? `<p style="font-size:0.78rem;color:#6b7280;margin-bottom:4px">🕐 ${commEsc(ev.time)}</p>` : ''}
+            ${ev.location ? `<p style="font-size:0.78rem;color:#6b7280;margin-bottom:4px">📍 ${commEsc(ev.location)}</p>` : ''}
+            ${ev.description ? `<p style="font-size:0.82rem;color:#374151;margin-top:6px">${commEsc(ev.description)}</p>` : ''}
             <p style="font-size:0.72rem;color:#9ca3af;margin-top:6px">👥 ${ev.audience === 'all' ? 'Everyone · shown on homepage' : ev.audience === 'parents' ? 'Parents' : 'Staff only'}</p>
           </div>
           ${canManage ? `
             <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
-              <button onclick="editEvent(${ev.id})" style="padding:5px 10px;background:#fff;border:1px solid #d1d5db;border-radius:6px;font-size:0.72rem;cursor:pointer">✏️</button>
-              <button onclick="deleteEvent(${ev.id})" style="padding:5px 10px;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:6px;font-size:0.72rem;cursor:pointer">🗑</button>
+              <button onclick="editEvent(${Number(ev.id)})" style="padding:5px 10px;background:#fff;border:1px solid #d1d5db;border-radius:6px;font-size:0.72rem;cursor:pointer">✏️</button>
+              <button onclick="deleteEvent(${Number(ev.id)})" style="padding:5px 10px;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:6px;font-size:0.72rem;cursor:pointer">🗑</button>
             </div>
           ` : ''}
         </div>`;

@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../assets/css/variables.css">
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../assets/css/admin/dashboard-shell.css">
+  <link rel="stylesheet" href="../assets/css/admin/rca-look.css">
   <!-- School app (PWA) -->
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#6B0F1A">
@@ -93,14 +94,11 @@
       </div>
     </header>
 
-    <main class="admin-main">
+    <main class="admin-main rca-look no-cards" data-hero-tag="Communication" data-hero-title="School Programme of Events" data-hero-text="Weekly event schedule for each term — visible to staff only." data-hero-icon="🗓️">
 
       <!-- Page header row -->
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px">
-        <div>
-          <h2 style="font-size:1.1rem;font-weight:700;color:#1a3a5c;margin-bottom:4px">School Programme of Events</h2>
-          <p style="font-size:0.83rem;color:#6b7280">Official weekly event schedule for each term — visible to staff only.</p>
-        </div>
+        <div></div>
         <button id="newProgBtn" class="btn btn-primary" style="display:none">
           + New Programme
         </button>
@@ -137,5 +135,6 @@
 <script src="../assets/js/admin/dashboard-shell.js"></script>
 <script src="../assets/js/admin/prepared-programmes.js"></script>
 <script src="../assets/js/admin/school-programme.js"></script>
+<script src="../assets/js/admin/rca-look.js"></script>
 </body>
 </html>

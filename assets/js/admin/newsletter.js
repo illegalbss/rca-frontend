@@ -1,3 +1,5 @@
+/* Shows saved text as plain text on the page. */
+function commEsc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 /* ============================================
    NEWSLETTER — newsletter.js
    Royal Crystal Academy
@@ -177,27 +179,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const btns = [];
     if (nl.status === 'draft' && canCreate) {
-      btns.push(btn('✏️ Edit',            '#fff',    '#d1d5db', '#374151', `window.editNewsletter(${nl.id})`));
-      btns.push(btn('📤 Submit',          '#1a3a5c', 'none',    '#fff',    `window.submitNewsletter(${nl.id})`));
-      btns.push(btn('🗑 Delete',          '#fef2f2', '#fecaca', '#dc2626', `window.deleteNewsletter(${nl.id})`));
+      btns.push(btn('✏️ Edit',            '#fff',    '#d1d5db', '#374151', `window.editNewsletter(${Number(nl.id)})`));
+      btns.push(btn('📤 Submit',          '#1a3a5c', 'none',    '#fff',    `window.submitNewsletter(${Number(nl.id)})`));
+      btns.push(btn('🗑 Delete',          '#fef2f2', '#fecaca', '#dc2626', `window.deleteNewsletter(${Number(nl.id)})`));
     }
     if (nl.status === 'pending_approval') {
       if (canApprove) {
-        btns.push(btn('✅ Approve',       '#059669', 'none',    '#fff',    `window.approveNewsletter(${nl.id})`));
-        btns.push(btn('❌ Reject',        '#fef2f2', '#fecaca', '#dc2626', `window.rejectNewsletter(${nl.id})`));
+        btns.push(btn('✅ Approve',       '#059669', 'none',    '#fff',    `window.approveNewsletter(${Number(nl.id)})`));
+        btns.push(btn('❌ Reject',        '#fef2f2', '#fecaca', '#dc2626', `window.rejectNewsletter(${Number(nl.id)})`));
       }
-      btns.push(btn('👁 Preview',         '#fff',    '#d1d5db', '#374151', `window.viewNewsletter(${nl.id})`));
+      btns.push(btn('👁 Preview',         '#fff',    '#d1d5db', '#374151', `window.viewNewsletter(${Number(nl.id)})`));
     }
     if (nl.status === 'published') {
-      btns.push(btn('👁 View',            '#fff',    '#d1d5db', '#374151', `window.viewNewsletter(${nl.id})`));
-      if (isManager) btns.push(btn('📦 Archive', '#f3f4f6', '#d1d5db', '#374151', `window.archiveNewsletter(${nl.id})`));
+      btns.push(btn('👁 View',            '#fff',    '#d1d5db', '#374151', `window.viewNewsletter(${Number(nl.id)})`));
+      if (isManager) btns.push(btn('📦 Archive', '#f3f4f6', '#d1d5db', '#374151', `window.archiveNewsletter(${Number(nl.id)})`));
     }
     if (nl.status === 'rejected' && canCreate) {
-      btns.push(btn('✏️ Edit & Resubmit', '#1a3a5c', 'none',    '#fff',    `window.editNewsletter(${nl.id})`));
-      btns.push(btn('🗑 Delete',          '#fef2f2', '#fecaca', '#dc2626', `window.deleteNewsletter(${nl.id})`));
+      btns.push(btn('✏️ Edit & Resubmit', '#1a3a5c', 'none',    '#fff',    `window.editNewsletter(${Number(nl.id)})`));
+      btns.push(btn('🗑 Delete',          '#fef2f2', '#fecaca', '#dc2626', `window.deleteNewsletter(${Number(nl.id)})`));
     }
     if (nl.status === 'archived' && isManager) {
-      btns.push(btn('🗑 Delete',          '#fef2f2', '#fecaca', '#dc2626', `window.deleteNewsletter(${nl.id})`));
+      btns.push(btn('🗑 Delete',          '#fef2f2', '#fecaca', '#dc2626', `window.deleteNewsletter(${Number(nl.id)})`));
     }
 
     return `
@@ -205,16 +207,16 @@ document.addEventListener('DOMContentLoaded', () => {
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <span style="background:${sc.bg};color:${sc.color};font-size:0.72rem;font-weight:700;padding:3px 10px;border-radius:20px">${sc.icon} ${sc.label}</span>
-            ${nl.issue ? `<span style="background:#eff6ff;color:#1d4ed8;font-size:0.7rem;font-weight:600;padding:3px 10px;border-radius:20px">📋 ${nl.issue}</span>` : ''}
+            ${nl.issue ? `<span style="background:#eff6ff;color:#1d4ed8;font-size:0.7rem;font-weight:600;padding:3px 10px;border-radius:20px">📋 ${commEsc(nl.issue)}</span>` : ''}
           </div>
           <span style="font-size:0.75rem;color:#9ca3af;white-space:nowrap">${created}</span>
         </div>
 
-        <h3 style="font-size:1rem;color:#111827;margin-bottom:6px;font-weight:700">${nl.title}</h3>
+        <h3 style="font-size:1rem;color:#111827;margin-bottom:6px;font-weight:700">${commEsc(nl.title)}</h3>
         <p style="font-size:0.83rem;color:#6b7280;margin-bottom:8px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.5">${preview}</p>
 
         ${nl.status === 'rejected' && nl.rejection_reason
-          ? `<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.78rem;color:#dc2626"><strong>Rejection reason:</strong> ${nl.rejection_reason}</div>`
+          ? `<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.78rem;color:#dc2626"><strong>Rejection reason:</strong> ${commEsc(nl.rejection_reason)}</div>`
           : ''}
         ${nl.status === 'published' && pubDate
           ? `<p style="font-size:0.72rem;color:#059669;margin-bottom:4px">Published ${pubDate} — visible to parents &amp; staff</p>`
@@ -224,7 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
           : ''}
 
         <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-          <span style="font-size:0.75rem;color:#6b7280">— ${nl.author || 'Administration'}</span>
+          <span style="font-size:0.75rem;color:#6b7280">— ${commEsc(nl.author || 'Administration')}</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap">${btns.join('')}</div>
         </div>
       </div>`;
@@ -430,15 +432,15 @@ document.addEventListener('DOMContentLoaded', () => {
         <div style="padding:32px">
           <div style="text-align:center;border-bottom:2px solid #1a3a5c;padding-bottom:22px;margin-bottom:26px">
             <div style="font-size:0.75rem;color:#6b7280;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">
-              Royal Crystal Academy ${nl.session ? '• Session ' + nl.session : ''}
+              Royal Crystal Academy ${nl.session ? '• Session ' + commEsc(nl.session) : ''}
             </div>
-            <h2 style="font-size:1.5rem;color:#1a3a5c;font-weight:800;margin-bottom:6px">${nl.title}</h2>
-            ${nl.issue ? `<div style="font-size:0.88rem;color:#4b5563;margin-bottom:4px">${nl.issue}</div>` : ''}
+            <h2 style="font-size:1.5rem;color:#1a3a5c;font-weight:800;margin-bottom:6px">${commEsc(nl.title)}</h2>
+            ${nl.issue ? `<div style="font-size:0.88rem;color:#4b5563;margin-bottom:4px">${commEsc(nl.issue)}</div>` : ''}
             <div style="font-size:0.8rem;color:#9ca3af">${displayDate}</div>
           </div>
           <div style="font-size:0.9rem;color:#374151;line-height:1.85;white-space:pre-wrap">${nl.body}</div>
           <div style="margin-top:28px;padding-top:18px;border-top:1px solid #e5e7eb;font-size:0.78rem;color:#9ca3af;text-align:center">
-            — ${nl.author || 'The Administration'} • Royal Crystal Academy
+            — ${commEsc(nl.author || 'The Administration')} • Royal Crystal Academy
           </div>
         </div>
       </div>`;

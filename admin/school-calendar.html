@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../assets/css/admin/dashboard-shell.css">
   <link rel="stylesheet" href="../assets/css/admin/communications.css">
+  <link rel="stylesheet" href="../assets/css/admin/rca-look.css">
   <!-- School app (PWA) -->
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#6B0F1A">
@@ -80,8 +81,8 @@
   <div class="admin-content">
     <header class="admin-topbar">
       <button class="sidebar-toggle" id="sidebarToggle">&#9776;</button>
-      <h1 class="topbar-title">School Calendar 2025/2026</h1>
-      <span class="topbar-session">Academic Session: 2025/2026</span>
+      <h1 class="topbar-title">School Calendar</h1>
+      <span class="topbar-session">Academic Session</span>
       <button class="topbar-bell" title="Notifications">&#128276;<span class="topbar-bell-badge">4</span></button>
       <div class="topbar-user">
         <span class="user-role-badge" id="userRoleBadge">Guest</span>
@@ -89,7 +90,7 @@
       </div>
     </header>
 
-    <main class="admin-main">
+    <main class="admin-main rca-look" data-hero-tag="Communication" data-hero-title="School Calendar" data-hero-text="Term dates, holidays and school events for the session." data-hero-icon="📅">
 
       <div class="cal-grid">
 
@@ -107,7 +108,7 @@
           <!-- Term overview -->
           <div class="cal-card">
             <div class="cal-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-              <span class="cal-title">Academic Term Overview — 2025/2026</span>
+              <span class="cal-title">Academic Term Overview</span>
               <span style="display:flex;gap:8px;flex-wrap:wrap">
                 <button type="button" onclick="RCA_CALENDAR_PRINT.open()" class="btn btn-outline btn-sm" style="font-size:0.8rem">&#128424; Print Calendar (A4)</button>
                 <button type="button" id="calUploadBtn" class="btn btn-outline btn-sm" style="display:none;font-size:0.8rem">&#11014; Upload many</button>
@@ -176,6 +177,7 @@
 <script src="../assets/js/calendar-print.js"></script>
 <script src="../assets/js/admin/school-calendar.js"></script>
 <script src="../assets/js/admin/calendar-upload.js"></script>
+<script src="../assets/js/admin/rca-look.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const u = window.CURRENT_USER;

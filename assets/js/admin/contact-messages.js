@@ -55,13 +55,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px">
           <div>
             <div style="font-weight:700;font-size:0.92rem;color:#111827">${escapeHtml(m.name)}${isParentMsg(m) ? ' <span style="background:#f5e6e8;color:#6b0f1a;padding:2px 8px;border-radius:20px;font-size:0.65rem;font-weight:700;vertical-align:middle">PARENT</span>' : ''}</div>
-            <div style="font-size:0.75rem;color:#6b7280">${subjectLabel} · ${sent}</div>
+            <div style="font-size:0.75rem;color:#6b7280">${escapeHtml(subjectLabel)} · ${escapeHtml(sent)}</div>
           </div>
           <span style="background:${sc.bg};color:${sc.color};padding:3px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;white-space:nowrap">${sc.label}</span>
         </div>
 
         <div style="font-size:0.8rem;color:#374151;margin-bottom:10px">
-          <a href="mailto:${m.email}" style="color:var(--color-primary,#6b0f1a)">${m.email}</a>${m.phone ? ` · ${m.phone}` : ''}
+          <a href="mailto:${escapeHtml(encodeURIComponent(m.email || '').replace(/%40/g, '@'))}" style="color:var(--color-primary,#6b0f1a);overflow-wrap:anywhere">${escapeHtml(m.email)}</a>${m.phone ? ` · ${escapeHtml(m.phone)}` : ''}
         </div>
         <div style="font-size:0.83rem;color:#374151;background:#f9fafb;border-radius:8px;padding:10px 12px;margin-bottom:12px;line-height:1.6;white-space:pre-line">${escapeHtml(m.message)}</div>
 
@@ -70,14 +70,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         ${isParentMsg(m) ? `
         <div style="margin-bottom:12px">
-          <textarea id="reply-${m.id}" rows="2" placeholder="${m.admin_reply ? 'Update your reply…' : 'Write a reply the parent will see, e.g. “Corrected — the surname now reads Okafor.”'}" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:0.82rem;font-family:inherit"></textarea>
-          <button class="btn btn-sm btn-primary" style="font-size:0.72rem;margin-top:6px" onclick="window._msgReply(${m.id})">&#9993; Send Reply &amp; Resolve</button>
+          <textarea id="reply-${Number(m.id)}" rows="2" placeholder="${m.admin_reply ? 'Update your reply…' : 'Write a reply the parent will see, e.g. “Corrected — the surname now reads Okafor.”'}" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:0.82rem;font-family:inherit"></textarea>
+          <button class="btn btn-sm btn-primary" style="font-size:0.72rem;margin-top:6px" onclick="window._msgReply(${Number(m.id)})">&#9993; Send Reply &amp; Resolve</button>
         </div>` : ''}
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #f3f4f6;padding-top:12px">
-          ${m.status === 'unread' ? `<button class="btn btn-sm btn-outline" style="font-size:0.72rem" onclick="window._msgUpdate(${m.id},'read')">Mark Read</button>` : ''}
-          ${m.status !== 'replied' ? `<button class="btn btn-sm btn-primary" style="font-size:0.72rem" onclick="window._msgUpdate(${m.id},'replied')">${isParentMsg(m) ? 'Mark Resolved (notifies parent)' : 'Mark Replied'}</button>` : ''}
-          <button class="btn btn-sm btn-outline" style="font-size:0.72rem;color:#dc2626;margin-left:auto" onclick="window._msgDelete(${m.id},'${m.name.replace(/'/g, "\\'")}')">Delete</button>
+          ${m.status === 'unread' ? `<button class="btn btn-sm btn-outline" style="font-size:0.72rem" onclick="window._msgUpdate(${Number(m.id)},'read')">Mark Read</button>` : ''}
+          ${m.status !== 'replied' ? `<button class="btn btn-sm btn-primary" style="font-size:0.72rem" onclick="window._msgUpdate(${Number(m.id)},'replied')">${isParentMsg(m) ? 'Mark Resolved (notifies parent)' : 'Mark Replied'}</button>` : ''}
+          <button class="btn btn-sm btn-outline" style="font-size:0.72rem;color:#dc2626;margin-left:auto" data-name="${escapeHtml(m.name)}" onclick="window._msgDelete(${Number(m.id)}, this.dataset.name)">Delete</button>
         </div>
       </div>`;
   }
@@ -89,8 +89,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const main = document.getElementById('contactMain');
     main.innerHTML = `
-      <div style="overflow-x:auto;margin-bottom:20px;-webkit-overflow-scrolling:touch">
-        <div style="display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px;min-width:600px">
+      <div class="cm-stats-wrap" style="overflow-x:auto;margin-bottom:20px;-webkit-overflow-scrolling:touch">
+        <div class="cm-stats" style="display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px;min-width:600px">
           ${[
             { num: messages.length, label: 'Total Messages', color: '#1d4ed8', icon: '✉️' },
             { num: unreadCount, label: 'Unread', color: '#d97706', icon: '📩' },

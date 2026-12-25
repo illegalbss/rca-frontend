@@ -117,3 +117,9 @@
   .rca-look .approval-stats, .rca-look .score-summary { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; overflow: visible !important; }
   .rca-look .approval-stats > *, .rca-look .score-summary > * { min-width: 0 !important; width: auto !important; }
 }
+
+/* ---- Communication pages ---- */
+@media screen and (max-width: 600px) {
+  .rca-look .cm-stats-wrap { overflow: visible !important; }
+  .rca-look .cm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; min-width: 0 !important; gap: 10px !important; }
+}
