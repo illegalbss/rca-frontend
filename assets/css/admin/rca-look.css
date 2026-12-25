@@ -61,3 +61,34 @@
 .rca-look .back-link { font-weight: 700; color: var(--color-primary, #6B0F1A); }
 .rca-look .class-detail-header { background: #fff; border-radius: 16px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); border-left: 4px solid #E8B02A; }
 .rca-look .detail-card { border-radius: 16px; }
+
+/* ── Money pages and other tables: tidier cards, and rows become cards on phones ── */
+.rca-look .card, .rca-look .fin-card, .rca-look .finance-card { border-radius: 16px; }
+.rca-look > .rca-hero + * { margin-top: 0; }
+@media print { .rca-hero { display: none !important; } }
+
+@media screen and (max-width: 760px) {
+  .rca-look table.rca-cards { display: block !important; width: 100% !important; min-width: 0 !important; white-space: normal !important; border: 0; font-size: 0.86rem !important; }
+  .rca-look table.rca-cards thead { display: none !important; }
+  .rca-look table.rca-cards tbody { display: block; }
+  .rca-look table.rca-cards tbody tr { display: block; margin: 0 0 10px; padding: 10px 12px; background: #fff !important; border: 1px solid #eef2f7; border-left: 4px solid #E8B02A; border-radius: 12px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); }
+  .rca-look table.rca-cards tbody td { display: flex !important; align-items: baseline; justify-content: space-between; gap: 12px; padding: 5px 0 !important; border: 0 !important; text-align: right !important; white-space: normal !important; width: auto !important; min-width: 0 !important; max-width: none !important; overflow-wrap: anywhere; }
+  .rca-look table.rca-cards tbody td + td { border-top: 1px dashed #f1f5f9 !important; }
+  .rca-look table.rca-cards tbody td::before { content: attr(data-label); flex: 0 0 auto; max-width: 45%; text-align: left; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #94a3b8; }
+  .rca-look table.rca-cards tbody td[data-label=""]::before { content: none; }
+  .rca-look table.rca-cards tbody td[data-label=""] { justify-content: flex-end; }
+  .rca-look table.rca-cards tbody td.rca-full { display: block !important; text-align: center !important; border-left: 0; }
+  .rca-look table.rca-cards tbody tr:has(> td.rca-full:only-child) { border-left-color: #eef2f7; }
+  .rca-look table.rca-cards tbody td > * { max-width: 100%; }
+  .rca-look table.rca-cards tfoot { display: block; }
+  .rca-look table.rca-cards tfoot tr { display: block; padding: 10px 12px; border-radius: 12px; background: #fdf8f3; }
+  .rca-look table.rca-cards tfoot td { display: flex !important; justify-content: space-between; border: 0 !important; padding: 3px 0 !important; }
+  .rca-look .table-scroll, .rca-look .table-wrap, .rca-look [style*="overflow-x:auto"], .rca-look [style*="overflow-x: auto"] { overflow: visible !important; }
+}
+@media screen and (max-width: 760px) {
+  /* label on the left, everything in the cell stacked on the right */
+  .rca-look table.rca-cards tbody td { display: block !important; overflow: hidden; }
+  .rca-look table.rca-cards tbody td::before { float: left; margin-right: 12px; padding-top: 2px; }
+  .rca-look table.rca-cards tbody td > div, .rca-look table.rca-cards tbody td > small { text-align: right; }
+  .rca-look table.rca-cards tbody td .row-actions, .rca-look table.rca-cards tbody td [class*="actions"] { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+}

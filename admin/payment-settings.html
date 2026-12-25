@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../assets/css/admin/dashboard-shell.css">
   <link rel="stylesheet" href="../assets/css/admin/finance.css">
+  <link rel="stylesheet" href="../assets/css/admin/rca-look.css">
   <style>
     /* ── Settings Page Styles ── */
     .ps-page-header {
@@ -218,7 +219,7 @@
       </div>
     </header>
 
-    <main class="admin-main">
+    <main class="admin-main rca-look" data-hero-tag="⚙️ Settings" data-hero-title="Payment Settings" data-hero-text="The school bank accounts parents pay into, and other payment settings." data-hero-icon="⚙️">
 
       <div class="ps-page-header">
         <h2>&#9881; Payment System Settings</h2>
@@ -581,5 +582,6 @@ document.addEventListener('DOMContentLoaded', async function () {
   document.getElementById('webhookUrl').value = apiUrl + '/payments/webhook';
 });
 </script>
+<script src="../assets/js/admin/rca-look.js"></script>
 </body>
 </html>

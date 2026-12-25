@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../assets/css/admin/dashboard-shell.css">
   <link rel="stylesheet" href="../assets/css/admin/finance.css">
+  <link rel="stylesheet" href="../assets/css/admin/rca-look.css">
   <!-- School app (PWA) -->
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#6B0F1A">
@@ -99,7 +100,7 @@
       </div>
     </header>
 
-    <main class="admin-main">
+    <main class="admin-main rca-look" data-hero-tag="🧾 Receipts" data-hero-title="Payment Receipts" data-hero-text="Find any payment and print or reprint its receipt." data-hero-icon="🧾">
 
       <!-- Search bar (hidden on print) -->
       <div class="finance-toolbar no-print" style="margin-bottom:var(--space-lg)">
@@ -646,5 +647,6 @@ document.addEventListener('DOMContentLoaded', () => {
   })();
 });
 </script>
+<script src="../assets/js/admin/rca-look.js"></script>
 </body>
 </html>

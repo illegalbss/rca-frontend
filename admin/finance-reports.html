@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../assets/css/admin/dashboard-shell.css">
   <link rel="stylesheet" href="../assets/css/admin/finance.css">
+  <link rel="stylesheet" href="../assets/css/admin/rca-look.css">
   <!-- School app (PWA) -->
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#6B0F1A">
@@ -108,7 +109,7 @@
       </div>
     </header>
 
-    <main class="admin-main">
+    <main class="admin-main rca-look" data-hero-tag="📊 Reports" data-hero-title="Finance Reports" data-hero-text="Who has paid, who is owing, new pupils and fee structures — all in one place." data-hero-icon="📊">
 
       <!-- Filter + print -->
       <div class="finance-toolbar no-print" style="margin-bottom:var(--space-xl)">
@@ -1656,5 +1657,6 @@ document.addEventListener('DOMContentLoaded', () => {
   loadNewPupils();
 });
 </script>
+<script src="../assets/js/admin/rca-look.js"></script>
 </body>
 </html>
