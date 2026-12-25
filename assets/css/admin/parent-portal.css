@@ -1722,3 +1722,10 @@ strong.tone-good { color: #059669; } strong.tone-ok { color: #d97706; } strong.t
 .pp-bank-copy.done { background: #dcfce7; color: #166534; }
 .pp-bank-tip { margin: 12px 0 0; font-size: 0.8rem; color: #475569; line-height: 1.6; }
 .pp-bank-ev { border: 0; background: #fdf0d5; color: #92400e; font: 700 0.78rem Inter, Arial, sans-serif; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+
+/* Phone and desktop menu: the school badge and the profile card stay fixed at
+   the top (like the staff menu); only the links scroll underneath. */
+.pp-sidebar { display: flex; flex-direction: column; overflow: hidden; }
+.pp-sidebar > .pp-sidebar-logo, .pp-sidebar > .pp-sidebar-profile { flex: none; }
+.pp-sidebar > .pp-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.15) transparent; }
+.pp-sidebar > .pp-sidebar-footer { flex: none; }
