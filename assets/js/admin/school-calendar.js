@@ -8,6 +8,10 @@
    Announcements page's "Events" tab, not this page.
 */
 
+// Titles and notes are typed by staff (or uploaded) — always shown as plain text.
+const calEsc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const calColor = v => (/^#[0-9a-f]{3,8}$/i.test(String(v || '')) ? v : '#7c3aed');
+
 async function loadCalendarEvents() {
   try {
     const events = await window.RCA_API.getCalendarEvents();
@@ -91,7 +95,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const isToday = d === today.getDate() && viewMonth === today.getMonth() && viewYear === today.getFullYear();
       const hasEvent = !!eventMap[d];
       html += `<div class="cal-day ${isToday?'today':''} ${hasEvent?'has-event':''}"
-        data-day="${d}" title="${hasEvent ? eventMap[d].map(e=>e.title).join(', ') : ''}">${d}</div>`;
+        data-day="${d}" title="${hasEvent ? calEsc(eventMap[d].map(e=>e.title).join(', ')) : ''}">${d}</div>`;
     }
 
     // Next month filler
@@ -131,15 +135,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else {
       listEl.innerHTML = eventsOnDay.map(e => `
         <div class="cal-event-item">
-          <div class="cal-event-color" style="background:${e.color}"></div>
+          <div class="cal-event-color" style="background:${calColor(e.color)}"></div>
           <div style="flex:1;min-width:0">
-            <div class="cal-event-title">${e.title}</div>
+            <div class="cal-event-title">${calEsc(e.title)}</div>
             <div class="cal-event-date">${fmtDate}</div>
           </div>
           ${canManage ? `
             <div style="display:flex;gap:4px;flex-shrink:0">
-              <button onclick="editCalendarEventById(${e.id})" style="background:none;border:1px solid #e5e7eb;border-radius:6px;padding:3px 8px;font-size:0.7rem;cursor:pointer">Edit</button>
-              <button onclick="deleteCalendarEvent(${e.id})" style="background:none;border:1px solid #fca5a5;color:#dc2626;border-radius:6px;padding:3px 8px;font-size:0.7rem;cursor:pointer">Delete</button>
+              <button onclick="editCalendarEventById(${Number(e.id)})" style="background:none;border:1px solid #e5e7eb;border-radius:6px;padding:3px 8px;font-size:0.7rem;cursor:pointer">Edit</button>
+              <button onclick="deleteCalendarEvent(${Number(e.id)})" style="background:none;border:1px solid #fca5a5;color:#dc2626;border-radius:6px;padding:3px 8px;font-size:0.7rem;cursor:pointer">Delete</button>
             </div>` : ''}
         </div>`).join('');
     }
@@ -166,15 +170,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       const d = new Date(e.date + 'T12:00:00');
       const fmt = d.toLocaleDateString('en-NG', {weekday:'short',day:'numeric',month:'short'});
       return `<div class="cal-event-item">
-        <div class="cal-event-color" style="background:${e.color}"></div>
+        <div class="cal-event-color" style="background:${calColor(e.color)}"></div>
         <div style="flex:1;min-width:0">
-          <div class="cal-event-title">${e.title}</div>
+          <div class="cal-event-title">${calEsc(e.title)}</div>
           <div class="cal-event-date">${fmt}</div>
         </div>
         ${canManage ? `
           <div style="display:flex;gap:4px;flex-shrink:0">
-            <button onclick="editCalendarEventById(${e.id})" style="background:none;border:1px solid #e5e7eb;border-radius:6px;padding:3px 8px;font-size:0.7rem;cursor:pointer">Edit</button>
-            <button onclick="deleteCalendarEvent(${e.id})" style="background:none;border:1px solid #fca5a5;color:#dc2626;border-radius:6px;padding:3px 8px;font-size:0.7rem;cursor:pointer">Delete</button>
+            <button onclick="editCalendarEventById(${Number(e.id)})" style="background:none;border:1px solid #e5e7eb;border-radius:6px;padding:3px 8px;font-size:0.7rem;cursor:pointer">Edit</button>
+            <button onclick="deleteCalendarEvent(${Number(e.id)})" style="background:none;border:1px solid #fca5a5;color:#dc2626;border-radius:6px;padding:3px 8px;font-size:0.7rem;cursor:pointer">Delete</button>
           </div>` : ''}
       </div>`;
     }).join('');
@@ -278,21 +282,21 @@ window.showCalendarEventModal = function(existing = null) {
         </div>
         <div class="form-group" style="margin-bottom:16px">
           <label class="form-label">Title *</label>
-          <input type="text" id="cal_title" class="form-control" placeholder="e.g. First Term Begins" value="${existing?.title || ''}">
+          <input type="text" id="cal_title" class="form-control" placeholder="e.g. First Term Begins" value="${calEsc(existing?.title || '')}">
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
           <div class="form-group">
             <label class="form-label">Start Date *</label>
-            <input type="date" id="cal_date" class="form-control" value="${existing?.date || ''}">
+            <input type="date" id="cal_date" class="form-control" value="${calEsc(String(existing?.date || '').slice(0, 10))}">
           </div>
           <div class="form-group">
             <label class="form-label">End Date (optional)</label>
-            <input type="date" id="cal_end_date" class="form-control" value="${existing?.end_date || ''}">
+            <input type="date" id="cal_end_date" class="form-control" value="${calEsc(String(existing?.end_date || '').slice(0, 10))}">
           </div>
         </div>
         <div class="form-group" style="margin-bottom:20px">
           <label class="form-label">Note (optional)</label>
-          <input type="text" id="cal_note" class="form-control" placeholder="e.g. Parents invited, 9AM–1PM" value="${existing?.note || ''}">
+          <input type="text" id="cal_note" class="form-control" placeholder="e.g. Parents invited, 9AM–1PM" value="${calEsc(existing?.note || '')}">
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px">
           <button id="closeCalModal2" class="btn btn-outline" style="flex:1 1 100px">Cancel</button>

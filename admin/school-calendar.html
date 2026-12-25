@@ -110,6 +110,7 @@
               <span class="cal-title">Academic Term Overview — 2025/2026</span>
               <span style="display:flex;gap:8px;flex-wrap:wrap">
                 <button type="button" onclick="RCA_CALENDAR_PRINT.open()" class="btn btn-outline btn-sm" style="font-size:0.8rem">&#128424; Print Calendar (A4)</button>
+                <button type="button" id="calUploadBtn" class="btn btn-outline btn-sm" style="display:none;font-size:0.8rem">&#11014; Upload many</button>
                 <button id="addCalEventBtn" onclick="showCalendarEventModal()" class="btn btn-primary btn-sm" style="display:none;font-size:0.8rem">+ Add Entry</button>
               </span>
             </div>
@@ -174,6 +175,7 @@
 <script src="../assets/js/admin/dashboard-shell.js"></script>
 <script src="../assets/js/calendar-print.js"></script>
 <script src="../assets/js/admin/school-calendar.js"></script>
+<script src="../assets/js/admin/calendar-upload.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const u = window.CURRENT_USER;
