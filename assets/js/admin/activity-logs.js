@@ -196,7 +196,141 @@ document.addEventListener('DOMContentLoaded', async () => {
     range = b.dataset.range; rerender();
   });
   moreBtn.addEventListener('click', () => { shown += 60; render(); });
-  $('logPrint').addEventListener('click', () => { const keep = shown; shown = 100000; render(); window.print(); shown = keep; render(); });
+  /* ---- Printout: school letterhead, what was chosen, then each day as a table.
+     Built in a hidden frame so the page's own look never spoils the paper.
+     Every piece of saved text goes through esc(). ---- */
+  const LOGO_URL = new URL('../assets/images/logo.png', location.href).href;
+  const PRINT_SCHOOL = {
+    name: 'Royal Crystal Academy',
+    tagline: 'Nursery & Primary School',
+    address: '20/22 Amaigbo Lane, Uwani, Enugu State',
+    phones: '08036721390 / 09080061094',
+    website: 'www.royalcrystalacademy.com.ng'
+  };
+  const RANGE_LABELS = { today: 'Today', week: 'Last 7 days', all: 'Everything' };
+  const longDay = day => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
+
+  function printHtml(logs) {
+    const timeOf = ts => { const d = new Date(ts); return isNaN(d) ? '' : d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' }); };
+    const days = logs.map(l => dayOf(l.created_at)).filter(Boolean).sort();
+    const period = range === 'today' ? longDay(todayStr())
+      : range === 'week' ? `${longDay(daysAgo(6))} – ${longDay(todayStr())}`
+      : days.length ? `${longDay(days[0])} – ${longDay(days[days.length - 1])}` : '—';
+    const filters = [];
+    if (categoryEl.value && categoryEl.value !== 'all') filters.push('Area: ' + nice(categoryEl.value));
+    if (roleFilterEl.value && roleFilterEl.value !== 'all') filters.push('Role: ' + (ROLE_LABELS[roleFilterEl.value] || roleFilterEl.value));
+    if ((searchEl.value || '').trim()) filters.push('Search: “' + searchEl.value.trim() + '”');
+    const people = new Set(logs.map(l => l.user_id || l.user_name).filter(Boolean)).size;
+    const failed = logs.filter(l => l.action === 'login_failed' || l.action === 'login_blocked').length;
+    const printedBy = (user && (user.full_name || user.name)) || '';
+    const printedAt = new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' });
+
+    const groups = [];
+    logs.forEach(l => {
+      const d = dayOf(l.created_at) || 'unknown';
+      const g = groups[groups.length - 1];
+      if (g && g.day === d) g.items.push(l); else groups.push({ day: d, items: [l] });
+    });
+    const body = groups.map(g => `
+      <section class="day">
+        <div class="day-head"><span>${esc(g.day === 'unknown' ? 'Date not known' : new Date(g.day + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</span><em>${g.items.length} event${g.items.length !== 1 ? 's' : ''}</em></div>
+        <table>
+          <thead><tr><th class="t">Time</th><th class="a">What</th><th class="c">Area</th><th>Details</th><th class="w">Done by</th></tr></thead>
+          <tbody>${g.items.map(l => {
+            const a = ACTIONS[l.action] || ['•', l.action ? nice(l.action) : 'Activity', 'grey'];
+            return `<tr class="${a[2]}"><td class="t">${esc(timeOf(l.created_at))}</td><td class="a"><span class="tag">${esc(a[1])}</span></td><td class="c">${esc(nice(l.category))}</td><td class="d">${esc(l.target || '—')}</td><td class="w"><b>${esc(l.user_name || 'System')}</b><small>${esc(ROLE_LABELS[l.role] || l.role || '')}</small></td></tr>`;
+          }).join('')}</tbody>
+        </table>
+      </section>`).join('') || '<p class="none">No activity for this choice.</p>';
+
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Activity Log — ${esc(PRINT_SCHOOL.name)}</title>
+<style>
+  @page { size: A4 portrait; margin: 12mm 11mm 14mm;
+    @bottom-left { content: "Royal Crystal Academy · Activity Log · Confidential"; font: 8px Arial, sans-serif; color: #888; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8px Arial, sans-serif; color: #888; } }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 11px/1.4 Arial, Helvetica, sans-serif; color: #1f2937; }
+  .head { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 3px solid #6B0F1A; }
+  .head img { width: 58px; height: 58px; object-fit: contain; }
+  .head .nm { font: 700 19px Georgia, 'Times New Roman', serif; color: #6B0F1A; text-transform: uppercase; letter-spacing: .03em; }
+  .head .sub { font-size: 10px; color: #444; }
+  .gold { height: 3px; background: #E8B02A; margin: 2px 0 12px; }
+  .title { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin-bottom: 10px; }
+  .title h1 { margin: 0; font-size: 17px; color: #111; letter-spacing: .02em; }
+  .title .meta { text-align: right; font-size: 9.5px; color: #555; }
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+  .box { border: 1px solid #e5d3b0; border-left: 4px solid #E8B02A; background: #fffaf0; border-radius: 6px; padding: 6px 8px; }
+  .box span { display: block; font-size: 8.5px; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; font-weight: 700; }
+  .box b { font-size: 12.5px; color: #111; }
+  .box.red { border-left-color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+  .filters { font-size: 9.5px; color: #555; margin: 0 0 10px; }
+  .day { margin-top: 12px; }
+  .day-head { display: flex; justify-content: space-between; align-items: center; background: #6B0F1A; color: #fff; padding: 5px 9px; border-radius: 5px 5px 0 0; font-weight: 700; font-size: 11px; break-after: avoid; page-break-after: avoid; }
+  .day-head em { font-style: normal; font-weight: 600; font-size: 9.5px; background: rgba(255,255,255,.18); padding: 1px 8px; border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  thead { display: table-header-group; }
+  th { text-align: left; font-size: 8.5px; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; background: #f8f4ec; padding: 4px 6px; border-bottom: 1px solid #e5d3b0; }
+  td { padding: 5px 6px; border-bottom: 1px solid #eee; vertical-align: top; overflow-wrap: anywhere; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  tbody tr:nth-child(even) td { background: #fcfcfd; }
+  .t { width: 44px; white-space: nowrap; color: #374151; font-weight: 700; }
+  .a { width: 104px; } .c { width: 92px; color: #4b5563; } .w { width: 128px; }
+  .w b { display: block; } .w small { color: #6b7280; font-size: 9px; }
+  .tag { display: inline-block; white-space: nowrap; font-size: 9px; font-weight: 700; padding: 1px 7px; border-radius: 10px; border: 1px solid; }
+  .blue .tag { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+  .green .tag { color: #166534; background: #f0fdf4; border-color: #bbf7d0; }
+  .amber .tag { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+  .red .tag { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+  .purple .tag { color: #6d28d9; background: #f5f3ff; border-color: #ddd6fe; }
+  .teal .tag { color: #0f766e; background: #f0fdfa; border-color: #99f6e4; }
+  .grey .tag { color: #4b5563; background: #f3f4f6; border-color: #e5e7eb; }
+  .none { text-align: center; color: #6b7280; padding: 30px 0; }
+  .sign { display: flex; justify-content: space-between; gap: 30px; margin-top: 28px; break-inside: avoid; }
+  .sign div { flex: 1; border-top: 1px solid #555; padding-top: 4px; font-size: 9.5px; color: #555; }
+</style></head><body>
+  <div class="head">
+    <img src="${LOGO_URL}" alt="">
+    <div><div class="nm">${esc(PRINT_SCHOOL.name)}</div>
+    <div class="sub">${esc(PRINT_SCHOOL.tagline)} · ${esc(PRINT_SCHOOL.address)}<br>Tel: ${esc(PRINT_SCHOOL.phones)} · ${esc(PRINT_SCHOOL.website)}</div></div>
+  </div>
+  <div class="gold"></div>
+  <div class="title">
+    <h1>Staff Activity Log</h1>
+    <div class="meta">Printed ${esc(printedAt)}${printedBy ? '<br>by ' + esc(printedBy) : ''}</div>
+  </div>
+  <div class="strip">
+    <div class="box"><span>Period</span><b>${esc(RANGE_LABELS[range] || '')}</b><div style="font-size:9px;color:#555">${esc(period)}</div></div>
+    <div class="box"><span>Events</span><b>${logs.length}</b></div>
+    <div class="box"><span>People</span><b>${people}</b></div>
+    <div class="box${failed ? ' red' : ''}"><span>Wrong passwords</span><b>${failed}</b></div>
+  </div>
+  ${filters.length ? `<p class="filters">Showing only — ${filters.map(esc).join(' · ')}</p>` : ''}
+  ${body}
+  <div class="sign"><div>Checked by (name &amp; signature)</div><div>Date</div></div>
+</body></html>`;
+  }
+
+  async function printLog() {
+    const btn = $('logPrint');
+    btn.disabled = true;
+    try {
+      document.getElementById('logPrintFrame')?.remove();
+      const frame = document.createElement('iframe');
+      frame.id = 'logPrintFrame';
+      frame.setAttribute('aria-hidden', 'true');
+      frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+      document.body.appendChild(frame);
+      const doc = frame.contentDocument;
+      doc.open(); doc.write(printHtml(getFiltered())); doc.close();
+      await Promise.all([...doc.images].map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; setTimeout(r, 4000); })));
+      frame.dataset.ready = '1';
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+    } finally {
+      btn.disabled = false;
+    }
+  }
+  $('logPrint').addEventListener('click', printLog);
 
   /* Refresh every 30 seconds to pick up new entries */
   setInterval(async () => {
