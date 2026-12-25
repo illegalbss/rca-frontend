@@ -389,10 +389,6 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="receipt-seal-wrap">
               <div class="receipt-seal" id="receiptSeal">${sealHtml(null)}</div>
             </div>
-            <div class="receipt-physical-sig-block">
-              <div class="receipt-physical-sig-line"></div>
-              <div class="receipt-physical-sig-label">Receiver's Signature</div>
-            </div>
           </div>
         </div>
       </div>
@@ -475,7 +471,6 @@ document.addEventListener('DOMContentLoaded', () => {
   .head { font-weight: 700; border-bottom: 1px solid #000; padding-bottom: .5mm; margin-bottom: .5mm; }
   .big { font-weight: 700; font-size: 13.5px; }
   .words { font-style: italic; }
-  .sign { margin-top: 7mm; border-top: 1px solid #000; width: 60%; padding-top: .5mm; font-size: 10.5px; }
   .seal { position: relative; width: 44mm; height: 29mm; margin: 2mm auto 0; filter: grayscale(1) brightness(.55) contrast(2.2); }
   .seal-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .seal-sig { position: absolute; left: 40%; width: 40%; top: 22%; height: 27%; object-fit: contain; }
@@ -505,7 +500,6 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="small">Amount in words:</div>
   <div class="words">${esc(words)}</div>
   ${p.recorded_by_name ? `<div class="small" style="margin-top:1.5mm">Received by: ${esc(p.recorded_by_name)}</div>` : ''}
-  <div class="sign">Cashier's signature</div>
   ${stamp}
   <div class="hr"></div>
   <div class="c big">Thank you</div>

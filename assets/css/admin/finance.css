@@ -798,3 +798,40 @@
 .pe-viewer-box img { max-width: 90vw; max-height: 80vh; object-fit: contain; }
 .pe-viewer-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
 @media (max-width: 560px) { .pe-card { flex-direction: column; } .pe-thumb { width: 100%; height: 180px; } }
+
+/* ---- Receipt on phones: centred top, stacked fields, neat amount box ----
+   Screen only, so the printed receipt keeps its paper layout. */
+.receipt-physical-sig-row { justify-content: center; }
+@media screen and (max-width: 600px) {
+  #receiptPrintSection .receipt-print-btn { display: grid !important; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px !important; }
+  #receiptPrintSection .receipt-print-btn .btn { width: 100%; min-width: 0; white-space: normal; line-height: 1.25; justify-content: center; padding: 10px 8px; font-size: 0.85rem; }
+  #receiptPrintSection #backToListBtn { grid-column: 1 / -1; }
+  .receipt-wrap, .receipt-card { padding: 0 !important; margin: 0; }
+  .receipt-physical { border-radius: 14px; border-width: 2px; box-shadow: 0 6px 20px rgba(26,58,107,.12); }
+  .receipt-physical-watermark { width: 240px; height: 240px; }
+  .receipt-physical-header { flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 16px 14px 12px; }
+  .receipt-physical-logo { width: 64px; height: 64px; margin: 0; }
+  .receipt-physical-org-name { font-size: 1.15rem; }
+  .receipt-physical-org-sub { font-size: 0.62rem; }
+  .receipt-physical-contact { font-size: 0.68rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .receipt-physical-badge { padding-top: 12px; }
+  .receipt-physical-badge-title { font-size: 0.9rem; padding: 6px 20px; }
+  .receipt-details { gap: 10px 12px; padding: 12px; }
+  .receipt-physical-row { display: block; margin: 0; }
+  .receipt-physical-field, .receipt-physical-field-inline {
+    display: flex; flex-direction: column; align-items: stretch; gap: 2px; margin-bottom: 12px;
+  }
+  .receipt-physical-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: .04em; color: #556; white-space: normal; }
+  .receipt-physical-value { font-size: 0.95rem; overflow-wrap: anywhere; }
+  .receipt-physical-suffix { display: none; }
+  .receipt-physical-amount-box {
+    display: grid; grid-template-columns: auto 1fr auto auto auto; align-items: baseline;
+    gap: 4px 6px; padding: 12px; border: 1px solid #c7d0e0; border-radius: 10px; background: #f7f9fc;
+  }
+  .receipt-physical-amount-caption { grid-column: 1 / -1; font-size: 0.7rem; color: #556; letter-spacing: .04em; }
+  .receipt-physical-amount-naira { min-width: 0; padding: 0 6px 2px; font-size: 1.25rem; }
+  .receipt-physical-amount-kobo { min-width: 0; padding: 0 6px 2px; }
+  .receipt-physical-mode { grid-column: 1 / -1; justify-self: start; margin: 4px 0 0; }
+  .receipt-physical-sig-row { margin-top: 14px; }
+  .receipt-seal { width: 190px; height: 127px; }
+}
