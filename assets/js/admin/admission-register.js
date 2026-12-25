@@ -62,11 +62,18 @@ document.addEventListener('DOMContentLoaded', async function () {
 
   function fmtDate(d) {
     if (!d) return '—';
-    try {
-      return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {
-        day: '2-digit', month: 'short', year: 'numeric'
-      });
-    } catch (e) { return d || '—'; }
+    var m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return '—';
+    var dt = new Date(+m[1], +m[2] - 1, +m[3]);
+    if (isNaN(dt)) return '—';
+    return dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  // Everything from the database is shown as plain text.
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
   }
 
   function getInitials(name) {
@@ -93,7 +100,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       deceased:    '<span class="ar-badge ar-badge-deceased">Deceased</span>',
       archived:    '<span class="ar-badge ar-badge-deceased">Removed</span>'
     };
-    return map[status] || ('<span class="ar-badge ar-badge-active">' + (status || 'Active') + '</span>');
+    return map[status] || ('<span class="ar-badge ar-badge-active">' + esc(status || 'Active') + '</span>');
   }
 
   function closeModal(id) {
@@ -169,36 +176,104 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
 
     tableBody.innerHTML = sorted.map(function (r, i) {
-      var genderClass = (r.gender || '').toLowerCase() === 'female' ? 'ar-avatar-female' : 'ar-avatar-male';
-      return '<tr>' +
-        '<td class="col-serial">' + (i + 1) + '</td>' +
-        '<td class="col-admno"><span class="ar-admno">' + (r.admission_no || '—') + '</span></td>' +
-        '<td class="col-name"><div style="display:flex;align-items:center;gap:10px">' +
-          '<div class="row-avatar ' + genderClass + '">' + getInitials(r.full_name) + '</div>' +
-          '<div><div class="ar-name">' + (r.full_name || '—') + '</div>' +
-          '<div class="ar-sub">' + ((r.gender || '').toLowerCase() === 'female' ? 'Female' : 'Male') + '</div></div>' +
+      var female = (r.gender || '').toLowerCase() === 'female';
+      var rep = repeatingNow(r);
+      var id = esc(r.admission_no || '');
+      var sub = [female ? 'Girl' : 'Boy'];
+      if (r.date_of_birth && fmtDate(r.date_of_birth) !== '—') sub.push('Born ' + fmtDate(r.date_of_birth));
+      return '<tr class="ar-row ar-st-' + esc(r.status || 'active') + '">' +
+        '<td class="col-serial" data-label="S/N">' + (i + 1) + '</td>' +
+        '<td class="col-name"><div class="ar-pupil">' +
+          '<div class="row-avatar ' + (female ? 'ar-avatar-female' : 'ar-avatar-male') + '">' + esc(getInitials(r.full_name)) + '</div>' +
+          '<div class="ar-pupil-txt"><button type="button" class="ar-name ar-name-btn" data-ar="view" data-id="' + id + '">' + esc(r.full_name || '—') + '</button>' +
+          '<div class="ar-sub"><span class="ar-admno">' + esc(r.admission_no || '—') + '</span> ' + esc(sub.join(' · ')) + '</div></div>' +
         '</div></td>' +
-        '<td class="col-class">' + (r.class_name || '—') +
-          (repeatingNow(r) ? '<div class="ar-sub" style="color:#b45309;font-weight:700">&#8634; Repeating' + (repeatingNow(r).session ? ' · ' + repeatingNow(r).session : '') + '</div>' : '') +
+        '<td class="col-class" data-label="Class"><span class="ar-class-chip">' + esc(r.class_name || '—') + '</span>' +
+          (rep ? '<div class="ar-sub ar-repeat">&#8634; Repeating' + (rep.session ? ' · ' + esc(rep.session) : '') + '</div>' : '') +
         '</td>' +
-        '<td class="col-dob">'        + fmtDate(r.date_of_birth)    + '</td>' +
-        '<td class="col-admission">'  + fmtDate(r.date_of_admission) + '</td>' +
-        '<td class="col-parent"><div class="ar-parent-name">' + (r.parent_name  || '—') + '</div>' +
-          '<div class="ar-sub">' + (r.parent_phone || '') + '</div></td>' +
-        '<td class="col-status">' + getStatusBadge(r.status) + '</td>' +
-        '<td class="col-actions"><div class="row-actions">' +
-          '<button class="row-action-btn" onclick="AR.view(\'' + r.admission_no + '\')">View</button>' +
-          '<button class="row-action-btn" onclick="AR.edit(\'' + r.admission_no + '\')">Edit</button>' +
-          ((r.status || 'active') === 'active'
-            ? '<button class="row-action-btn ar-btn-promote" onclick="AR.promote(\'' + r.admission_no + '\')" title="Promote to next class">&#8593; Promote</button>' +
-              '<button class="row-action-btn" style="color:#7c3aed;border-color:#c4b5fd" onclick="AR.repeat(\'' + r.admission_no + '\')" title="Pupil repeats this class">&#8634; Repeat</button>' +
-              '<button class="row-action-btn" style="color:#b45309;border-color:#fcd34d" onclick="AR.withdraw(\'' + r.admission_no + '\')" title="Pupil has left the school">Left School</button>'
-            : '<button class="row-action-btn" style="color:#15803d;border-color:#86efac" onclick="AR.reinstate(\'' + r.admission_no + '\')" title="Pupil has returned">&#8634; Reinstate</button>') +
-          '<button class="row-action-btn" style="color:#dc2626;border-color:#fca5a5" onclick="AR.remove(\'' + r.admission_no + '\')">Remove</button>' +
+        '<td class="col-admission" data-label="Admitted">' + fmtDate(r.date_of_admission) + '</td>' +
+        '<td class="col-parent" data-label="Parent"><div class="ar-parent-name">' + esc(r.parent_name || '—') + '</div>' +
+          (r.parent_phone ? '<a class="ar-sub ar-phone" href="tel:' + esc(String(r.parent_phone).replace(/[^\d+]/g, '')) + '">&#128222; ' + esc(r.parent_phone) + '</a>' : '') + '</td>' +
+        '<td class="col-status" data-label="Status">' + getStatusBadge(r.status) + '</td>' +
+        '<td class="col-actions"><div class="ar-acts">' +
+          '<button type="button" class="ar-act" data-ar="view" data-id="' + id + '">View</button>' +
+          '<button type="button" class="ar-act" data-ar="edit" data-id="' + id + '">Edit</button>' +
+          '<button type="button" class="ar-act ar-act-more" data-ar="more" data-id="' + id + '" aria-label="More actions for ' + esc(r.full_name || '') + '" aria-haspopup="menu">&#8943;</button>' +
         '</div></td>' +
       '</tr>';
     }).join('');
+    renderClassChips();
+    renderStatActive();
   }
+
+  /* Class buttons above the list: tap one to see only that class. */
+  function renderClassChips() {
+    var box = document.getElementById('arClassChips');
+    if (!box) return;
+    var counts = {};
+    REGISTER.forEach(function (r) {
+      if (r.status === 'archived' || (r.status || 'active') !== 'active') return;
+      var c = r.class_name || '—'; counts[c] = (counts[c] || 0) + 1;
+    });
+    var order = (window.SCHOOL_CLASSES || []).slice();
+    Object.keys(counts).forEach(function (c) { if (order.indexOf(c) < 0) order.push(c); });
+    var cur = classFilter ? classFilter.value : '';
+    var active = Object.keys(counts).reduce(function (n, c) { return n + counts[c]; }, 0);
+    box.innerHTML = '<button type="button" class="ar-chip' + (cur ? '' : ' on') + '" data-cls="">All classes <b>' + active + '</b></button>' +
+      order.filter(function (c) { return counts[c]; }).map(function (c) {
+        return '<button type="button" class="ar-chip' + (cur === c ? ' on' : '') + '" data-cls="' + esc(c) + '">' + esc(c) + ' <b>' + counts[c] + '</b></button>';
+      }).join('');
+  }
+
+  function renderStatActive() {
+    var st = statusFilter ? statusFilter.value : '';
+    document.querySelectorAll('.ar-stat-card[data-status]').forEach(function (c) {
+      c.classList.toggle('on', c.getAttribute('data-status') === st);
+    });
+  }
+
+  /* The "⋯" menu: the less-used actions, so each row stays one line. */
+  var menuBtn = null;
+  function closeMenu() { var m = document.getElementById('arMenu'); if (m) m.remove(); menuBtn = null; }
+  function placeMenu() {
+    var m = document.getElementById('arMenu');
+    if (!m || !menuBtn) return;
+    var b = menuBtn.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+    if (b.bottom < 0 || b.top > innerHeight) { closeMenu(); return; }
+    var left = Math.min(Math.max(8, b.right - mw), innerWidth - mw - 8);
+    var top = b.bottom + 6; if (top + mh > innerHeight - 8) top = Math.max(8, b.top - mh - 6);
+    m.style.left = left + 'px'; m.style.top = top + 'px';
+  }
+  function openMenu(btn, admNo) {
+    closeMenu();
+    var r = REGISTER.find(function (x) { return x.admission_no === admNo; });
+    if (!r) return;
+    var items = (r.status || 'active') === 'active'
+      ? [['promote', '&#8593;', 'Promote to next class', 'g'], ['repeat', '&#8634;', 'Repeat this class', 'p'], ['withdraw', '&#128682;', 'Left the school', 'o']]
+      : [['reinstate', '&#8634;', 'Back in school (reinstate)', 'g']];
+    items.push(['remove', '&#128465;', 'Remove (duplicate or mistake)', 'r']);
+    var m = document.createElement('div');
+    m.id = 'arMenu'; m.className = 'ar-menu'; m.setAttribute('role', 'menu');
+    m.innerHTML = '<div class="ar-menu-head">' + esc(r.full_name || '') + '</div>' + items.map(function (it) {
+      return '<button type="button" role="menuitem" class="ar-menu-item ar-mi-' + it[3] + '" data-ar="' + it[0] + '" data-id="' + esc(admNo) + '"><span>' + it[1] + '</span>' + it[2] + '</button>';
+    }).join('');
+    document.body.appendChild(m);
+    menuBtn = btn;
+    placeMenu();
+    var first = m.querySelector('.ar-menu-item'); if (first) first.focus();
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-ar]');
+    if (!t) { if (!e.target.closest('#arMenu')) closeMenu(); return; }
+    var act = t.getAttribute('data-ar'), id = t.getAttribute('data-id');
+    if (act === 'more') { e.stopPropagation(); if (document.getElementById('arMenu') && document.getElementById('arMenu').dataset.for === id) { closeMenu(); return; } openMenu(t, id); var mm = document.getElementById('arMenu'); if (mm) mm.dataset.for = id; return; }
+    closeMenu();
+    var fn = { view: 'view', edit: 'edit', promote: 'promote', repeat: 'repeat', withdraw: 'withdraw', reinstate: 'reinstate', remove: 'remove' }[act];
+    if (fn && window.AR && typeof window.AR[fn] === 'function') window.AR[fn](id);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+  window.addEventListener('resize', closeMenu);
+  window.addEventListener('scroll', placeMenu, true);
 
   /* ── FORM MODAL (Add / Edit) ──────────────── */
 
@@ -246,7 +321,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           '<div class="ar-form-row">' +
             '<div class="ar-form-group">' +
               '<label class="ar-form-label">Admission Number</label>' +
-              '<input id="fAdmNo" class="ar-form-input" value="' + (r.admission_no || 'Assigned automatically on save') + '" readonly>' +
+              '<input id="fAdmNo" class="ar-form-input" value="' + esc(r.admission_no || 'Assigned automatically on save') + '" readonly>' +
             '</div>' +
           '</div>' +
 
@@ -255,11 +330,11 @@ document.addEventListener('DOMContentLoaded', async function () {
           '<div class="ar-form-row">' +
             '<div class="ar-form-group ar-form-group-wide">' +
               '<label class="ar-form-label">First Name *</label>' +
-              '<input id="fFirstName" class="ar-form-input" placeholder="First name" value="' + firstName + '">' +
+              '<input id="fFirstName" class="ar-form-input" placeholder="First name" value="' + esc(firstName) + '">' +
             '</div>' +
             '<div class="ar-form-group ar-form-group-wide">' +
               '<label class="ar-form-label">Last Name / Surname *</label>' +
-              '<input id="fLastName" class="ar-form-input" placeholder="Surname / family name" value="' + lastName + '">' +
+              '<input id="fLastName" class="ar-form-input" placeholder="Surname / family name" value="' + esc(lastName) + '">' +
             '</div>' +
           '</div>' +
 
@@ -273,11 +348,11 @@ document.addEventListener('DOMContentLoaded', async function () {
             '</div>' +
             '<div class="ar-form-group">' +
               '<label class="ar-form-label">Date of Birth</label>' +
-              '<input id="fDOB" type="date" class="ar-form-input" value="' + (r.date_of_birth || '') + '">' +
+              '<input id="fDOB" type="date" class="ar-form-input" value="' + esc(r.date_of_birth || '') + '">' +
             '</div>' +
             '<div class="ar-form-group">' +
               '<label class="ar-form-label">Date of Admission <span style="font-weight:400;color:#9ca3af">(if known)</span></label>' +
-              '<input id="fDOA" type="date" class="ar-form-input" value="' + (r.date_of_admission || '') + '">' +
+              '<input id="fDOA" type="date" class="ar-form-input" value="' + esc(r.date_of_admission || '') + '">' +
             '</div>' +
           '</div>' +
 
@@ -292,7 +367,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             '</div>' +
             '<div class="ar-form-group">' +
               '<label class="ar-form-label">Date Left / Completed</label>' +
-              '<input id="fDOC" type="date" class="ar-form-input" value="' + (r.date_of_completion || '') + '">' +
+              '<input id="fDOC" type="date" class="ar-form-input" value="' + esc(r.date_of_completion || '') + '">' +
             '</div>' +
           '</div>' +
 
@@ -301,17 +376,17 @@ document.addEventListener('DOMContentLoaded', async function () {
           '<div class="ar-form-row">' +
             '<div class="ar-form-group ar-form-group-full">' +
               '<label class="ar-form-label">Parent / Guardian Full Name</label>' +
-              '<input id="fParentName" class="ar-form-input" placeholder="Full name of parent or guardian" value="' + (r.parent_name || '') + '">' +
+              '<input id="fParentName" class="ar-form-input" placeholder="Full name of parent or guardian" value="' + esc(r.parent_name || '') + '">' +
             '</div>' +
           '</div>' +
           '<div class="ar-form-row">' +
             '<div class="ar-form-group ar-form-group-wide">' +
               '<label class="ar-form-label">Phone Number</label>' +
-              '<input id="fParentPhone" class="ar-form-input" placeholder="e.g. 08012345678" value="' + (r.parent_phone || '') + '">' +
+              '<input id="fParentPhone" class="ar-form-input" placeholder="e.g. 08012345678" value="' + esc(r.parent_phone || '') + '">' +
             '</div>' +
             '<div class="ar-form-group ar-form-group-wide">' +
               '<label class="ar-form-label">Home Address</label>' +
-              '<input id="fParentAddress" class="ar-form-input" placeholder="Street, Town / City" value="' + (r.parent_address || '') + '">' +
+              '<input id="fParentAddress" class="ar-form-input" placeholder="Street, Town / City" value="' + esc(r.parent_address || '') + '">' +
             '</div>' +
           '</div>' +
 
@@ -320,11 +395,11 @@ document.addEventListener('DOMContentLoaded', async function () {
           '<div class="ar-form-row">' +
             '<div class="ar-form-group ar-form-group-wide">' +
               '<label class="ar-form-label">Previous School</label>' +
-              '<input id="fPrevSchool" class="ar-form-input" placeholder="Name of previous school (leave blank if first school)" value="' + (r.previous_school || '') + '">' +
+              '<input id="fPrevSchool" class="ar-form-input" placeholder="Name of previous school (leave blank if first school)" value="' + esc(r.previous_school || '') + '">' +
             '</div>' +
             '<div class="ar-form-group">' +
               '<label class="ar-form-label">Class Passed</label>' +
-              '<input id="fPrevClass" class="ar-form-input" placeholder="e.g. Nursery 2" value="' + (r.class_passed_previous || '') + '">' +
+              '<input id="fPrevClass" class="ar-form-input" placeholder="e.g. Nursery 2" value="' + esc(r.class_passed_previous || '') + '">' +
             '</div>' +
           '</div>' +
 
@@ -338,7 +413,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           '<div class="ar-form-row" style="margin-top:6px">' +
             '<div class="ar-form-group ar-form-group-full">' +
               '<label class="ar-form-label">Other Documents</label>' +
-              '<input id="fDocOthers" class="ar-form-input" placeholder="List any other documents submitted (comma separated)" value="' + (docs.others || '') + '">' +
+              '<input id="fDocOthers" class="ar-form-input" placeholder="List any other documents submitted (comma separated)" value="' + esc(docs.others || '') + '">' +
             '</div>' +
           '</div>' +
 
@@ -410,7 +485,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
   function arInfoRow(label, value) {
     return '<div class="ar-info-row"><span class="ar-info-label">' + label +
-      '</span><span class="ar-info-value">' + (value || '—') + '</span></div>';
+      '</span><span class="ar-info-value">' + (label === 'Status' ? value : esc(value || '—')) + '</span></div>';
   }
 
   // Reconstruct class-history / audit entries from activity_logs, since
@@ -434,17 +509,17 @@ document.addEventListener('DOMContentLoaded', async function () {
     var histHTML = promotions.length
       ? promotions.map(function (a) {
           return '<tr><td>' + new Date(a.created_at).toLocaleDateString('en-GB') + '</td>' +
-            '<td>' + (a.target || '—') + '</td><td>' + (a.user_name || '—') + '</td></tr>';
+            '<td>' + esc(a.target || '—') + '</td><td>' + esc(a.user_name || '—') + '</td></tr>';
         }).join('') +
-        '<tr><td>' + fmtDate(r.date_of_admission) + '</td><td>Admitted to ' + (r.class_name || '—') + '</td><td>' + (r.created_by || '—') + '</td></tr>'
+        '<tr><td>' + fmtDate(r.date_of_admission) + '</td><td>Admitted to ' + esc(r.class_name || '—') + '</td><td>' + esc(r.created_by || '—') + '</td></tr>'
       : '<tr><td colspan="3" style="text-align:center;padding:20px;color:#9ca3af">No promotion history recorded</td></tr>';
 
     var auditHTML = activity.length
       ? activity.slice().reverse().map(function (a) {
-          return '<tr><td>' + ((a.action || '').charAt(0).toUpperCase() + (a.action || '').slice(1)) + '</td>' +
-            '<td>' + (a.user_name || '—') + '</td>' +
+          return '<tr><td>' + ((a.action || '').charAt(0).toUpperCase() + esc(a.action || '').slice(1)) + '</td>' +
+            '<td>' + esc(a.user_name || '—') + '</td>' +
             '<td>' + (a.created_at ? new Date(a.created_at).toLocaleString('en-GB') : '—') + '</td>' +
-            '<td style="font-size:0.73rem;color:#6b7280">' + (a.target || '—') + '</td></tr>';
+            '<td style="font-size:0.73rem;color:#6b7280">' + esc(a.target || '—') + '</td></tr>';
         }).join('')
       : '<tr><td colspan="4" style="text-align:center;padding:20px;color:#9ca3af">No audit records</td></tr>';
 
@@ -470,11 +545,11 @@ document.addEventListener('DOMContentLoaded', async function () {
       '<div class="ar-modal ar-modal-wide">' +
         '<div class="ar-modal-header">' +
           '<div style="display:flex;align-items:center;gap:14px">' +
-            '<div class="ar-avatar-lg ' + gClass + '">' + getInitials(r.full_name) + '</div>' +
+            '<div class="ar-avatar-lg ' + gClass + '">' + esc(getInitials(r.full_name)) + '</div>' +
             '<div>' +
-              '<div class="ar-modal-title">' + (r.full_name || '—') + '</div>' +
+              '<div class="ar-modal-title">' + esc(r.full_name || '—') + '</div>' +
               '<div style="font-size:0.8rem;color:#6b7280;margin-top:3px">' +
-                (r.admission_no || '') + ' &nbsp;&#183;&nbsp; ' + (r.class_name || '—') +
+                esc(r.admission_no || '') + ' &nbsp;&#183;&nbsp; ' + esc(r.class_name || '—') +
                 ' &nbsp;&#183;&nbsp; ' + getStatusBadge(r.status) +
               '</div>' +
             '</div>' +
@@ -578,8 +653,8 @@ document.addEventListener('DOMContentLoaded', async function () {
         '</div>' +
         '<div class="ar-modal-body">' +
           '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:14px 16px;margin-bottom:20px">' +
-            '<div style="font-weight:700;color:#166534;font-size:0.92rem">' + (r.full_name || 'Student') + '</div>' +
-            '<div style="font-size:0.82rem;color:#16a34a;margin-top:4px">Current Class: <strong>' + (r.class_name || '—') + '</strong></div>' +
+            '<div style="font-weight:700;color:#166534;font-size:0.92rem">' + esc(r.full_name || 'Student') + '</div>' +
+            '<div style="font-size:0.82rem;color:#16a34a;margin-top:4px">Current Class: <strong>' + esc(r.class_name || '—') + '</strong></div>' +
           '</div>' +
           '<div class="ar-form-group">' +
             '<label class="ar-form-label">Promote to Class *</label>' +
@@ -657,8 +732,8 @@ document.addEventListener('DOMContentLoaded', async function () {
         '</div>' +
         '<div class="ar-modal-body">' +
           '<div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;padding:14px 16px;margin-bottom:20px">' +
-            '<div style="font-weight:700;color:#5b21b6;font-size:0.92rem">' + (r.full_name || 'Student') + '</div>' +
-            '<div style="font-size:0.82rem;color:#6d28d9;margin-top:4px">Currently in <strong>' + (r.class_name || '—') + '</strong></div>' +
+            '<div style="font-weight:700;color:#5b21b6;font-size:0.92rem">' + esc(r.full_name || 'Student') + '</div>' +
+            '<div style="font-size:0.82rem;color:#6d28d9;margin-top:4px">Currently in <strong>' + esc(r.class_name || '—') + '</strong></div>' +
           '</div>' +
           '<div class="ar-form-group">' +
             '<label class="ar-form-label">Class they are repeating *</label>' +
@@ -685,7 +760,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     var classSel = document.getElementById('fRepeatClass');
     function updateMoveNote() {
       document.getElementById('fRepeatMoveNote').innerHTML = classSel.value && classSel.value !== r.class_name
-        ? '&#9888; ' + (r.full_name || 'The pupil') + ' will be moved from <strong>' + r.class_name + '</strong> to <strong>' + classSel.value + '</strong>.'
+        ? '&#9888; ' + esc(r.full_name || 'The pupil') + ' will be moved from <strong>' + esc(r.class_name) + '</strong> to <strong>' + esc(classSel.value) + '</strong>.'
         : '';
     }
     classSel.addEventListener('change', updateMoveNote);
@@ -732,8 +807,8 @@ document.addEventListener('DOMContentLoaded', async function () {
         '</div>' +
         '<div class="ar-modal-body">' +
           '<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:14px 16px;margin-bottom:20px">' +
-            '<div style="font-weight:700;color:#991b1b;font-size:0.92rem">' + (r.full_name || 'Student') + '</div>' +
-            '<div style="font-size:0.82rem;color:#b91c1c;margin-top:4px">' + (r.admission_no || '') + ' · ' + (r.class_name || '—') + '</div>' +
+            '<div style="font-weight:700;color:#991b1b;font-size:0.92rem">' + esc(r.full_name || 'Student') + '</div>' +
+            '<div style="font-size:0.82rem;color:#b91c1c;margin-top:4px">' + esc(r.admission_no || '') + ' · ' + esc(r.class_name || '—') + '</div>' +
           '</div>' +
           '<div class="ar-form-group">' +
             '<label class="ar-form-label">Reason *</label>' +
@@ -862,13 +937,13 @@ document.addEventListener('DOMContentLoaded', async function () {
         '<th>Prev. School</th><th>Class Passed</th><th>Current Class</th><th>Status</th>' +
         '</tr></thead><tbody>' +
         filtered.map(function (r, i) {
-          return '<tr><td>' + (i + 1) + '</td><td>' + (r.admission_no || '') + '</td>' +
-            '<td>' + (r.full_name || '') + '</td><td>' + ((r.gender || '').toLowerCase() === 'female' ? 'F' : 'M') + '</td>' +
-            '<td>' + (r.date_of_birth || '') + '</td><td>' + (r.date_of_admission || '') + '</td>' +
-            '<td>' + (r.parent_name || '') + '</td><td>' + (r.parent_phone || '') + '</td>' +
-            '<td>' + (r.previous_school || '') + '</td><td>' + (r.class_passed_previous || '') + '</td>' +
-            '<td>' + (r.class_name || '') + '</td>' +
-            '<td>' + (r.status || 'active').charAt(0).toUpperCase() + (r.status || 'active').slice(1) + '</td></tr>';
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.admission_no || '') + '</td>' +
+            '<td>' + esc(r.full_name || '') + '</td><td>' + ((r.gender || '').toLowerCase() === 'female' ? 'F' : 'M') + '</td>' +
+            '<td>' + esc(r.date_of_birth || '') + '</td><td>' + esc(r.date_of_admission || '') + '</td>' +
+            '<td>' + esc(r.parent_name || '') + '</td><td>' + esc(r.parent_phone || '') + '</td>' +
+            '<td>' + esc(r.previous_school || '') + '</td><td>' + esc(r.class_passed_previous || '') + '</td>' +
+            '<td>' + esc(r.class_name || '') + '</td>' +
+            '<td>' + esc(r.status || 'active').charAt(0).toUpperCase() + esc(r.status || 'active').slice(1) + '</td></tr>';
         }).join('') + '</tbody></table>';
 
     } else if (type === 'ministry_register') {
@@ -880,13 +955,13 @@ document.addEventListener('DOMContentLoaded', async function () {
         '<th>Prev. School</th><th>Class Passed</th><th>Class</th><th>Date of Completion</th><th>Status</th>' +
         '</tr></thead><tbody>' +
         filtered.map(function (r, i) {
-          return '<tr><td>' + (i + 1) + '</td><td>' + (r.admission_no || '') + '</td>' +
-            '<td>' + (r.full_name || '') + '</td><td>' + ((r.gender || '').toLowerCase() === 'female' ? 'F' : 'M') + '</td>' +
-            '<td>' + (r.date_of_birth || '') + '</td><td>' + (r.date_of_admission || '') + '</td>' +
-            '<td>' + (r.parent_name || '') + '</td><td>' + (r.parent_address || '') + '</td>' +
-            '<td>' + (r.previous_school || '') + '</td><td>' + (r.class_passed_previous || '') + '</td>' +
-            '<td>' + (r.class_name || '') + '</td><td>' + (r.date_of_completion || '') + '</td>' +
-            '<td>' + (r.status || 'active').charAt(0).toUpperCase() + (r.status || 'active').slice(1) + '</td></tr>';
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.admission_no || '') + '</td>' +
+            '<td>' + esc(r.full_name || '') + '</td><td>' + ((r.gender || '').toLowerCase() === 'female' ? 'F' : 'M') + '</td>' +
+            '<td>' + esc(r.date_of_birth || '') + '</td><td>' + esc(r.date_of_admission || '') + '</td>' +
+            '<td>' + esc(r.parent_name || '') + '</td><td>' + esc(r.parent_address || '') + '</td>' +
+            '<td>' + esc(r.previous_school || '') + '</td><td>' + esc(r.class_passed_previous || '') + '</td>' +
+            '<td>' + esc(r.class_name || '') + '</td><td>' + esc(r.date_of_completion || '') + '</td>' +
+            '<td>' + esc(r.status || 'active').charAt(0).toUpperCase() + esc(r.status || 'active').slice(1) + '</td></tr>';
         }).join('') + '</tbody></table>';
 
     } else if (type === 'class_register') {
@@ -900,13 +975,13 @@ document.addEventListener('DOMContentLoaded', async function () {
       var classOrder = window.SCHOOL_CLASSES || Object.keys(byClass);
       classOrder.forEach(function (cls) {
         if (!byClass[cls] || !byClass[cls].length) return;
-        html += '<h4>Class: ' + cls + ' &mdash; ' + byClass[cls].length + ' pupil' + (byClass[cls].length !== 1 ? 's' : '') + '</h4>';
+        html += '<h4>Class: ' + esc(cls) + ' &mdash; ' + byClass[cls].length + ' pupil' + (byClass[cls].length !== 1 ? 's' : '') + '</h4>';
         html += '<table class="ar-print-table"><thead><tr><th>#</th><th>Adm. No</th><th>Full Name</th>' +
           '<th>Sex</th><th>Date of Birth</th><th>Parent/Guardian</th><th>Phone</th></tr></thead><tbody>';
         byClass[cls].forEach(function (r, i) {
-          html += '<tr><td>' + (i + 1) + '</td><td>' + (r.admission_no || '') + '</td><td>' + (r.full_name || '') + '</td>' +
-            '<td>' + ((r.gender || '').toLowerCase() === 'female' ? 'F' : 'M') + '</td><td>' + (r.date_of_birth || '') + '</td>' +
-            '<td>' + (r.parent_name || '') + '</td><td>' + (r.parent_phone || '') + '</td></tr>';
+          html += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.admission_no || '') + '</td><td>' + esc(r.full_name || '') + '</td>' +
+            '<td>' + ((r.gender || '').toLowerCase() === 'female' ? 'F' : 'M') + '</td><td>' + esc(r.date_of_birth || '') + '</td>' +
+            '<td>' + esc(r.parent_name || '') + '</td><td>' + esc(r.parent_phone || '') + '</td></tr>';
         });
         html += '</tbody></table>';
       });
@@ -919,11 +994,11 @@ document.addEventListener('DOMContentLoaded', async function () {
         '<th>Date Admitted</th><th>Date of Completion</th><th>Status</th>' +
         '</tr></thead><tbody>' +
         completed.map(function (r, i) {
-          return '<tr><td>' + (i + 1) + '</td><td>' + (r.admission_no || '') + '</td>' +
-            '<td>' + (r.full_name || '') + '</td><td>' + ((r.gender || '').toLowerCase() === 'female' ? 'F' : 'M') + '</td>' +
-            '<td>' + (r.class_name || '') + '</td><td>' + (r.date_of_admission || '') + '</td>' +
-            '<td>' + (r.date_of_completion || '') + '</td>' +
-            '<td>' + (r.status || '').charAt(0).toUpperCase() + (r.status || '').slice(1) + '</td></tr>';
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.admission_no || '') + '</td>' +
+            '<td>' + esc(r.full_name || '') + '</td><td>' + ((r.gender || '').toLowerCase() === 'female' ? 'F' : 'M') + '</td>' +
+            '<td>' + esc(r.class_name || '') + '</td><td>' + esc(r.date_of_admission || '') + '</td>' +
+            '<td>' + esc(r.date_of_completion || '') + '</td>' +
+            '<td>' + esc(r.status || '').charAt(0).toUpperCase() + esc(r.status || '').slice(1) + '</td></tr>';
         }).join('') + '</tbody></table>';
     }
 
@@ -943,19 +1018,19 @@ document.addEventListener('DOMContentLoaded', async function () {
     printArea.innerHTML =
       '<h2>ROYAL CRYSTAL ACADEMY</h2><h3>STUDENT PROFILE</h3><p>Printed: ' + printed + '</p>' +
       '<table class="ar-print-table" style="width:100%">' +
-        '<tr><th style="width:35%">Admission Number</th><td>' + (r.admission_no || '—') + '</td></tr>' +
-        '<tr><th>Full Name</th><td>' + (r.full_name || '—') + '</td></tr>' +
+        '<tr><th style="width:35%">Admission Number</th><td>' + esc(r.admission_no || '—') + '</td></tr>' +
+        '<tr><th>Full Name</th><td>' + esc(r.full_name || '—') + '</td></tr>' +
         '<tr><th>Gender</th><td>' + ((r.gender || '').toLowerCase() === 'female' ? 'Female' : 'Male') + '</td></tr>' +
-        '<tr><th>Date of Birth</th><td>' + (r.date_of_birth || '—') + '</td></tr>' +
-        '<tr><th>Date of Admission</th><td>' + (r.date_of_admission || '—') + '</td></tr>' +
-        '<tr><th>Current Class</th><td>' + (r.class_name || '—') + '</td></tr>' +
-        '<tr><th>Status</th><td>' + (r.status || 'active').charAt(0).toUpperCase() + (r.status || 'active').slice(1) + '</td></tr>' +
-        '<tr><th>Date of Completion</th><td>' + (r.date_of_completion || '—') + '</td></tr>' +
-        '<tr><th>Parent / Guardian</th><td>' + (r.parent_name || '—') + '</td></tr>' +
-        '<tr><th>Parent Phone</th><td>' + (r.parent_phone || '—') + '</td></tr>' +
-        '<tr><th>Home Address</th><td>' + (r.parent_address || '—') + '</td></tr>' +
-        '<tr><th>Previous School</th><td>' + (r.previous_school || '—') + '</td></tr>' +
-        '<tr><th>Class Passed</th><td>' + (r.class_passed_previous || '—') + '</td></tr>' +
+        '<tr><th>Date of Birth</th><td>' + esc(r.date_of_birth || '—') + '</td></tr>' +
+        '<tr><th>Date of Admission</th><td>' + esc(r.date_of_admission || '—') + '</td></tr>' +
+        '<tr><th>Current Class</th><td>' + esc(r.class_name || '—') + '</td></tr>' +
+        '<tr><th>Status</th><td>' + esc(r.status || 'active').charAt(0).toUpperCase() + esc(r.status || 'active').slice(1) + '</td></tr>' +
+        '<tr><th>Date of Completion</th><td>' + esc(r.date_of_completion || '—') + '</td></tr>' +
+        '<tr><th>Parent / Guardian</th><td>' + esc(r.parent_name || '—') + '</td></tr>' +
+        '<tr><th>Parent Phone</th><td>' + esc(r.parent_phone || '—') + '</td></tr>' +
+        '<tr><th>Home Address</th><td>' + esc(r.parent_address || '—') + '</td></tr>' +
+        '<tr><th>Previous School</th><td>' + esc(r.previous_school || '—') + '</td></tr>' +
+        '<tr><th>Class Passed</th><td>' + esc(r.class_passed_previous || '—') + '</td></tr>' +
       '</table>';
 
     closeModal('arViewModal');
@@ -983,7 +1058,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         r.parent_name || '', r.parent_phone || '', r.parent_address || '',
         r.previous_school || '', r.class_passed_previous || '',
         r.class_name || '', r.date_of_completion || '',
-        (r.status || 'active').charAt(0).toUpperCase() + (r.status || 'active').slice(1)
+        (r.status || 'active').charAt(0).toUpperCase() + esc(r.status || 'active').slice(1)
       ]);
     });
     var csv  = [makeCSVRow(headers)].concat(rows).join('\r\n');
@@ -1010,7 +1085,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         r.parent_name || '', r.parent_phone || '', r.parent_address || '',
         r.previous_school || '', r.class_passed_previous || '',
         r.class_name || '', r.date_of_completion || '',
-        (r.status || 'active').charAt(0).toUpperCase() + (r.status || 'active').slice(1)
+        (r.status || 'active').charAt(0).toUpperCase() + esc(r.status || 'active').slice(1)
       ].map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>';
     });
     tbl += '</tbody></table>';
@@ -1086,6 +1161,18 @@ document.addEventListener('DOMContentLoaded', async function () {
   if (searchInput)   searchInput.addEventListener('input',   renderTable);
   if (classFilter)   classFilter.addEventListener('change',  renderTable);
   if (statusFilter)  statusFilter.addEventListener('change', renderTable);
+  var chipsBox = document.getElementById('arClassChips');
+  if (chipsBox) chipsBox.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-cls]'); if (!c || !classFilter) return;
+    classFilter.value = c.getAttribute('data-cls'); renderTable();
+  });
+  document.querySelectorAll('.ar-stat-card[data-status]').forEach(function (card) {
+    card.addEventListener('click', function () {
+      if (!statusFilter) return;
+      var st = card.getAttribute('data-status');
+      statusFilter.value = statusFilter.value === st ? '' : st; renderTable();
+    });
+  });
 
   /* Buttons */
   var addBtn    = document.getElementById('arAddBtn');

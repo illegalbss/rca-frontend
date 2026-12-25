@@ -160,62 +160,58 @@
 
     <main class="admin-main">
 
-      <!-- Stats Row -->
+      <!-- Welcome banner -->
+      <section class="ar-hero">
+        <div class="ar-hero-txt">
+          <span class="ar-hero-tag">&#128218; Permanent record</span>
+          <h2>Admission Register</h2>
+          <p>Every pupil ever admitted to the school &mdash; search, check and update their records here.</p>
+        </div>
+        <div class="ar-hero-btns">
+          <button class="ar-btn ar-btn-import" id="arImportBtn" title="Import existing students from the student roster">&#8659; Import Roster</button>
+          <button class="ar-btn ar-btn-light" id="arPrintBtn">&#128424; Print &amp; Export</button>
+          <button class="ar-btn ar-btn-gold" id="arAddBtn">+ Add Pupil</button>
+        </div>
+      </section>
+
+      <!-- Stats Row (tap one to show only those pupils) -->
       <div class="ar-stats-row">
-        <div class="ar-stat-card">
+        <button type="button" class="ar-stat-card" data-status="" title="Show everyone">
           <div class="ar-stat-icon blue">&#128101;</div>
-          <div>
-            <div class="ar-stat-num" id="statTotal">0</div>
-            <div class="ar-stat-label">Total Registered</div>
-          </div>
-        </div>
-        <div class="ar-stat-card">
+          <div><div class="ar-stat-num" id="statTotal">0</div><div class="ar-stat-label">Total registered</div></div>
+        </button>
+        <button type="button" class="ar-stat-card" data-status="active" title="Show pupils in school now">
           <div class="ar-stat-icon green">&#10003;</div>
-          <div>
-            <div class="ar-stat-num" id="statActive">0</div>
-            <div class="ar-stat-label">Active Students</div>
-          </div>
-        </div>
-        <div class="ar-stat-card">
+          <div><div class="ar-stat-num" id="statActive">0</div><div class="ar-stat-label">In school now</div></div>
+        </button>
+        <button type="button" class="ar-stat-card" data-status="graduated" title="Show graduated pupils">
           <div class="ar-stat-icon purple">&#127891;</div>
-          <div>
-            <div class="ar-stat-num" id="statGraduated">0</div>
-            <div class="ar-stat-label">Graduated</div>
-          </div>
-        </div>
-        <div class="ar-stat-card">
+          <div><div class="ar-stat-num" id="statGraduated">0</div><div class="ar-stat-label">Graduated</div></div>
+        </button>
+        <button type="button" class="ar-stat-card" data-status="transferred" title="Show transferred pupils">
           <div class="ar-stat-icon teal">&#8594;</div>
-          <div>
-            <div class="ar-stat-num" id="statTransferred">0</div>
-            <div class="ar-stat-label">Transferred</div>
-          </div>
-        </div>
-        <div class="ar-stat-card">
+          <div><div class="ar-stat-num" id="statTransferred">0</div><div class="ar-stat-label">Transferred</div></div>
+        </button>
+        <button type="button" class="ar-stat-card" data-status="withdrawn" title="Show withdrawn pupils">
           <div class="ar-stat-icon orange">&#9888;</div>
-          <div>
-            <div class="ar-stat-num" id="statWithdrawn">0</div>
-            <div class="ar-stat-label">Withdrawn</div>
-          </div>
-        </div>
-        <div class="ar-stat-card">
+          <div><div class="ar-stat-num" id="statWithdrawn">0</div><div class="ar-stat-label">Withdrawn</div></div>
+        </button>
+        <div class="ar-stat-card ar-stat-plain">
           <div class="ar-stat-icon yellow">&#11088;</div>
-          <div>
-            <div class="ar-stat-num" id="statNew">0</div>
-            <div class="ar-stat-label">New This Month</div>
-          </div>
+          <div><div class="ar-stat-num" id="statNew">0</div><div class="ar-stat-label">New this month</div></div>
         </div>
       </div>
 
-      <!-- Toolbar -->
+      <!-- Search & filters -->
       <div class="ar-toolbar">
         <div class="ar-search-wrap">
           <span class="ar-search-icon">&#128269;</span>
-          <input id="arSearch" type="text" placeholder="Search by name, admission no., parent, phone, previous school…" autocomplete="new-password">
+          <input id="arSearch" type="search" placeholder="Search name, admission no., parent or phone…" autocomplete="new-password" aria-label="Search the register">
         </div>
-        <select id="arClassFilter" class="ar-filter-select">
+        <select id="arClassFilter" class="ar-filter-select" aria-label="Class">
           <option value="">All Classes</option>
         </select>
-        <select id="arStatusFilter" class="ar-filter-select">
+        <select id="arStatusFilter" class="ar-filter-select" aria-label="Status">
           <option value="">All Statuses</option>
           <option value="active">Active</option>
           <option value="repeating">Repeating a class</option>
@@ -225,33 +221,28 @@
           <option value="deceased">Deceased</option>
           <option value="archived">Removed (duplicates)</option>
         </select>
-        <div class="ar-toolbar-right">
-          <span class="ar-toolbar-count" id="arTotalCount">0 records</span>
-          <button class="ar-btn ar-btn-import" id="arImportBtn" title="Import existing students from the student roster">&#8659; Import Roster</button>
-          <button class="ar-btn ar-btn-secondary" id="arPrintBtn">&#128424; Print &amp; Export</button>
-          <button class="ar-btn ar-btn-primary" id="arAddBtn">+ Add Student</button>
-        </div>
       </div>
+
+      <!-- Class buttons -->
+      <div class="ar-chips" id="arClassChips" aria-label="Classes"></div>
 
       <!-- Table -->
       <div class="ar-table-card">
         <div class="ar-table-header">
-          <span class="ar-table-title">Student Admission Register</span>
-          <span style="font-size:0.75rem;color:#9ca3af">All records are stored permanently and remain searchable at any time</span>
+          <span class="ar-table-title">Pupils <span class="ar-toolbar-count" id="arTotalCount">0 records</span></span>
+          <span class="ar-table-note">Tap a pupil&rsquo;s name to see the full record &middot; &#8943; for promote, repeat, left school</span>
         </div>
         <div class="table-scroll">
-          <table class="data-table">
+          <table class="data-table ar-table">
             <thead>
               <tr>
                 <th class="col-serial">S/N</th>
-                <th class="col-admno">Adm. No</th>
-                <th class="col-name">Full Name</th>
+                <th class="col-name">Pupil</th>
                 <th class="col-class">Class</th>
-                <th class="col-dob">Date of Birth</th>
-                <th class="col-admission">Date Admitted</th>
+                <th class="col-admission">Admitted</th>
                 <th class="col-parent">Parent / Guardian</th>
                 <th class="col-status">Status</th>
-                <th class="col-actions">Actions</th>
+                <th class="col-actions"><span class="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody id="arTableBody"></tbody>
