@@ -1,3 +1,5 @@
+/* Shows saved text as plain text on the page. */
+function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 /* ============================================
    ICT ENROLLMENT APPLICATIONS — ict-enrollment.js
    Royal Crystal Academy
@@ -80,7 +82,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     return hits.length === 1 ? hits[0] : null;
   }
   function pupilLinkHtml(a) {
-    const btn = (label, extra = '') => `<button class="btn btn-sm btn-outline" style="font-size:0.7rem;padding:2px 10px" onclick="window._ictChoosePupil(${a.id})"${extra}>${label}</button>`;
+    const btn = (label, extra = '') => `<button class="btn btn-sm btn-outline" style="font-size:0.7rem;padding:2px 10px" onclick="window._ictChoosePupil(${Number(a.id)})"${extra}>${label}</button>`;
     if (a.admission_no) {
       const s = allStudents.find(x => x.admission_no === a.admission_no);
       return `<div style="margin-top:6px;font-size:0.78rem;color:#065f46">🔗 Pupil record: <strong>${escHtml(s ? s.full_name : a.admission_no)}</strong>${s ? ` (${escHtml(s.class_name)} · ${escHtml(s.admission_no)})` : ''} ${btn('Change')}</div>`;
@@ -152,8 +154,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       <div style="border:1px solid #eef0f3;border-radius:12px;padding:16px 18px;margin-bottom:12px">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px">
           <div>
-            <div style="font-weight:700;font-size:0.92rem;color:#111827">${a.pupil_full_name}</div>
-            <div style="font-size:0.75rem;color:#6b7280">${a.class_name} · Submitted ${submitted}</div>
+            <div style="font-weight:700;font-size:0.92rem;color:#111827">${esc(a.pupil_full_name)}</div>
+            <div style="font-size:0.75rem;color:#6b7280">${esc(a.class_name)} · Submitted ${submitted}</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <span style="background:${ec.bg};color:${ec.color};padding:3px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;white-space:nowrap">${ec.label}</span>
@@ -162,24 +164,24 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
 
         <div style="font-size:0.8rem;color:#374151;margin-bottom:14px;line-height:1.6">
-          <strong>${a.parent_name || 'Parent/Guardian'}</strong> · ${a.parent_phone}${a.parent_email ? ' · ' + a.parent_email : ''}
-          ${a.notes ? `<div style="color:#9ca3af;font-size:0.75rem;margin-top:4px">"${a.notes}"</div>` : ''}
+          <strong>${esc(a.parent_name || 'Parent/Guardian')}</strong> · ${esc(a.parent_phone)}${a.parent_email ? ' · ' + esc(a.parent_email) : ''}
+          ${a.notes ? `<div style="color:#9ca3af;font-size:0.75rem;margin-top:4px">"${esc(a.notes)}"</div>` : ''}
           <div style="margin-top:6px;font-size:0.78rem">Price: <strong>${fmt(pupilFee(a))}</strong>${a.custom_fee != null ? ' <span style="background:#ede9fe;color:#6d28d9;padding:1px 8px;border-radius:20px;font-size:0.68rem;font-weight:700">CUSTOM</span>' : ' <span style="color:#9ca3af">(standard)</span>'}</div>
           ${a.enrollment_status !== 'rejected' ? pupilLinkHtml(app) : ''}
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #f3f4f6;padding-top:12px">
           ${a.enrollment_status === 'pending_approval' ? `
-            <button class="btn btn-sm btn-primary" style="font-size:0.72rem" onclick="window._ictEnrollUpdate(${a.id},{enrollment_status:'approved'})">Approve</button>
-            <button class="btn btn-sm btn-outline" style="font-size:0.72rem;color:#dc2626" onclick="window._ictEnrollUpdate(${a.id},{enrollment_status:'rejected'})">Reject</button>
+            <button class="btn btn-sm btn-primary" style="font-size:0.72rem" onclick="window._ictEnrollUpdate(${Number(a.id)},{enrollment_status:'approved'})">Approve</button>
+            <button class="btn btn-sm btn-outline" style="font-size:0.72rem;color:#dc2626" onclick="window._ictEnrollUpdate(${Number(a.id)},{enrollment_status:'rejected'})">Reject</button>
           ` : ''}
           ${a.enrollment_status === 'approved' && a.payment_status !== 'paid' ? `
-            <button class="btn btn-sm btn-outline" style="font-size:0.72rem" onclick="window._ictPracticalOpenPayModal(${a.id})">Record Payment</button>
+            <button class="btn btn-sm btn-outline" style="font-size:0.72rem" onclick="window._ictPracticalOpenPayModal(${Number(a.id)})">Record Payment</button>
           ` : ''}
-          <button class="btn btn-sm btn-outline" style="font-size:0.72rem" onclick="window._ictSetPrice(${a.id})">✏️ Set Price</button>
-          ${termsReady ? `<button class="btn btn-sm btn-outline" style="font-size:0.72rem" onclick="window._ictMoveTerm(${a.id})">Change Term</button>` : ''}
-          ${termsReady && a.enrollment_status === 'approved' && NEXT_TERM[viewTerm] ? `<button class="btn btn-sm btn-outline" style="font-size:0.72rem" onclick="window._ictCarryOver([${a.id}])">+ Add to ${TERM_LABELS[NEXT_TERM[viewTerm]]}</button>` : ''}
-          <button class="btn btn-sm btn-outline" style="font-size:0.72rem;color:#dc2626;margin-left:auto" onclick="window._ictEnrollDelete(${a.id})">Delete</button>
+          <button class="btn btn-sm btn-outline" style="font-size:0.72rem" onclick="window._ictSetPrice(${Number(a.id)})">✏️ Set Price</button>
+          ${termsReady ? `<button class="btn btn-sm btn-outline" style="font-size:0.72rem" onclick="window._ictMoveTerm(${Number(a.id)})">Change Term</button>` : ''}
+          ${termsReady && a.enrollment_status === 'approved' && NEXT_TERM[viewTerm] ? `<button class="btn btn-sm btn-outline" style="font-size:0.72rem" onclick="window._ictCarryOver([${Number(a.id)}])">+ Add to ${TERM_LABELS[NEXT_TERM[viewTerm]]}</button>` : ''}
+          <button class="btn btn-sm btn-outline" style="font-size:0.72rem;color:#dc2626;margin-left:auto" onclick="window._ictEnrollDelete(${Number(a.id)})">Delete</button>
         </div>
       </div>`;
   }
@@ -217,7 +219,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           ].map(s => `
             <div style="background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,0.07);border-left:4px solid ${s.color}">
               <div style="font-size:1.3rem;margin-bottom:6px">${s.icon}</div>
-              <div style="font-family:var(--font-heading);font-size:1.6rem;font-weight:700;color:#111827">${s.num}</div>
+              <div style="font-family:var(--font-heading);font-size:1.6rem;font-weight:700;color:#111827">${esc(s.num)}</div>
               <div style="font-size:0.75rem;color:#6b7280">${s.label}</div>
             </div>`).join('')}
         </div>
@@ -533,7 +535,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       { num: fmt(data.total_collected), label: 'Collected', color: '#7c3aed' }
     ].map(s => `
       <div style="background:#f9fafb;border-radius:10px;padding:12px 14px;border-left:4px solid ${s.color}">
-        <div style="font-family:var(--font-heading);font-size:1.2rem;font-weight:700;color:#111827">${s.num}</div>
+        <div style="font-family:var(--font-heading);font-size:1.2rem;font-weight:700;color:#111827">${esc(s.num)}</div>
         <div style="font-size:0.72rem;color:#6b7280">${s.label}</div>
       </div>`).join('');
 
@@ -568,8 +570,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <div style="font-size:0.72rem;color:#9ca3af">${escHtml(t.class_name)} · ${new Date(t.payment_date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}${t.payment_method ? ' · ' + escHtml(t.payment_method) : ''}</div>
               </div>
               <span style="display:flex;gap:6px;flex-shrink:0">
-                <button class="btn btn-sm btn-outline" style="font-size:0.7rem" onclick="window._ictPracticalPaymentEdit(${t.id})">Edit</button>
-                <button class="btn btn-sm btn-outline" style="font-size:0.7rem;color:#dc2626" onclick="window._ictPracticalPaymentDelete(${t.id})">Delete</button>
+                <button class="btn btn-sm btn-outline" style="font-size:0.7rem" onclick="window._ictPracticalPaymentEdit(${Number(t.id)})">Edit</button>
+                <button class="btn btn-sm btn-outline" style="font-size:0.7rem;color:#dc2626" onclick="window._ictPracticalPaymentDelete(${Number(t.id)})">Delete</button>
               </span>
             </div>`).join('')
         : '<p style="text-align:center;color:#9ca3af;padding:20px;font-size:0.85rem">No payments recorded yet.</p>';
@@ -699,7 +701,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       { num: fmt(data.total_collected), label: 'Collected', color: '#7c3aed' }
     ].map(s => `
       <div style="background:#f9fafb;border-radius:10px;padding:12px 14px;border-left:4px solid ${s.color}">
-        <div style="font-family:var(--font-heading);font-size:1.2rem;font-weight:700;color:#111827">${s.num}</div>
+        <div style="font-family:var(--font-heading);font-size:1.2rem;font-weight:700;color:#111827">${esc(s.num)}</div>
         <div style="font-size:0.72rem;color:#6b7280">${s.label}</div>
       </div>`).join('');
 
@@ -711,8 +713,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           return `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f3f4f6">
               <div style="min-width:0">
-                <div style="font-size:0.82rem;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.full_name}</div>
-                <div style="font-size:0.72rem;color:#9ca3af">${p.class_name} · ${p.admission_no}</div>
+                <div style="font-size:0.82rem;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.full_name)}</div>
+                <div style="font-size:0.72rem;color:#9ca3af">${esc(p.class_name)} · ${esc(p.admission_no)}</div>
               </div>
               <span style="background:${c.bg};color:${c.color};padding:3px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;white-space:nowrap">${c.label}</span>
             </div>`;
@@ -725,10 +727,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         ? data.transactions.map(t => `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f3f4f6">
               <div style="min-width:0">
-                <div style="font-size:0.82rem;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.full_name} — ${fmt(t.amount)}</div>
-                <div style="font-size:0.72rem;color:#9ca3af">${t.class_name} · ${t.admission_no} · ${new Date(t.payment_date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})} · ${t.payment_method}</div>
+                <div style="font-size:0.82rem;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.full_name)} — ${fmt(t.amount)}</div>
+                <div style="font-size:0.72rem;color:#9ca3af">${esc(t.class_name)} · ${esc(t.admission_no)} · ${new Date(t.payment_date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})} · ${esc(t.payment_method)}</div>
               </div>
-              <button class="btn btn-sm btn-outline" style="font-size:0.7rem;color:#dc2626;flex-shrink:0" onclick="window._ictFeePaymentDelete(${t.id},'${t.full_name.replace(/'/g, "\\'")}')">Delete</button>
+              <button class="btn btn-sm btn-outline" style="font-size:0.7rem;color:#dc2626;flex-shrink:0" data-name="${esc(t.full_name)}" onclick="window._ictFeePaymentDelete(${Number(t.id)}, this.dataset.name)">Delete</button>
             </div>`).join('')
         : '<p style="text-align:center;color:#9ca3af;padding:20px;font-size:0.85rem">No payments recorded yet.</p>';
     }
@@ -842,8 +844,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       resultsBox.innerHTML = matches.map(s => `
-        <div class="ict-pay-result" data-adm="${s.admission_no}" style="padding:8px 12px;font-size:0.82rem;cursor:pointer;border-bottom:1px solid #f3f4f6">
-          <strong>${s.full_name}</strong> <span style="color:#9ca3af">— ${s.class_name} · ${s.admission_no}</span>
+        <div class="ict-pay-result" data-adm="${esc(s.admission_no)}" style="padding:8px 12px;font-size:0.82rem;cursor:pointer;border-bottom:1px solid #f3f4f6">
+          <strong>${esc(s.full_name)}</strong> <span style="color:#9ca3af">— ${esc(s.class_name)} · ${esc(s.admission_no)}</span>
         </div>`).join('');
       resultsBox.style.display = 'block';
 
@@ -851,8 +853,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         row.addEventListener('click', () => {
           const s = allStudents.find(x => x.admission_no === row.dataset.adm);
           selectedPupil = s;
-          searchInput.value = `${s.full_name} (${s.admission_no})`;
-          selectedInfo.textContent = `Selected: ${s.full_name} — ${s.class_name}`;
+          searchInput.value = `${esc(s.full_name)} (${esc(s.admission_no)})`;
+          selectedInfo.textContent = `Selected: ${esc(s.full_name)} — ${esc(s.class_name)}`;
           resultsBox.style.display = 'none';
         });
       });

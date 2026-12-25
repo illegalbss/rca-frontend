@@ -1,3 +1,5 @@
+/* Shows saved text as plain text on the page. */
+function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 /* ============================================
    ICT CLUBS — ict-clubs.js
    Royal Crystal Academy
@@ -64,7 +66,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           ].map(s => `
             <div style="background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,0.07);border-left:4px solid ${s.color}">
               <div style="font-size:1.3rem;margin-bottom:6px">${s.icon}</div>
-              <div style="font-family:var(--font-heading);font-size:1.6rem;font-weight:700;color:#111827">${s.num}</div>
+              <div style="font-family:var(--font-heading);font-size:1.6rem;font-weight:700;color:#111827">${esc(s.num)}</div>
               <div style="font-size:0.75rem;color:#6b7280">${s.label}</div>
             </div>`).join('')}
         </div>
@@ -85,10 +87,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                   ${(m.full_name || '?').split(' ').map(p=>p[0]).join('').substring(0,2)}
                 </div>
                 <div style="flex:1;min-width:0">
-                  <div style="font-size:0.8rem;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.full_name || m.admission_no}</div>
-                  <div style="font-size:0.7rem;color:#9ca3af">${m.class_name || ''} · ${m.admission_no}</div>
+                  <div style="font-size:0.8rem;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.full_name || m.admission_no)}</div>
+                  <div style="font-size:0.7rem;color:#9ca3af">${esc(m.class_name || '')} · ${esc(m.admission_no)}</div>
                 </div>
-                ${canEdit ? `<button onclick="window._ictRemoveMember('${m.admission_no}')" style="font-size:0.7rem;color:#dc2626;background:none;border:none;cursor:pointer;padding:2px 6px">✕</button>` : ''}
+                ${canEdit ? `<button onclick="window._ictRemoveMember('${esc(m.admission_no)}')" style="font-size:0.7rem;color:#dc2626;background:none;border:none;cursor:pointer;padding:2px 6px">✕</button>` : ''}
               </div>`).join('') : '<p style="color:#9ca3af;font-size:0.82rem;text-align:center;padding:16px">No members yet.</p>'}
           </div>
         </div>
@@ -102,11 +104,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             ${meetings.length ? meetings.map(m => `
               <div style="padding:12px 18px;border-bottom:1px solid #f9fafb">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
-                  <span style="font-weight:600;font-size:0.82rem;color:#111827">${m.topic}</span>
-                  <span style="font-size:0.68rem;color:#9ca3af">${m.meeting_date}</span>
+                  <span style="font-weight:600;font-size:0.82rem;color:#111827">${esc(m.topic)}</span>
+                  <span style="font-size:0.68rem;color:#9ca3af">${esc(m.meeting_date)}</span>
                 </div>
-                ${m.notes ? `<div style="font-size:0.75rem;color:#6b7280;margin-bottom:3px">${m.notes}</div>` : ''}
-                <span style="background:#ede9fe;color:#5b21b6;padding:2px 7px;border-radius:999px;font-size:0.65rem;font-weight:700">Attendance: ${m.attendance}</span>
+                ${m.notes ? `<div style="font-size:0.75rem;color:#6b7280;margin-bottom:3px">${esc(m.notes)}</div>` : ''}
+                <span style="background:#ede9fe;color:#5b21b6;padding:2px 7px;border-radius:999px;font-size:0.65rem;font-weight:700">Attendance: ${esc(m.attendance)}</span>
               </div>`).join('') : '<p style="color:#9ca3af;font-size:0.82rem;text-align:center;padding:16px">No meetings logged yet.</p>'}
           </div>
         </div>
@@ -125,12 +127,12 @@ document.addEventListener('DOMContentLoaded', async () => {
               const s = STATUS_COLORS[p.status] || STATUS_COLORS.upcoming;
               return `<div style="padding:10px 14px;border-radius:8px;border:1px solid #f3f4f6;background:#fafafa">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
-                  <span style="font-weight:600;font-size:0.82rem;color:#111827">${p.title}</span>
-                  <span ${canEdit ? `onclick="window._ictCycleProjectStatus(${p.id},'${p.status}')" style="cursor:pointer"` : ''} title="${canEdit ? 'Click to advance status' : ''}"
-                    style="background:${s.bg};color:${s.color};padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:700">${p.status}</span>
+                  <span style="font-weight:600;font-size:0.82rem;color:#111827">${esc(p.title)}</span>
+                  <span ${canEdit ? `onclick="window._ictCycleProjectStatus(${Number(p.id)},'${esc(p.status)}')" style="cursor:pointer"` : ''} title="${canEdit ? 'Click to advance status' : ''}"
+                    style="background:${s.bg};color:${s.color};padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:700">${esc(p.status)}</span>
                 </div>
-                ${p.members_label ? `<div style="font-size:0.72rem;color:#6b7280;margin-bottom:3px">Members: ${p.members_label}</div>` : ''}
-                ${p.result ? `<div style="font-size:0.72rem;color:#374151">${p.result}</div>` : ''}
+                ${p.members_label ? `<div style="font-size:0.72rem;color:#6b7280;margin-bottom:3px">Members: ${esc(p.members_label)}</div>` : ''}
+                ${p.result ? `<div style="font-size:0.72rem;color:#374151">${esc(p.result)}</div>` : ''}
               </div>`;
             }).join('') : '<p style="color:#9ca3af;font-size:0.82rem;text-align:center;padding:16px">No projects yet.</p>'}
           </div>
@@ -143,10 +145,10 @@ document.addEventListener('DOMContentLoaded', async () => {
               <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:linear-gradient(135deg,#fef9c3,#fef3c7);border-radius:8px;border:1px solid #fde68a">
                 <div style="font-size:1.5rem">🏆</div>
                 <div>
-                  <div style="font-weight:700;font-size:0.85rem;color:#92400e">${a.name}</div>
-                  <div style="font-size:0.72rem;color:#6b7280">${a.awarded_date || ''}${a.detail ? ' · ' + a.detail : ''}</div>
+                  <div style="font-weight:700;font-size:0.85rem;color:#92400e">${esc(a.name)}</div>
+                  <div style="font-size:0.72rem;color:#6b7280">${esc(a.awarded_date || '')}${a.detail ? ' · ' + esc(a.detail) : ''}</div>
                   <div style="font-size:0.72rem;color:#374151;margin-top:2px">
-                    ${a.winner_name ? `Winner: ${a.winner_name}${a.class_name ? ' (' + a.class_name + ')' : ''}` : '<em style="color:#9ca3af">Award ceremony pending</em>'}
+                    ${a.winner_name ? `Winner: ${esc(a.winner_name)}${a.class_name ? ' (' + esc(a.class_name) + ')' : ''}` : '<em style="color:#9ca3af">Award ceremony pending</em>'}
                   </div>
                 </div>
               </div>`).join('') : ''}

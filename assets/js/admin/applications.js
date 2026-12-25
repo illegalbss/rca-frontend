@@ -1,3 +1,5 @@
+/* Shows saved text as plain text on the page. */
+function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 /* ============================================
    ADMISSION APPLICATIONS — applications.js
    Royal Crystal Academy
@@ -42,31 +44,31 @@ document.addEventListener('DOMContentLoaded', async () => {
       <div style="border:1px solid #eef0f3;border-radius:12px;padding:16px 18px;margin-bottom:12px">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px">
           <div>
-            <div style="font-weight:700;font-size:0.92rem;color:#111827">${a.pupil_name}</div>
-            <div style="font-size:0.75rem;color:#6b7280">Applying for ${a.class_applying} · Ref ${a.ref} · Submitted ${submitted}</div>
+            <div style="font-weight:700;font-size:0.92rem;color:#111827">${esc(a.pupil_name)}</div>
+            <div style="font-size:0.75rem;color:#6b7280">Applying for ${esc(a.class_applying)} · Ref ${esc(a.ref)} · Submitted ${submitted}</div>
           </div>
           <span style="background:${sc.bg};color:${sc.color};padding:3px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;white-space:nowrap">${sc.label}</span>
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px 16px;font-size:0.8rem;color:#374151;margin-bottom:12px">
           <div><span style="color:#9ca3af">DOB:</span> ${dob}</div>
-          <div><span style="color:#9ca3af">Gender:</span> ${a.pupil_gender ? a.pupil_gender.charAt(0).toUpperCase() + a.pupil_gender.slice(1) : '—'}</div>
-          <div><span style="color:#9ca3af">Parent/Guardian:</span> ${a.parent_name} (${a.relationship || '—'})</div>
-          <div><span style="color:#9ca3af">Phone:</span> ${a.parent_phone}</div>
-          <div><span style="color:#9ca3af">Email:</span> ${a.parent_email || '—'}</div>
-          <div><span style="color:#9ca3af">Address:</span> ${a.home_address || '—'}</div>
+          <div><span style="color:#9ca3af">Gender:</span> ${esc(a.pupil_gender ? a.pupil_gender.charAt(0).toUpperCase() + a.pupil_gender.slice(1) : '—')}</div>
+          <div><span style="color:#9ca3af">Parent/Guardian:</span> ${esc(a.parent_name)} (${esc(a.relationship || '—')})</div>
+          <div><span style="color:#9ca3af">Phone:</span> ${esc(a.parent_phone)}</div>
+          <div><span style="color:#9ca3af">Email:</span> ${esc(a.parent_email || '—')}</div>
+          <div><span style="color:#9ca3af">Address:</span> ${esc(a.home_address || '—')}</div>
         </div>
-        ${a.additional_info ? `<div style="font-size:0.78rem;color:#6b7280;background:#f9fafb;border-radius:8px;padding:8px 12px;margin-bottom:12px">"${a.additional_info}"</div>` : ''}
+        ${a.additional_info ? `<div style="font-size:0.78rem;color:#6b7280;background:#f9fafb;border-radius:8px;padding:8px 12px;margin-bottom:12px">"${esc(a.additional_info)}"</div>` : ''}
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #f3f4f6;padding-top:12px">
           ${a.status === 'pending' ? `
-            <button class="btn btn-sm btn-primary" style="font-size:0.72rem" onclick="window._appUpdate(${a.id},'approved')">Approve</button>
-            <button class="btn btn-sm btn-outline" style="font-size:0.72rem;color:#dc2626" onclick="window._appUpdate(${a.id},'rejected')">Reject</button>
+            <button class="btn btn-sm btn-primary" style="font-size:0.72rem" onclick="window._appUpdate(${Number(a.id)},'approved')">Approve</button>
+            <button class="btn btn-sm btn-outline" style="font-size:0.72rem;color:#dc2626" onclick="window._appUpdate(${Number(a.id)},'rejected')">Reject</button>
           ` : ''}
           ${a.status !== 'pending' ? `
-            <button class="btn btn-sm btn-outline" style="font-size:0.72rem" onclick="window._appUpdate(${a.id},'pending')">Reopen</button>
+            <button class="btn btn-sm btn-outline" style="font-size:0.72rem" onclick="window._appUpdate(${Number(a.id)},'pending')">Reopen</button>
           ` : ''}
-          <button class="btn btn-sm btn-outline" style="font-size:0.72rem;color:#dc2626;margin-left:auto" onclick="window._appDelete(${a.id},'${a.pupil_name.replace(/'/g, "\\'")}')">Delete</button>
+          <button class="btn btn-sm btn-outline" style="font-size:0.72rem;color:#dc2626;margin-left:auto" data-name="${esc(a.pupil_name)}" onclick="window._appDelete(${Number(a.id)}, this.dataset.name)">Delete</button>
         </div>
       </div>`;
   }
@@ -88,7 +90,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           ].map(s => `
             <div style="background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,0.07);border-left:4px solid ${s.color}">
               <div style="font-size:1.3rem;margin-bottom:6px">${s.icon}</div>
-              <div style="font-family:var(--font-heading);font-size:1.6rem;font-weight:700;color:#111827">${s.num}</div>
+              <div style="font-family:var(--font-heading);font-size:1.6rem;font-weight:700;color:#111827">${esc(s.num)}</div>
               <div style="font-size:0.75rem;color:#6b7280">${s.label}</div>
             </div>`).join('')}
         </div>

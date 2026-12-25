@@ -1,3 +1,5 @@
+/* Shows saved text as plain text on the page. */
+function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 /* ============================================
    ICT LAB — ict-lab.js
    Royal Crystal Academy
@@ -130,7 +132,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           ].map(s => `
             <div style="background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,0.07);border-left:4px solid ${s.color}">
               <div style="font-size:1.4rem;margin-bottom:6px">${s.icon}</div>
-              <div style="font-family:var(--font-heading);font-size:1.6rem;font-weight:700;color:#111827">${s.num}</div>
+              <div style="font-family:var(--font-heading);font-size:1.6rem;font-weight:700;color:#111827">${esc(s.num)}</div>
               <div style="font-size:0.75rem;color:#6b7280">${s.label}</div>
             </div>`).join('')}
         </div>
@@ -159,10 +161,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div style="font-size:0.78rem;font-weight:600;color:#374151;margin-bottom:8px;margin-top:12px">Lab Schedule</div>
             ${schedule.length ? schedule.map(s => `
               <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f9fafb;font-size:0.78rem">
-                <span style="font-weight:600;color:#7c3aed">${s.class_name}</span>
-                <span style="color:#6b7280">${s.day_of_week}</span>
-                <span style="color:#374151">${s.time_slot}</span>
-                ${canEdit ? `<button onclick="window._ictDeleteSchedule(${s.id})" style="background:none;border:none;color:#dc2626;cursor:pointer;font-size:0.75rem">✕</button>` : ''}
+                <span style="font-weight:600;color:#7c3aed">${esc(s.class_name)}</span>
+                <span style="color:#6b7280">${esc(s.day_of_week)}</span>
+                <span style="color:#374151">${esc(s.time_slot)}</span>
+                ${canEdit ? `<button onclick="window._ictDeleteSchedule(${Number(s.id)})" style="background:none;border:none;color:#dc2626;cursor:pointer;font-size:0.75rem">✕</button>` : ''}
               </div>`).join('') : '<div style="color:#9ca3af;font-size:0.78rem;padding:6px 0">No schedule set yet.</div>'}
             ${canEdit ? `<button onclick="window._ictAddSchedule()" class="btn btn-outline btn-sm" style="font-size:0.72rem;margin-top:10px">+ Add Schedule Slot</button>` : ''}
           </div>
@@ -183,13 +185,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ${maintenance.length ? maintenance.slice(0, 10).map(m => {
                   const sc = m.status === 'completed' ? '#d1fae5;color:#065f46' : '#fee2e2;color:#991b1b';
                   return `<tr>
-                    <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;color:#6b7280">${m.maintenance_date}</td>
-                    <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;font-weight:600">${m.computer_code}</td>
-                    <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6">${m.type}</td>
-                    <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;color:#6b7280">${m.technician || m.recorded_by_name || '—'}</td>
+                    <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;color:#6b7280">${esc(m.maintenance_date)}</td>
+                    <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;font-weight:600">${esc(m.computer_code)}</td>
+                    <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6">${esc(m.type)}</td>
+                    <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;color:#6b7280">${esc(m.technician || m.recorded_by_name || '—')}</td>
                     <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6">${m.cost > 0 ? '₦'+Number(m.cost).toLocaleString() : '—'}</td>
                     <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6">
-                      <span style="padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:700;background:${sc}">${m.status}</span>
+                      <span style="padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:700;background:${sc}">${esc(m.status)}</span>
                     </td>
                   </tr>`;
                 }).join('') : '<tr><td colspan="6" style="text-align:center;padding:20px;color:#9ca3af">No maintenance records yet.</td></tr>'}
@@ -236,7 +238,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div style="font-family:var(--font-heading);font-size:1.05rem;font-weight:700;margin-bottom:4px">
               ${G.label} — ${G.classes.join(' & ')}
             </div>
-            <div style="font-size:0.82rem;opacity:0.85">${G.objective}</div>
+            <div style="font-size:0.82rem;opacity:0.85">${esc(G.objective)}</div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-bottom:1px solid #f3f4f6">
             ${Object.entries(G.terms).map(([termKey, term]) => `
@@ -357,8 +359,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           return `<td style="padding:8px 10px;border-bottom:1px solid #f3f4f6;text-align:center">
             ${canEdit
               ? `<input type="number" inputmode="numeric" min="0" max="100" class="ict-score-input"
-                  data-adm="${s.admission_no}" data-skill="${skillId}" value="${score || ''}" placeholder="0–100"
-                  aria-label="${s.full_name} ${skillId} score"
+                  data-adm="${esc(s.admission_no)}" data-skill="${skillId}" value="${score || ''}" placeholder="0–100"
+                  aria-label="${esc(s.full_name)} ${skillId} score"
                   style="width:68px;padding:6px 4px;border:1.5px solid ${score ? scoreColor(score) : '#d1d5db'};border-radius:8px;text-align:center;font-weight:700;font-size:0.85rem;background:${score ? scoreBg(score) : '#fff'};color:${score ? scoreColor(score) : '#111827'}">`
               : `<span style="background:${scoreBg(score)};color:${scoreColor(score)};padding:2px 8px;border-radius:6px;font-size:0.75rem;font-weight:700;display:inline-block;min-width:32px">${score || '—'}</span>`}
           </td>`;
@@ -366,10 +368,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         tbody.innerHTML = clsStudents.map(s => {
           const avg = pupilAverage(s.admission_no, skills);
           return `<tr>
-            <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;font-weight:600;font-size:0.8rem;white-space:nowrap">${s.full_name}</td>
+            <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;font-weight:600;font-size:0.8rem;white-space:nowrap">${esc(s.full_name)}</td>
             ${skills.map(sk => cell(s, sk.id)).join('')}
             ${cell(s, 'practical')}
-            <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;text-align:center" data-avg-for="${s.admission_no}">${avgBadge(avg)}</td>
+            <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;text-align:center" data-avg-for="${esc(s.admission_no)}">${avgBadge(avg)}</td>
           </tr>`;
         }).join('');
         wireScoreInputs(tbody, skills);
@@ -483,11 +485,11 @@ document.addEventListener('DOMContentLoaded', async () => {
           return `
             <div style="background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,0.07);padding:14px;border-top:4px solid ${s.color}">
               <div style="font-size:1.5rem;margin-bottom:6px">💻</div>
-              <div style="font-weight:700;font-size:0.82rem;color:#111827;margin-bottom:2px">${pc.name}</div>
-              <div style="font-size:0.7rem;color:#9ca3af;margin-bottom:6px">${pc.code}${pc.brand ? ' · ' + pc.brand : ''}</div>
+              <div style="font-weight:700;font-size:0.82rem;color:#111827;margin-bottom:2px">${esc(pc.name)}</div>
+              <div style="font-size:0.7rem;color:#9ca3af;margin-bottom:6px">${esc(pc.code)}${pc.brand ? ' · ' + esc(pc.brand) : ''}</div>
               <span style="background:${s.bg};color:${s.color};padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:700">${s.label}</span>
-              ${pc.notes ? `<div style="font-size:0.68rem;color:#dc2626;margin-top:6px;line-height:1.4">${pc.notes}</div>` : ''}
-              ${pc.purchased_date ? `<div style="font-size:0.65rem;color:#9ca3af;margin-top:6px">Purchased: ${pc.purchased_date}</div>` : ''}
+              ${pc.notes ? `<div style="font-size:0.68rem;color:#dc2626;margin-top:6px;line-height:1.4">${esc(pc.notes)}</div>` : ''}
+              ${pc.purchased_date ? `<div style="font-size:0.65rem;color:#9ca3af;margin-top:6px">Purchased: ${esc(pc.purchased_date)}</div>` : ''}
             </div>`;
         }).join('') : '<div style="grid-column:1/-1;color:#9ca3af;padding:20px;text-align:center">No computers registered yet.</div>'}
       </div>
@@ -511,15 +513,15 @@ document.addEventListener('DOMContentLoaded', async () => {
               ${computers.length ? computers.map(pc => {
                 const s = statusColors[pc.status] || statusColors.working;
                 return `<tr>
-                  <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;font-weight:700;color:#7c3aed">${pc.code}</td>
-                  <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;font-weight:600">${pc.name}</td>
-                  <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;color:#6b7280">${pc.brand || '—'}</td>
+                  <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;font-weight:700;color:#7c3aed">${esc(pc.code)}</td>
+                  <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;font-weight:600">${esc(pc.name)}</td>
+                  <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;color:#6b7280">${esc(pc.brand || '—')}</td>
                   <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6">
                     <span style="background:${s.bg};color:${s.color};padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:700">${s.label}</span>
                   </td>
-                  <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;color:#6b7280">${pc.purchased_date || '—'}</td>
-                  <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;color:#6b7280">${pc.last_maintenance || '—'}</td>
-                  <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;font-size:0.72rem;color:${pc.notes?'#dc2626':'#9ca3af'}">${pc.notes || '—'}</td>
+                  <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;color:#6b7280">${esc(pc.purchased_date || '—')}</td>
+                  <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;color:#6b7280">${esc(pc.last_maintenance || '—')}</td>
+                  <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;font-size:0.72rem;color:${pc.notes?'#dc2626':'#9ca3af'}">${esc(pc.notes || '—')}</td>
                 </tr>`;
               }).join('') : '<tr><td colspan="7" style="text-align:center;padding:20px;color:#9ca3af">No computers registered yet.</td></tr>'}
             </tbody>
@@ -547,7 +549,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!pcCode) return;
       const pc = computers.find(c => c.code.toLowerCase() === pcCode.toLowerCase());
       if (!pc) { alert('Computer not found.'); return; }
-      const note = prompt(`Describe the fault for ${pc.name}:`);
+      const note = prompt(`Describe the fault for ${esc(pc.name)}:`);
       if (!note) return;
 
       try {
@@ -563,7 +565,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       await loadAll();
       renderComputerLab();
       renderDashboard();
-      alert(`Fault recorded for ${pc.name}.`);
+      alert(`Fault recorded for ${esc(pc.name)}.`);
     };
   }
 
@@ -597,13 +599,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const bg    = s.avg>=70?'#d1fae5':s.avg>=50?'#fef3c7':'#fee2e2';
                 const rating= s.avg>=70?'Excellent':s.avg>=60?'Very Good':s.avg>=50?'Good':s.avg>=40?'Fair':s.avg>0?'Needs Support':'No data yet';
                 return `<tr>
-                  <td style="padding:10px 16px;border-bottom:1px solid #f3f4f6;font-weight:700">${s.cls}</td>
+                  <td style="padding:10px 16px;border-bottom:1px solid #f3f4f6;font-weight:700">${esc(s.cls)}</td>
                   <td style="padding:10px 16px;border-bottom:1px solid #f3f4f6;color:#7c3aed;font-size:0.78rem">${getGroup(s.cls).replace('GROUP','Group ')}</td>
-                  <td style="padding:10px 16px;border-bottom:1px solid #f3f4f6;text-align:center">${s.pupils}</td>
-                  <td style="padding:10px 16px;border-bottom:1px solid #f3f4f6;text-align:center"><span style="background:${bg};color:${color};padding:3px 10px;border-radius:6px;font-weight:700">${s.avg}%</span></td>
+                  <td style="padding:10px 16px;border-bottom:1px solid #f3f4f6;text-align:center">${esc(s.pupils)}</td>
+                  <td style="padding:10px 16px;border-bottom:1px solid #f3f4f6;text-align:center"><span style="background:${bg};color:${color};padding:3px 10px;border-radius:6px;font-weight:700">${esc(s.avg)}%</span></td>
                   <td style="padding:10px 16px;border-bottom:1px solid #f3f4f6;min-width:140px">
                     <div style="height:8px;background:#f3f4f6;border-radius:4px;overflow:hidden">
-                      <div style="width:${s.avg}%;height:100%;background:${color};border-radius:4px"></div>
+                      <div style="width:${esc(s.avg)}%;height:100%;background:${color};border-radius:4px"></div>
                     </div>
                   </td>
                   <td style="padding:10px 16px;border-bottom:1px solid #f3f4f6;font-weight:600;color:${color}">${rating}</td>
