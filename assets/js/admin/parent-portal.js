@@ -395,22 +395,48 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* ============================================
      DASHBOARD "MY CHILDREN" PREVIEW CARDS
      ============================================ */
+  /* One card for a child, used on the Dashboard and on My Children.
+     Every value is shown as plain text; the card opens by its data-adm. */
+  function initialsOf(name) {
+    return String(name || '').trim().split(/\s+/).filter(Boolean).map(p => p[0]).join('').substring(0, 2).toUpperCase() || '?';
+  }
+  function kidCardHtml(c, opts = {}) {
+    const g = String(c.gender || '').toLowerCase();
+    const gender = g === 'male' ? 'Boy' : g === 'female' ? 'Girl' : '';
+    return `
+      <article class="pp-kid${opts.wide ? ' pp-kid-wide' : ''}" data-adm="${escText(c.admission_no)}" role="button" tabindex="0" aria-label="Open ${escText(c.full_name)}'s profile">
+        <div class="pp-kid-head">
+          <div class="pp-kid-mono" aria-hidden="true">${escText(initialsOf(c.full_name))}</div>
+          <div class="pp-kid-id">
+            <div class="pp-kid-name">${escText(c.full_name)}</div>
+            <div class="pp-kid-tags">
+              <span class="pp-kid-class">${escText(c.class_name || '—')}</span>
+              <span class="pp-kid-adm">${escText(c.admission_no)}</span>
+              ${gender ? `<span class="pp-kid-sex">${gender}</span>` : ''}
+            </div>
+          </div>
+          <span class="pp-kid-go" aria-hidden="true">›</span>
+        </div>
+        <div class="pp-fee-status left pp-kid-fees" data-fee-for="${escText(c.admission_no)}"></div>
+        <div class="pp-kid-foot"><span>View profile</span><span aria-hidden="true">→</span></div>
+      </article>`;
+  }
+  // Open a child's profile from any card (tap, Enter or Space).
+  document.addEventListener('click', e => {
+    const k = e.target.closest('.pp-kid[data-adm]');
+    if (k) window._openChildDetail(k.dataset.adm);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const k = e.target.closest && e.target.closest('.pp-kid[data-adm]');
+    if (k) { e.preventDefault(); window._openChildDetail(k.dataset.adm); }
+  });
+
   function renderDashChildCards() {
     const wrap = document.getElementById('dashChildCards');
     if (!wrap) return;
     wrap.innerHTML = myChildren.length
-      ? myChildren.map(c => `
-          <div class="pp-child-dash-card" style="cursor:pointer" onclick="window._openChildDetail('${c.admission_no}')">
-            <div class="pp-child-dash-top">
-              <div class="pp-child-avatar-lg">${c.full_name.split(' ').map(p => p[0]).join('').substring(0, 2).toUpperCase()}</div>
-              <div style="min-width:0">
-                <div class="pp-child-dash-name">${escText(c.full_name)}</div>
-                <div class="pp-child-dash-meta">${escText(c.class_name)} · ${escText(c.admission_no)}</div>
-              </div>
-            </div>
-            <div class="pp-fee-status" data-fee-for="${c.admission_no}"></div>
-            <button class="pp-view-profile-btn" onclick="event.stopPropagation();window._openChildDetail('${c.admission_no}')">View Profile →</button>
-          </div>`).join('')
+      ? myChildren.map(c => kidCardHtml(c)).join('')
       : '<p style="color:#9ca3af;font-size:0.82rem">No children linked to your account yet.</p>';
   }
 
@@ -553,18 +579,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    list.innerHTML = myChildren.map(c => `
-      <div class="pp-card" style="padding:16px 18px;display:flex;align-items:center;gap:14px;margin-bottom:12px;cursor:pointer" onclick="window._openChildDetail('${c.admission_no}')">
-        <div style="width:52px;height:52px;border-radius:50%;background:var(--color-primary-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">
-          ${c.full_name.split(' ').map(p=>p[0]).join('').substring(0,2).toUpperCase()}
-        </div>
-        <div>
-          <div style="font-weight:700;color:#111827">${c.full_name}</div>
-          <div style="font-size:0.8rem;color:#6b7280">${c.class_name} • ${c.admission_no} • ${(c.gender||'').toLowerCase()==='male'?'Male':'Female'}</div>
-          <div class="pp-fee-status left" data-fee-for="${c.admission_no}"></div>
-        </div>
-      </div>
-    `).join('');
+    list.innerHTML = '<div class="pp-kid-grid">' + myChildren.map(c => kidCardHtml(c, { wide: true })).join('') + '</div>';
   }
 
   /* ============================================

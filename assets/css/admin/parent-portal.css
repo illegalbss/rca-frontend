@@ -1741,3 +1741,49 @@ strong.tone-good { color: #059669; } strong.tone-ok { color: #d97706; } strong.t
   .pp-hero-page .pp-hero-art { width: 48px; height: 48px; font-size: 1.6rem; border-radius: 14px; }
 }
 @media print { .pp-hero-page { display: none !important; } }
+
+/* ---- Child cards: calm, grown-up look (monogram, name, class pill) ---- */
+.pp-kid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.pp-kid {
+  position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  background: #fff; border: 1px solid #ece4da; border-radius: 16px; padding: 18px 18px 14px 22px;
+  box-shadow: 0 1px 2px rgba(59, 7, 16, 0.04), 0 6px 18px rgba(59, 7, 16, 0.05);
+  cursor: pointer; transition: box-shadow .18s ease, transform .18s ease, border-color .18s ease;
+  overflow: hidden;
+}
+.pp-kid::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, #E8B02A, #6B0F1A); }
+.pp-kid:hover { transform: translateY(-2px); border-color: #e2d3bf; box-shadow: 0 2px 4px rgba(59, 7, 16, 0.05), 0 14px 30px rgba(59, 7, 16, 0.09); }
+.pp-kid:focus-visible { outline: 3px solid #E8B02A; outline-offset: 3px; }
+.pp-kid-head { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.pp-kid-mono {
+  width: 54px; height: 54px; flex: none; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%);
+  color: #F4D58A; font: 600 1.15rem/1 Georgia, 'Times New Roman', serif; letter-spacing: 0.04em;
+  box-shadow: inset 0 0 0 2px rgba(244, 213, 138, 0.55), 0 0 0 3px #fff, 0 0 0 4px #ead9b8;
+}
+.pp-kid-id { min-width: 0; flex: 1; }
+.pp-kid-name {
+  font-family: var(--font-heading, Poppins, sans-serif); font-weight: 700; font-size: 1.05rem;
+  color: #1f1410; line-height: 1.25; letter-spacing: -0.005em; overflow-wrap: anywhere;
+}
+.pp-kid-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.pp-kid-class { font-size: 0.72rem; font-weight: 700; color: #6B0F1A; background: #f8efe4; border: 1px solid #ecdcc4; padding: 2px 9px; border-radius: 999px; }
+.pp-kid-adm { font-size: 0.7rem; font-weight: 600; color: #6b5a4c; letter-spacing: 0.08em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.pp-kid-sex { font-size: 0.7rem; color: #8a7a6c; }
+.pp-kid-sex::before, .pp-kid-adm + .pp-kid-sex::before { content: "·"; margin-right: 6px; color: #c9b8a5; }
+.pp-kid-go { flex: none; font-size: 1.6rem; line-height: 1; color: #c9b8a5; transition: transform .18s, color .18s; }
+.pp-kid:hover .pp-kid-go { transform: translateX(3px); color: #6B0F1A; }
+.pp-kid-fees { margin: 0; padding: 10px 12px; background: #fbf8f4; border: 1px solid #f1e8dc; border-radius: 12px; gap: 5px; }
+.pp-kid-fees:empty { display: none; }
+.pp-kid-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f3ece3; font-size: 0.8rem; font-weight: 700; color: #6B0F1A; letter-spacing: 0.01em; }
+.pp-kid:hover .pp-kid-foot span:last-child { transform: translateX(3px); }
+.pp-kid-foot span:last-child { transition: transform .18s; }
+.pp-children-row .pp-kid { height: 100%; }
+@media (max-width: 600px) {
+  .pp-kid-grid { grid-template-columns: 1fr; gap: 12px; }
+  .pp-kid { padding: 16px 14px 12px 18px; }
+  .pp-kid-mono { width: 48px; height: 48px; font-size: 1.02rem; }
+  .pp-kid-name { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .pp-kid, .pp-kid-go, .pp-kid-foot span { transition: none; } .pp-kid:hover { transform: none; } }
