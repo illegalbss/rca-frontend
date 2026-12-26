@@ -131,3 +131,42 @@
 @media screen and (max-width: 600px) {
   .rca-look .confirm-bar { margin-left: 0 !important; margin-right: 0 !important; border-radius: 12px; }
 }
+
+/* ---- Pupil profile card (Students → View) ---- */
+.pv-overlay { position: fixed; inset: 0; z-index: 3000; background: rgba(30, 10, 14, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; animation: pvFade .15s ease; }
+@keyframes pvFade { from { opacity: 0; } }
+.pv-card { position: relative; width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; background: #fff; border-radius: 20px; box-shadow: 0 30px 70px rgba(30, 10, 14, 0.35); }
+.pv-card::before { content: ""; display: block; height: 5px; background: linear-gradient(90deg, #E8B02A, #6B0F1A, #E8B02A); }
+.pv-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: #f6f1ec; color: #6b5a4c; cursor: pointer; font-size: 0.95rem; }
+.pv-close:hover { background: #efe5d8; color: #6B0F1A; }
+.pv-head { display: flex; align-items: center; gap: 14px; padding: 22px 22px 18px; background: linear-gradient(180deg, #fbf6ef, #fff); border-bottom: 1px solid #f1e8dc; flex-wrap: wrap; }
+.pv-mono { width: 64px; height: 64px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%); color: #F4D58A; font: 600 1.35rem/1 Georgia, 'Times New Roman', serif; letter-spacing: .04em; box-shadow: inset 0 0 0 2px rgba(244, 213, 138, .55), 0 0 0 3px #fff, 0 0 0 4px #ead9b8; }
+.pv-id { flex: 1; min-width: 0; padding-right: 30px; }
+.pv-name { font-family: var(--font-heading, Poppins, sans-serif); font-weight: 700; font-size: 1.2rem; color: #1f1410; line-height: 1.25; overflow-wrap: anywhere; }
+.pv-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.pv-class { font-size: .74rem; font-weight: 700; color: #6B0F1A; background: #f8efe4; border: 1px solid #ecdcc4; padding: 2px 10px; border-radius: 999px; }
+.pv-adm { font-size: .72rem; font-weight: 600; color: #6b5a4c; letter-spacing: .08em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.pv-status { font-size: .72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid; }
+.pv-ok { color: #166534; background: #f0fdf4; border-color: #bbf7d0; }
+.pv-gold { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+.pv-grey { color: #4b5563; background: #f3f4f6; border-color: #e5e7eb; }
+.pv-body { padding: 6px 22px; }
+.pv-row { display: grid; grid-template-columns: 130px 1fr; gap: 4px 12px; align-items: center; padding: 13px 0; border-bottom: 1px solid #f3ece3; }
+.pv-row:last-child { border-bottom: 0; }
+.pv-row > span { font-size: .72rem; font-weight: 700; color: #8a7a6c; text-transform: uppercase; letter-spacing: .05em; }
+.pv-row > b { font-size: .95rem; color: #1f1410; font-weight: 600; overflow-wrap: anywhere; }
+.pv-row > b em { font-style: normal; color: #8a7a6c; font-weight: 500; }
+.pv-muted { color: #9ca3af !important; font-weight: 500 !important; }
+.pv-acts { grid-column: 2; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.pv-btn { font-size: .76rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; border: 1px solid #ecdcc4; color: #6B0F1A; background: #fff; text-decoration: none; }
+.pv-btn:hover { background: #fbf3e6; }
+.pv-wa { color: #166534; border-color: #bbf7d0; background: #f0fdf4; }
+.pv-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px 20px; border-top: 1px solid #f3ece3; flex-wrap: wrap; }
+@media (max-width: 480px) {
+  .pv-overlay { align-items: flex-end; padding: 0; }
+  .pv-card { max-width: none; border-radius: 20px 20px 0 0; max-height: 90vh; }
+  .pv-row { grid-template-columns: 1fr; }
+  .pv-acts { grid-column: 1; }
+  .pv-foot .btn { flex: 1; justify-content: center; }
+}
+@media print { .pv-overlay { display: none !important; } }

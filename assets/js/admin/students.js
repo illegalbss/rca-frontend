@@ -533,17 +533,72 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // VIEW student
+  /* Pupil profile card (replaces the old plain pop-up). Every value is
+     shown as plain text; phone links only ever contain digits. */
   window._viewStudent = function(admNo) {
-    const student = allStudents.find(s => s.admission_no === admNo);
-    if (!student) return;
-    alert(`
-Name:         ${student.full_name}
-Admission No: ${student.admission_no}
-Class:        ${student.class_name}
-Gender:       ${(student.gender || '').toLowerCase() === 'male' ? 'Male' : 'Female'}
-Parent Phone: ${student.parent_phone || '—'}
-Status:       ${student.status}
-    `.trim());
+    const st = allStudents.find(s => s.admission_no === admNo);
+    if (!st) return;
+    document.getElementById('pupilView')?.remove();
+    const initials = String(st.full_name || '').trim().split(/\s+/).filter(Boolean).map(p => p[0]).join('').substring(0, 2).toUpperCase() || '?';
+    const g = String(st.gender || '').toLowerCase();
+    const gender = g === 'male' ? 'Male' : g === 'female' ? 'Female' : 'Not recorded';
+    let dob = 'Not recorded', age = '';
+    if (st.date_of_birth) {
+      const d = new Date(String(st.date_of_birth).slice(0, 10) + 'T12:00:00');
+      if (!isNaN(d)) {
+        dob = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+        const now = new Date();
+        let y = now.getFullYear() - d.getFullYear();
+        if (now.getMonth() < d.getMonth() || (now.getMonth() === d.getMonth() && now.getDate() < d.getDate())) y--;
+        if (y >= 0 && y < 30) age = y + (y === 1 ? ' year old' : ' years old');
+      }
+    }
+    const STATUS = { active: ['Active', 'ok'], graduated: ['Graduated', 'gold'], transferred: ['Transferred', 'grey'], archived: ['Left school', 'grey'] };
+    const stt = STATUS[String(st.status || '').toLowerCase()] || [st.status || 'Unknown', 'grey'];
+    const digits = String(st.parent_phone || '').replace(/\D/g, '');
+    const intl = digits.startsWith('0') && digits.length === 11 ? '234' + digits.slice(1) : digits;
+    const phoneRow = digits
+      ? `<div class="pv-row"><span>Parent's phone</span><b>${sEsc(st.parent_phone)}</b>
+           <div class="pv-acts"><a class="pv-btn" href="tel:${digits}">📞 Call</a><a class="pv-btn pv-wa" href="https://wa.me/${intl}" target="_blank" rel="noopener">💬 WhatsApp</a></div></div>`
+      : `<div class="pv-row"><span>Parent's phone</span><b class="pv-muted">Not recorded</b></div>`;
+
+    const box = document.createElement('div');
+    box.id = 'pupilView';
+    box.className = 'pv-overlay';
+    box.innerHTML = `
+      <div class="pv-card" role="dialog" aria-modal="true" aria-labelledby="pvName">
+        <button type="button" class="pv-close" aria-label="Close">✕</button>
+        <div class="pv-head">
+          <div class="pv-mono" aria-hidden="true">${sEsc(initials)}</div>
+          <div class="pv-id">
+            <div class="pv-name" id="pvName">${sEsc(st.full_name)}</div>
+            <div class="pv-tags">
+              <span class="pv-class">${sEsc(st.class_name || '—')}</span>
+              <span class="pv-adm">${sEsc(st.admission_no)}</span>
+            </div>
+          </div>
+          <span class="pv-status pv-${stt[1]}">${sEsc(stt[0])}</span>
+        </div>
+        <div class="pv-body">
+          <div class="pv-row"><span>Gender</span><b>${gender}</b></div>
+          <div class="pv-row"><span>Date of birth</span><b>${sEsc(dob)}${age ? ` <em>· ${age}</em>` : ''}</b></div>
+          ${phoneRow}
+        </div>
+        <div class="pv-foot">
+          ${canEditStudents ? '<button type="button" class="btn btn-outline pv-edit">✏️ Edit details</button>' : ''}
+          <button type="button" class="btn btn-primary pv-done">Done</button>
+        </div>
+      </div>`;
+    document.body.appendChild(box);
+    const close = () => { box.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    box.addEventListener('click', e => { if (e.target === box) close(); });
+    box.querySelector('.pv-close').onclick = close;
+    box.querySelector('.pv-done').onclick = close;
+    const ed = box.querySelector('.pv-edit');
+    if (ed) ed.onclick = () => { close(); window._editStudent(st.admission_no); };
+    box.querySelector('.pv-done').focus();
   };
 
   // ADD student — awaits the real POST before touching local state, so
