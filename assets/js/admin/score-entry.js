@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const results        = {}; // populated per class+subject+term by loadScores()
 
   let hasUnsavedChanges = false;
+  const seEsc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* --------------------------------------------
      ELEMENT REFERENCES
@@ -270,6 +271,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const className = classSelect.value;
     const subjectId = subjectSelect.value;
     if (!className || !subjectId) return;
+    // Switching sheet: send anything still waiting from the one just left.
+    const nowCtx = curCtx();
+    if (lastCtx && draftKey(lastCtx) !== draftKey(nowCtx)) { clearTimeout(autoTimer); sendDraft(lastCtx, false); }
+    lastCtx = nowCtx;
 
     // RBAC guard: verify the selected class AND subject are both permitted
     // for this user. This prevents manipulation of the dropdown HTML.
@@ -323,9 +328,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       const r = getResultRecord(student.admission_no, subjectId);
       const box = k => (r.entered ? r[k] : '');
       return `
-        <tr class="score-row" data-admission="${student.admission_no}" data-class="${student.class_name}" data-saved="${r.saved ? '1' : ''}">
-          <td class="col-avatar" data-label=""><div class="row-avatar">${getInitials(student.full_name)}</div></td>
-          <td class="pupil-name-cell" data-label="">${student.full_name}${combined ? ` <small style="color:#6b7280;font-weight:600">· ${student.class_name.replace(/^\D*/, '')}</small>` : ''}</td>
+        <tr class="score-row" data-admission="${seEsc(student.admission_no)}" data-class="${seEsc(student.class_name)}" data-saved="${r.saved ? '1' : ''}">
+          <td class="col-avatar" data-label=""><div class="row-avatar">${seEsc(getInitials(student.full_name))}</div></td>
+          <td class="pupil-name-cell" data-label="">${seEsc(student.full_name)}${combined ? ` <small style="color:#6b7280;font-weight:600">· ${seEsc(student.class_name.replace(/^\D*/, ''))}</small>` : ''}</td>
           <td data-label="CA /${caTotalMax}"><input type="number" class="score-input ca-input" data-component="ca" min="0" max="${caTotalMax}" value="${box('ca')}"></td>
           <td data-label="Exam /${examMax}"><input type="number" class="score-input exam-input ca-input" data-component="exam" min="0" max="${examMax}" value="${box('exam')}"></td>
           <td class="final-col" data-label="Final /100"><span class="computed-value final-score-display ${!r.entered ? '' : r.finalScore >= 40 ? 'above-pass' : 'below-pass'}">${r.entered ? r.finalScore : '—'}</span></td>
@@ -335,6 +340,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }).join('');
 
     wireUpInputs(subjectId);
+    restoreDraft();
   }
 
   /* --------------------------------------------
@@ -425,7 +431,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         gradeDisplay.textContent = record.entered ? record.grade : '—';
         gradeDisplay.className = `grade-pill ${record.entered ? record.grade : ''} grade-display`;
 
-        markUnsaved();
+        if (!restoring) keepRow(row);
         renderSummary(classSelect.value, subjectId);
       });
     });
@@ -473,69 +479,158 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* --------------------------------------------
      SAVE STATUS INDICATOR
      -------------------------------------------- */
-  function markUnsaved() {
-    hasUnsavedChanges = true;
-    saveStatus.textContent = 'Unsaved changes';
-    saveStatus.className = 'save-status unsaved';
+  /* --------------------------------------------
+     AUTO-SAVE. Every score typed is kept on this device straight away
+     (so a network cut or a closed tab loses nothing), then sent to the
+     school a few seconds after typing stops. If there is no network it
+     waits and sends when the network comes back. Saving never submits
+     or locks anything — only the form teacher's Submit does that.
+     Save Scores still works and sends everything at once.
+     -------------------------------------------- */
+  let lastCtx = null, autoTimer = null, retryTimer = null, restoring = false;
+  let sending = null;            // the save that is running now
+  const rejected = {};           // pupil -> values the school refused (not retried until changed)
+  const curCtx = () => ({ cls: classSelect.value, subj: subjectSelect.value, term: termSelect.value });
+  const draftKey = c => ['rca_score_draft', (window.CURRENT_USER && window.CURRENT_USER.id) || 'me', c.cls, c.subj, c.term].join('|');
+  function readDraft(c) {
+    try {
+      const d = JSON.parse(localStorage.getItem(draftKey(c)) || 'null');
+      if (!d || !d.rows || Date.now() - (d.t || 0) > 45 * 864e5) return {};
+      return d.rows;
+    } catch (e) { return {}; }
+  }
+  function writeDraft(c, rows) {
+    try {
+      if (Object.keys(rows).length) localStorage.setItem(draftKey(c), JSON.stringify({ t: Date.now(), rows }));
+      else localStorage.removeItem(draftKey(c));
+    } catch (e) { /* storage full or blocked: the school copy still saves */ }
+  }
+  const sameVals = (a, b) => a && b && a.ca === b.ca && a.exam === b.exam;
+  const timeNow = () => new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  function setStatus(text, kind) { saveStatus.textContent = text; saveStatus.className = 'save-status ' + kind; }
+
+  function rowVals(row) {
+    const inputs = row.querySelectorAll('input[type="number"]');
+    return { ca: (inputs[0]?.value || '').trim(), exam: (inputs[1]?.value || '').trim(), saved: row.getAttribute('data-saved') === '1' };
+  }
+  // Keep one pupil's boxes on this device, then send soon.
+  function keepRow(row) {
+    const c = curCtx();
+    const adm = row.getAttribute('data-admission');
+    const rows = readDraft(c);
+    const v = rowVals(row);
+    if (v.ca === '' && v.exam === '' && !v.saved) delete rows[adm];
+    else rows[adm] = { ca: v.ca, exam: v.exam, saved: v.saved, name: row.querySelector('.pupil-name-cell')?.childNodes[0]?.textContent.trim() || adm };
+    writeDraft(c, rows);
+    hasUnsavedChanges = Object.keys(rows).length > 0;
+    setStatus('Typing… will save by itself', 'unsaved');
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(() => sendDraft(curCtx(), false), 2500);
   }
 
-  function markSaved() {
-    hasUnsavedChanges = false;
-    const now = new Date();
-    const timeString = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-    saveStatus.textContent = `Saved at ${timeString}`;
-    saveStatus.className = 'save-status saved';
-  }
-
-  // Saves the rows that have scores and only says "Saved" once the server
-  // has accepted them all; any pupil that failed is named. A pupil with no
-  // boxes filled is skipped, or has a saved score removed if it was emptied.
-  saveBtn.addEventListener('click', async () => {
-    const subjectCode = subjectSelect.value;
-    const term        = termSelect.value;
-
-    const jobs = [];
+  // Put back scores typed earlier on this device that never reached the school.
+  function restoreDraft() {
+    const rows = readDraft(curCtx());
+    let n = 0;
+    restoring = true;
     tableBody.querySelectorAll('.score-row').forEach(row => {
-      const studentId = row.getAttribute('data-admission');
+      const d = rows[row.getAttribute('data-admission')];
       const inputs = row.querySelectorAll('input[type="number"]');
-      if (!studentId || !inputs.length || inputs[0].disabled) return;
-      const isEmpty = [...inputs].every(i => i.value.trim() === '');
-      if (isEmpty && row.getAttribute('data-saved') !== '1') return;
-      const scores = isEmpty ? { clear: true } : {
-        entered: true,
-        ca:      parseInt(inputs[0]?.value) || 0,
-        exam:    parseInt(inputs[1]?.value) || 0
-      };
-      const name = row.querySelector('.pupil-name-cell')?.childNodes[0]?.textContent.trim() || studentId;
-      jobs.push(window.RCA_API.saveScore(studentId, subjectCode, term, scores)
-        .then(() => {
-          row.setAttribute('data-saved', isEmpty ? '' : '1');
-          getResultRecord(studentId, subjectCode).saved = !isEmpty;
-          return null;
-        }, e => `${name}: ${e.message}`));
+      if (!d || !inputs.length || inputs[0].disabled) return;
+      inputs[0].value = d.ca; inputs[1].value = d.exam;
+      inputs[0].dispatchEvent(new Event('input'));
+      n++;
     });
-    if (!jobs.length) {
-      saveStatus.textContent = 'No scores typed yet, so nothing was saved';
-      saveStatus.className = 'save-status unsaved';
+    restoring = false;
+    hasUnsavedChanges = Object.keys(rows).length > 0;
+    if (n) {
+      setStatus(n + (n === 1 ? ' score' : ' scores') + ' typed earlier put back — saving now…', 'unsaved');
+      clearTimeout(autoTimer);
+      autoTimer = setTimeout(() => sendDraft(curCtx(), false), 800);
+    } else if (!hasUnsavedChanges) {
+      setStatus('Scores save by themselves as you type', 'saved');
+    }
+  }
+
+  // Send what is waiting for one sheet. manual = the Save Scores button.
+  async function sendDraft(c, manual) {
+    if (sending) { await sending.catch(() => {}); }
+    const run = (async () => {
+      const rows = readDraft(c);
+      const entries = Object.entries(rows).filter(([adm, v]) => manual || !sameVals(rejected[adm], v));
+      const isCurrent = () => draftKey(c) === draftKey(curCtx());
+      if (!entries.length) return { sent: 0, offline: 0, refused: 0, failed: [] };
+      if (isCurrent()) { saveBtn.disabled = true; setStatus('Saving…', 'unsaved'); }
+      let offline = 0;
+      const failed = [];
+      await Promise.all(entries.map(([adm, v]) => {
+        const empty = v.ca === '' && v.exam === '';
+        const scores = empty ? { clear: true } : { entered: true, ca: parseInt(v.ca, 10) || 0, exam: parseInt(v.exam, 10) || 0 };
+        return window.RCA_API.saveScore(adm, c.subj, c.term, scores).then(() => {
+          const now = readDraft(c);
+          if (sameVals(now[adm], v)) { delete now[adm]; writeDraft(c, now); }
+          delete rejected[adm];
+          if (isCurrent()) {
+            const row = [...tableBody.querySelectorAll('.score-row')].find(r => r.getAttribute('data-admission') === adm);
+            if (row) row.setAttribute('data-saved', empty ? '' : '1');
+          }
+          const rec = results[adm] && results[adm][c.subj];
+          if (rec) rec.saved = !empty;
+        }, e => {
+          if (!e || !e.status || navigator.onLine === false) offline++;
+          else { rejected[adm] = v; failed.push(`${v.name || adm}: ${e.message}`); }
+        });
+      }));
+      return { sent: entries.length, offline, refused: failed.length, failed };
+    })();
+    sending = run;
+    let out;
+    try { out = await run; } finally { if (sending === run) sending = null; }
+    afterSend(c, out, manual);
+    return out;
+  }
+
+  function afterSend(c, out, manual) {
+    if (draftKey(c) !== draftKey(curCtx())) return;
+    const left = Object.keys(readDraft(c)).length;
+    hasUnsavedChanges = left > 0;
+    if (saveBtn.disabled && tableBody.querySelector('.score-input:not([disabled])')) saveBtn.disabled = false;
+    clearTimeout(retryTimer);
+    if (out.offline) {
+      setStatus(`No network — ${left} ${left === 1 ? 'score' : 'scores'} kept safe on this device. They will save by themselves when the network is back.`, 'unsaved');
+      retryTimer = setTimeout(() => sendDraft(curCtx(), false), 20000);
+      if (manual) alert('No network right now.\n\nYour scores are kept safe on this device and will save by themselves when the network comes back. Please don\'t clear this browser\'s data.');
       return;
     }
+    if (out.refused) {
+      setStatus(`${out.refused} not saved — press Save Scores to see why`, 'unsaved');
+      if (manual) alert(`${out.refused} of ${out.sent} scores were NOT saved:\n\n` + out.failed.slice(0, 10).join('\n') +
+        (out.failed.length > 10 ? `\n…and ${out.failed.length - 10} more` : '') + '\n\nPlease correct them and press Save Scores again.');
+      return;
+    }
+    if (left) { setStatus('Typing… will save by itself', 'unsaved'); return; }
+    if (out.sent || manual) setStatus(`All saved ✓ ${timeNow()}`, 'saved');
+  }
+  window.addEventListener('online', () => { clearTimeout(retryTimer); sendDraft(curCtx(), false); });
 
+  // Save Scores: put every filled (or emptied) box on the list, then send now.
+  saveBtn.addEventListener('click', async () => {
+    clearTimeout(autoTimer);
+    const c = curCtx();
+    const rows = readDraft(c);
+    tableBody.querySelectorAll('.score-row').forEach(row => {
+      const adm = row.getAttribute('data-admission');
+      const inputs = row.querySelectorAll('input[type="number"]');
+      if (!adm || !inputs.length || inputs[0].disabled) return;
+      const v = rowVals(row);
+      if (v.ca === '' && v.exam === '' && !v.saved) return;
+      rows[adm] = { ca: v.ca, exam: v.exam, saved: v.saved, name: row.querySelector('.pupil-name-cell')?.childNodes[0]?.textContent.trim() || adm };
+    });
+    if (!Object.keys(rows).length) { setStatus('No scores typed yet, so nothing was saved', 'unsaved'); return; }
+    writeDraft(c, rows);
     const label = saveBtn.textContent;
-    saveBtn.disabled = true;
     saveBtn.textContent = 'Saving…';
-    saveStatus.textContent = 'Saving…';
-    const failed = (await Promise.all(jobs)).filter(Boolean);
-    saveBtn.disabled = false;
-    saveBtn.textContent = label;
-
-    if (failed.length) {
-      saveStatus.textContent = `${failed.length} not saved`;
-      saveStatus.className = 'save-status unsaved';
-      alert(`${failed.length} of ${jobs.length} scores were NOT saved:\n\n` + failed.slice(0, 10).join('\n') +
-        (failed.length > 10 ? `\n…and ${failed.length - 10} more` : '') + '\n\nPlease press Save Scores again.');
-      return;
-    }
-    markSaved();
+    try { await sendDraft(c, true); } finally { saveBtn.textContent = label; }
   });
 
   /* --------------------------------------------
@@ -692,7 +787,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   searchInput.addEventListener('input', renderTable);
 
   window.addEventListener('beforeunload', (event) => {
-    if (hasUnsavedChanges) {
+    if (Object.keys(readDraft(curCtx())).length) {
       event.preventDefault();
       event.returnValue = '';
     }
@@ -789,6 +884,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   classSelect.value   = defaultClass;
   subjectSelect.value = permittedSubs.length > 0 ? permittedSubs[0].id : '';
   refreshApprovalAndRender();
-  markSaved(); // starts in a "saved" state since nothing's been edited yet
+  // The status line is set by restoreDraft() once the sheet has loaded.
 
 });
