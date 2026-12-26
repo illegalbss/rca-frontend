@@ -217,3 +217,12 @@
   .st-bio b, .st-bio small { display: inline; }
   .st-bio b + small::before { content: " · "; }
 }
+/* Pupil names in capitals, in an elegant serif (Students list + pupil card) */
+.rca-look .st-name, .pv-name {
+  text-transform: uppercase;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #3b0710;
+}
+.rca-look .st-name { font-size: 0.86rem; }
