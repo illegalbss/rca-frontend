@@ -578,7 +578,12 @@ document.addEventListener('DOMContentLoaded', async () => {
           if (rec) rec.saved = !empty;
         }, e => {
           if (!e || !e.status || navigator.onLine === false) offline++;
-          else { rejected[adm] = v; failed.push(`${v.name || adm}: ${e.message}`); }
+          else {
+            rejected[adm] = v;
+            failed.push(`${v.name || adm}: ${e.message}`);
+            // Locked or not allowed: retrying won't help, so drop the device copy.
+            if ([403, 404, 409].includes(e.status)) { const now = readDraft(c); if (sameVals(now[adm], v)) { delete now[adm]; writeDraft(c, now); } }
+          }
         });
       }));
       return { sent: entries.length, offline, refused: failed.length, failed };

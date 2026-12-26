@@ -65,3 +65,7 @@
 .cr-warn-dot { color: #d97706; }
 .cr-subject-group { min-width: 240px !important; }
 .cr-subject-group select { font-weight: 600; }
+
+/* Total heading: dark maroon with gold writing so it can be read */
+.cr-table thead th.cr-tot { background: #4a0a13 !important; color: #F4D58A !important; }
+.cr-table thead th.cr-tot small { color: #F4D58A !important; opacity: .9; }
