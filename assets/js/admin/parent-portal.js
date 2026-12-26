@@ -423,7 +423,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   // Open a child's profile from any card (tap, Enter or Space).
   document.addEventListener('click', e => {
-    const k = e.target.closest('.pp-kid[data-adm]');
+    const k = e.target.closest('.pp-kid[data-adm], .pp-kid-open[data-adm]');
     if (k) window._openChildDetail(k.dataset.adm);
   });
   document.addEventListener('keydown', e => {
@@ -1655,44 +1655,53 @@ document.addEventListener('DOMContentLoaded', async () => {
     const content = document.getElementById('profileContent');
     if (!content) return;
 
-    const readOnlyRows = [
-      ['Email', user.email],
-      ['Role', 'Parent / Guardian'],
-      ['Status', (user.status || 'active').charAt(0).toUpperCase() + (user.status || 'active').slice(1)],
-      ['Linked Children', myChildren.length ? myChildren.map(c => c.full_name).join(', ') : 'None linked yet'],
-    ];
+    const st = String(user.status || 'active').toLowerCase();
+    const statusTxt = st.charAt(0).toUpperCase() + st.slice(1);
+    const idCard = `
+      <div class="pf-id">
+        <div class="pf-mono" aria-hidden="true">${escText(initialsOf(user.full_name))}</div>
+        <div class="pf-who">
+          <div class="pf-name">${escText(user.full_name || 'Parent')}</div>
+          <div class="pf-tags"><span class="pf-role">Parent / Guardian</span><span class="pf-status ${st === 'active' ? 'on' : 'off'}">${escText(statusTxt)}</span>${user.details_locked ? '<span class="pf-lock">🔒 Details locked</span>' : ''}</div>
+        </div>
+      </div>`;
+    const kids = myChildren.length
+      ? '<div class="pf-kids">' + myChildren.map(c => `
+          <button type="button" class="pf-kid pp-kid-open" data-adm="${escText(c.admission_no)}">
+            <span class="pf-kid-mono" aria-hidden="true">${escText(initialsOf(c.full_name))}</span>
+            <span class="pf-kid-txt"><b>${escText(c.full_name)}</b><small>${escText(c.class_name || '')}</small></span>
+            <span class="pf-kid-go" aria-hidden="true">›</span>
+          </button>`).join('') + '</div>'
+      : '<span class="pf-muted">None linked yet</span>';
+    const row = (label, val) => `<div class="pf-row"><span>${label}</span><b>${val}</b></div>`;
+    const email = user.email ? escText(user.email) : '<span class="pf-muted">Not added</span>';
 
     if (user.details_locked) {
       content.innerHTML = `
-        <div class="pp-profile-grid">
-          <div class="pp-profile-row"><span class="pp-profile-label">Full Name</span><span class="pp-profile-value">${user.full_name || '—'}</span></div>
-          <div class="pp-profile-row"><span class="pp-profile-label">Phone</span><span class="pp-profile-value">${user.phone || '—'}</span></div>
-          ${readOnlyRows.map(([label, value]) => `
-            <div class="pp-profile-row"><span class="pp-profile-label">${label}</span><span class="pp-profile-value">${value || '—'}</span></div>
-          `).join('')}
+        ${idCard}
+        <div class="pf-rows">
+          ${row('Phone', user.phone ? escText(user.phone) : '<span class="pf-muted">Not added</span>')}
+          ${row('Email', email)}
         </div>
-        <p style="margin-top:16px;font-size:0.78rem;color:#9ca3af">🔒 Your name and phone number are locked. Contact the school's ICT Administrator if you need to make changes.</p>
+        <div class="pf-sub">My children</div>
+        ${kids}
+        <p class="pf-note">🔒 Your name and phone number are locked. Contact the school's ICT Administrator if you need to make changes.</p>
       `;
       return;
     }
 
     content.innerHTML = `
-      <div id="profileEditAlert" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:0.82rem"></div>
-      <div class="pp-profile-grid">
-        <div class="pp-profile-row" style="flex-direction:column;align-items:flex-start;gap:6px">
-          <span class="pp-profile-label">Full Name</span>
-          <input type="text" id="profileFullName" class="form-control" value="${user.full_name || ''}" style="width:100%;max-width:340px">
-        </div>
-        <div class="pp-profile-row" style="flex-direction:column;align-items:flex-start;gap:6px">
-          <span class="pp-profile-label">Phone</span>
-          <input type="text" id="profilePhone" class="form-control" value="${user.phone || ''}" style="width:100%;max-width:340px">
-        </div>
-        ${readOnlyRows.map(([label, value]) => `
-          <div class="pp-profile-row"><span class="pp-profile-label">${label}</span><span class="pp-profile-value">${value || '—'}</span></div>
-        `).join('')}
+      ${idCard}
+      <div id="profileEditAlert" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:10px;padding:10px 14px;margin:14px 0 0;font-size:0.82rem"></div>
+      <div class="pf-edit">
+        <label class="pf-field"><span>Full name</span><input type="text" id="profileFullName" class="form-control" value="${escText(user.full_name || '')}"></label>
+        <label class="pf-field"><span>Phone</span><input type="text" id="profilePhone" class="form-control" value="${escText(user.phone || '')}"></label>
       </div>
-      <p style="margin-top:16px;font-size:0.78rem;color:#9ca3af">You can edit and save your name and phone number once — after saving, they'll be locked and the ICT Administrator will need to make any further changes.</p>
-      <button id="profileSaveLockBtn" class="btn btn-primary" style="margin-top:8px">Save &amp; Lock My Details</button>
+      <div class="pf-rows">${row('Email', email)}</div>
+      <div class="pf-sub">My children</div>
+      ${kids}
+      <p class="pf-note">You can edit and save your name and phone number once — after saving, they'll be locked and the ICT Administrator will need to make any further changes.</p>
+      <button id="profileSaveLockBtn" class="btn btn-primary" style="margin-top:4px">Save &amp; Lock My Details</button>
     `;
 
     document.getElementById('profileSaveLockBtn').addEventListener('click', async () => {
