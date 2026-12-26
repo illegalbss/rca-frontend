@@ -126,6 +126,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.querySelector('.admin-main').insertBefore(notice, document.querySelector('.approval-banner'));
   }
 
+  const crEsc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
   function saveStatus_set(msg, cls) {
     saveStatus.textContent = msg;
     saveStatus.className = 'save-status ' + (cls || '');
@@ -259,7 +261,7 @@ Only do this if the pupils were truly absent for those exams.`)) return;
         return { admissionNo: s.admission_no, hasComment: !!(data?.comment && data.comment.length > 0) && data?.nursery_record?.times_present != null, totals: pupilTotals(data) };
       }));
     } catch (e) {
-      pupilList.innerHTML = `<p style="padding:16px;color:#dc2626;font-size:0.85rem">Could not load this class's results: ${e.message}<br>Please wait a moment and refresh the page.</p>`;
+      pupilList.innerHTML = `<p style="padding:16px;color:#dc2626;font-size:0.85rem">Could not load this class's results: ${crEsc(e.message)}<br>Please wait a moment and refresh the page.</p>`;
       return;
     }
     const reviewed = new Set(flags.filter(f => f.hasComment).map(f => f.admissionNo));
@@ -271,11 +273,11 @@ Only do this if the pupils were truly absent for those exams.`)) return;
 
     pupilList.innerHTML = studentsInClass.map(s => `
       <div class="pupil-list-item ${s.admission_no === currentPupilAdmNo ? 'active' : ''} ${reviewed.has(s.admission_no) ? 'reviewed' : ''}"
-           data-admission="${s.admission_no}">
-        <div class="pupil-list-avatar">${s.full_name.split(' ').map(p=>p[0]).join('').substring(0,2).toUpperCase()}</div>
+           data-admission="${crEsc(s.admission_no)}">
+        <div class="pupil-list-avatar">${crEsc(s.full_name.split(' ').map(p=>p[0]).join('').substring(0,2).toUpperCase())}</div>
         <div class="pupil-list-info">
-          <div class="pupil-list-name">${s.full_name}</div>
-          <div class="pupil-list-meta">${s.admission_no}</div>
+          <div class="pupil-list-name">${crEsc(s.full_name)}</div>
+          <div class="pupil-list-meta">${crEsc(s.admission_no)}</div>
           ${totalsOf[s.admission_no]?.subjects ? `<div class="pupil-list-totals">Total ${fmtNum(totalsOf[s.admission_no].total)} · Avg ${fmtNum(totalsOf[s.admission_no].average)}</div>` : ''}
         </div>
         ${reviewed.has(s.admission_no) ? '<span class="reviewed-tick">&#10003;</span>' : ''}
@@ -373,7 +375,98 @@ Only do this if the pupils were truly absent for those exams.`)) return;
   });
 
   /* ---- Open one pupil's review ---- */
+  /* ---- AUTO-SAVE. Every change (rating, attendance, comment) is kept on
+     this device at once, then sent to the school a few seconds later.
+     With no network it waits and sends when the network is back — even
+     after the page is closed and opened again. Save This Pupil still
+     works. Saving never submits the class. ---- */
+  const DRAFT_PREFIX = 'rca_review_draft|' + ((window.CURRENT_USER && window.CURRENT_USER.id) || 'me') + '|';
+  let autoTimer = null, retryTimer = null, sending = null, sendAgain = false;
+  const refused = {};   // key -> payload json the school refused (not retried until changed)
+  const draftKey = (adm, term) => DRAFT_PREFIX + adm + '|' + term;
+  function allDrafts() {
+    const out = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(DRAFT_PREFIX)) continue;
+        try {
+          const d = JSON.parse(localStorage.getItem(k));
+          if (!d || Date.now() - (d.t || 0) > 45 * 864e5) { localStorage.removeItem(k); i--; continue; }
+          out.push([k, d]);
+        } catch (e) { /* skip a broken entry */ }
+      }
+    } catch (e) { /* storage blocked */ }
+    return out;
+  }
+  function readDraft(adm, term) { try { return JSON.parse(localStorage.getItem(draftKey(adm, term)) || 'null'); } catch (e) { return null; } }
+  const bodyOf = d => JSON.stringify({ r: d.ratings, c: d.comment, n: d.nursery });
+  function keepDraft(d) {
+    try { localStorage.setItem(draftKey(d.adm, d.term), JSON.stringify({ ...d, t: Date.now() })); } catch (e) { /* the school copy still saves */ }
+    saveStatus_set('Typing… will save by itself', 'unsaved');
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(() => sendDrafts(false), 2500);
+  }
+  async function sendDrafts(manual) {
+    clearTimeout(autoTimer);
+    if (sending) { sendAgain = true; return sending; }
+    sending = (async () => {
+      let offline = 0, sent = 0;
+      const failed = [];
+      for (const [k, d] of allDrafts()) {
+        if (!manual && refused[k] === bodyOf(d)) continue;
+        sent++;
+        try {
+          await window.RCA_API.saveClassReview(d.adm, d.term, d.ratings, d.comment, d.nursery);
+          const now = readDraft(d.adm, d.term);
+          if (now && bodyOf(now) === bodyOf(d)) { try { localStorage.removeItem(k); } catch (e) {} }
+          delete refused[k];
+          // Keep the page's copy in step, so the list ticks are right.
+          const cached = reviewCache[d.adm + '|' + d.term];
+          if (cached) {
+            cached.comment = d.comment;
+            cached.nursery_record = { ...(cached.nursery_record || {}), ...d.nursery };
+            cached.behavior = Object.entries(d.ratings).filter(([, v]) => Number(v) > 0).map(([trait_code, rating]) => ({ trait_code, rating }));
+          }
+        } catch (e) {
+          if (!e || !e.status || navigator.onLine === false) offline++;
+          else {
+            // The school said no (e.g. results locked): retrying won't help, so
+            // drop the device copy — but a signed-out session is kept for later.
+            if (e.status !== 401 && e.status !== 408 && e.status !== 429 && e.status < 500) { try { localStorage.removeItem(k); } catch (x) {} }
+            else refused[k] = bodyOf(d);
+            failed.push((d.name || d.adm) + ': ' + e.message);
+          }
+        }
+      }
+      return { sent, offline, failed };
+    })();
+    let out;
+    try { out = await sending; } finally { sending = null; }
+    const left = allDrafts().length;
+    clearTimeout(retryTimer);
+    if (out.offline) {
+      saveStatus_set(`No network — ${left === 1 ? "this pupil's changes are" : left + " pupils' changes are"} kept safe on this device. They will save by themselves when the network is back.`, 'unsaved');
+      retryTimer = setTimeout(() => sendDrafts(false), 20000);
+      if (manual) alert('No network right now.\n\nYour changes are kept safe on this device and will save by themselves when the network comes back. Please don\'t clear this browser\'s data.');
+    } else if (out.failed.length) {
+      saveStatus_set('Not saved — ' + out.failed[0], 'unsaved');
+      if (manual && out.failed.length > 1) alert('These were NOT saved:\n\n' + out.failed.slice(0, 10).join('\n'));
+    } else if (left) {
+      saveStatus_set('Typing… will save by itself', 'unsaved');
+    } else if (out.sent || manual) {
+      saveStatus_set('All saved ✓ ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }), 'saved');
+      if (out.sent) renderPupilList(); /* refresh tick marks */
+    }
+    if (sendAgain) { sendAgain = false; return sendDrafts(manual); }
+    return out;
+  }
+  window.addEventListener('online', () => { clearTimeout(retryTimer); sendDrafts(false); });
+  window.addEventListener('beforeunload', e => { if (allDrafts().length) { e.preventDefault(); e.returnValue = ''; } });
+
   async function openPupilReview(admissionNo) {
+    // Leaving a pupil: send what is waiting straight away.
+    if (autoTimer) sendDrafts(false);
     currentPupilAdmNo = admissionNo;
     const term = termSelect.value;
     const student = allStudents.find(s => s.admission_no === admissionNo);
@@ -381,7 +474,7 @@ Only do this if the pupils were truly absent for those exams.`)) return;
     try {
       data = await getReview(admissionNo, term);
     } catch (e) {
-      reviewPanel.innerHTML = `<p class="review-empty-state" style="color:#dc2626">Could not load ${student?.full_name || 'this pupil'}'s results: ${e.message}<br>Nothing has been lost — please wait a moment and click the pupil again.</p>`;
+      reviewPanel.innerHTML = `<p class="review-empty-state" style="color:#dc2626">Could not load ${crEsc(student?.full_name || 'this pupil')}'s results: ${crEsc(e.message)}<br>Nothing has been lost — please wait a moment and click the pupil again.</p>`;
       return;
     }
     const scores = data?.scores || [];
@@ -407,11 +500,11 @@ Only do this if the pupils were truly absent for those exams.`)) return;
 
     /* --- Academic summary --- */
     const subjectRows = scores.map(r => `<tr>
-        <td>${r.subject_name || r.subject_id}</td>
+        <td>${crEsc(r.subject_name || r.subject_id)}</td>
         <td>${Number(r.ca_total)}</td>
         <td>${Number(r.exam)}</td>
         <td><strong>${Number(r.final_score)}</strong></td>
-        <td class="rc-grade-cell ${r.grade}">${r.grade}</td>
+        <td class="rc-grade-cell ${crEsc(r.grade)}">${crEsc(r.grade)}</td>
       </tr>`).join('');
 
     const avg = scores.length ? (scores.reduce((a, r) => a + Number(r.final_score || 0), 0) / scores.length) : 0;
@@ -437,10 +530,10 @@ Only do this if the pupils were truly absent for those exams.`)) return;
 
     reviewPanel.innerHTML = `
       <div class="review-panel-header">
-        <div class="review-pupil-avatar">${student.full_name.split(' ').map(p=>p[0]).join('').substring(0,2).toUpperCase()}</div>
+        <div class="review-pupil-avatar">${crEsc(student.full_name.split(' ').map(p=>p[0]).join('').substring(0,2).toUpperCase())}</div>
         <div>
-          <h3>${student.full_name}</h3>
-          <p class="review-pupil-meta">${student.class_name} &middot; ${student.admission_no}</p>
+          <h3>${crEsc(student.full_name)}</h3>
+          <p class="review-pupil-meta">${crEsc(student.class_name)} &middot; ${crEsc(student.admission_no)}</p>
         </div>
       </div>
 
@@ -477,11 +570,11 @@ Only do this if the pupils were truly absent for those exams.`)) return;
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
           <div class="form-group">
             <label class="form-label" style="font-size:0.8rem">Number of Times School Opened</label>
-            <input type="number" class="form-control nursery-field-input" data-field="times_school_opened" value="${nurseryRecord.times_school_opened ?? ''}" placeholder="${regHint(autoOpened)}">
+            <input type="number" class="form-control nursery-field-input" data-field="times_school_opened" value="${crEsc(nurseryRecord.times_school_opened ?? '')}" placeholder="${crEsc(regHint(autoOpened))}">
           </div>
           <div class="form-group">
             <label class="form-label" style="font-size:0.8rem">Number of Times Present</label>
-            <input type="number" class="form-control nursery-field-input" data-field="times_present" value="${nurseryRecord.times_present ?? ''}" placeholder="e.g. 58">
+            <input type="number" class="form-control nursery-field-input" data-field="times_present" value="${crEsc(nurseryRecord.times_present ?? '')}" placeholder="e.g. 58">
           </div>
         </div>
       </div>
@@ -493,7 +586,7 @@ Only do this if the pupils were truly absent for those exams.`)) return;
         </div>
         ${commentLocked ? '<p style="font-size:0.78rem;color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:8px 12px;margin:0 0 8px">&#128274; Results are approved, so this comment is locked. Ask the Head Teacher to return the results if it must change.</p>' : ''}
         <textarea id="teacherComment" class="form-control comment-textarea" ${commentLocked ? 'readonly' : ''}
-          placeholder="Choose a comment or write a remark about this pupil's attitude to learning and progress this term...">${ratingRecord.comment || ''}</textarea>
+          placeholder="Choose a comment or write a remark about this pupil's attitude to learning and progress this term...">${crEsc(ratingRecord.comment || '')}</textarea>
       </div>
 
       <button class="btn btn-primary save-pupil-btn" id="savePupilBtn">Save This Pupil</button>
@@ -515,14 +608,14 @@ Only do this if the pupils were truly absent for those exams.`)) return;
         if (labelEl) labelEl.textContent = val ? (ratingScale.find(r => r.value === val)?.label || '') : '—';
 
         ratingRecord.ratings[traitId] = val;
-        saveStatus_set('Unsaved changes', 'unsaved');
+        keep();
       });
     });
 
     // Clears every trait for this pupil (each set to 0, which the server
     // deletes on save) — for ratings entered by mistake or while testing.
     document.getElementById('clearRatingsBtn')?.addEventListener('click', () => {
-      if (!confirm(`Clear all behaviour ratings for ${student.full_name}? Click "Save This Pupil" afterwards to remove them.`)) return;
+      if (!confirm(`Clear all behaviour ratings for ${student.full_name}? They will be removed when saved.`)) return;
       traits.forEach(t => {
         ratingRecord.ratings[t.id] = 0;
         const labelEl = document.getElementById(`traitLabel-${t.id}`);
@@ -531,15 +624,15 @@ Only do this if the pupils were truly absent for those exams.`)) return;
       // Also clear any rating stored under a code not in the current list.
       Object.keys(ratingRecord.ratings).forEach(k => { ratingRecord.ratings[k] = 0; });
       reviewPanel.querySelectorAll('.rating-circle.active').forEach(b => b.classList.remove('active'));
-      saveStatus_set('Unsaved changes — click Save This Pupil', 'unsaved');
+      keep();
     });
 
     reviewPanel.querySelectorAll('.nursery-field-input').forEach(el => {
-      el.addEventListener('input', () => saveStatus_set('Unsaved changes', 'unsaved'));
+      el.addEventListener('input', keep);
     });
 
     const commentBox = document.getElementById('teacherComment');
-    commentBox.addEventListener('input', () => saveStatus_set('Unsaved changes', 'unsaved'));
+    commentBox.addEventListener('input', keep);
     document.getElementById('chooseCommentBtn')?.addEventListener('click', () => {
       window.RCA_COMMENTS.open({
         role: 'form_teacher',
@@ -547,50 +640,62 @@ Only do this if the pupils were truly absent for those exams.`)) return;
         currentText: commentBox.value,
         onInsert: text => {
           commentBox.value = text;
-          saveStatus_set('Comment added — click Save This Pupil to keep it', 'unsaved');
+          keep();
           commentBox.focus();
         }
       });
     });
 
-    /* Save this pupil button */
+    /* What is on screen for this pupil, ready to send. */
+    function collect() {
+      const nursery = {};
+      reviewPanel.querySelectorAll('.nursery-field-input').forEach(el => {
+        const field = el.getAttribute('data-field');
+        if (field === 'times_school_opened' || field === 'times_present') nursery[field] = el.value === '' ? null : Number(el.value);
+        else nursery[field] = el.value.trim();
+      });
+      return { adm: admissionNo, term, name: student.full_name, ratings: { ...ratingRecord.ratings }, comment: commentBox.value.trim(), nursery };
+    }
+    function keep() { if (currentPupilAdmNo === admissionNo) keepDraft(collect()); }
+
+    /* Put back changes typed earlier on this device that never reached the school. */
+    const earlier = readDraft(admissionNo, term);
+    if (earlier) {
+      Object.entries(earlier.ratings || {}).forEach(([traitId, val]) => {
+        ratingRecord.ratings[traitId] = Number(val) || 0;
+        reviewPanel.querySelectorAll(`[data-trait="${CSS.escape(traitId)}"]`).forEach(b => b.classList.toggle('active', Number(b.getAttribute('data-val')) === Number(val)));
+        const labelEl = document.getElementById(`traitLabel-${traitId}`);
+        if (labelEl) labelEl.textContent = val ? (ratingScale.find(r => r.value === Number(val))?.label || '') : '—';
+      });
+      reviewPanel.querySelectorAll('.nursery-field-input').forEach(el => {
+        const v = (earlier.nursery || {})[el.getAttribute('data-field')];
+        if (v !== undefined) el.value = v == null ? '' : v;
+      });
+      if (!commentBox.readOnly) commentBox.value = earlier.comment || '';
+      saveStatus_set('Changes typed earlier put back — saving now…', 'unsaved');
+      clearTimeout(autoTimer);
+      autoTimer = setTimeout(() => sendDrafts(false), 800);
+    } else if (!allDrafts().length) {
+      saveStatus_set('Changes save by themselves', 'saved');
+    }
+
+    /* Save this pupil button: sends now (auto-save also does this by itself). */
     document.getElementById('savePupilBtn').addEventListener('click', async () => {
-      const comment = document.getElementById('teacherComment').value.trim();
       const saveBtn = document.getElementById('savePupilBtn');
       saveBtn.disabled = true;
-
-      let nurseryPayload;
-      {
-        nurseryPayload = {};
-        reviewPanel.querySelectorAll('.nursery-field-input').forEach(el => {
-          const field = el.getAttribute('data-field');
-          if (field === 'times_school_opened' || field === 'times_present') {
-            nurseryPayload[field] = el.value === '' ? null : Number(el.value);
-          } else {
-            nurseryPayload[field] = el.value.trim();
-          }
-        });
-      }
-
+      const d = collect();
+      try { localStorage.setItem(draftKey(d.adm, d.term), JSON.stringify({ ...d, t: Date.now() })); } catch (e) { /* sent below anyway */ }
+      saveStatus_set('Saving…', 'unsaved');
       try {
-        await window.RCA_API.saveClassReview(admissionNo, term, ratingRecord.ratings, comment, nurseryPayload);
+        const out = await sendDrafts(true);
+        // Storage blocked: send this pupil directly.
+        if (out && !out.sent) {
+          await window.RCA_API.saveClassReview(d.adm, d.term, d.ratings, d.comment, d.nursery);
+          saveStatus_set('All saved ✓', 'saved');
+        }
       } catch (e) {
-        saveBtn.disabled = false;
         saveStatus_set('Save failed: ' + e.message, 'unsaved');
-        return;
-      }
-
-      // Drop this pupil's cached copy so the next time they're opened (and
-      // the pupil list's "reviewed" tick) reads what was actually saved.
-      // Previously only `comment` was patched into the cache, so behaviour
-      // ratings and Nursery records reappeared blank after switching
-      // pupils — they HAD saved, but the page showed the stale copy.
-      delete reviewCache[`${admissionNo}|${term}`];
-
-      saveBtn.disabled = false;
-      const now = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-      saveStatus_set(`Saved at ${now}`, 'saved');
-      renderPupilList(); /* refresh tick marks */
+      } finally { saveBtn.disabled = false; }
     });
 
     /* Highlight active pupil in list */
@@ -615,4 +720,5 @@ Only do this if the pupils were truly absent for those exams.`)) return;
   /* ---- Init ---- */
   renderApprovalBanner();
   renderPupilList();
+  if (allDrafts().length) sendDrafts(false);
 });
