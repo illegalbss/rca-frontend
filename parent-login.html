@@ -321,6 +321,60 @@
     .pl-code-help .good { color: #15803d; font-weight: 700; }
     #act_code { font-size: 1.25rem; font-weight: 700; text-align: center; font-family: 'Courier New', monospace; }
     .info-box { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 8px; padding: 10px 14px; font-size: 0.85rem; margin-bottom: 14px; }
+    /* ===== New look: maroon & gold, matching the staff login and portal ===== */
+    body { background: #f6f1ec; }
+    .parent-brand {
+      background:
+        radial-gradient(circle at 85% 8%, rgba(232,176,42,0.32), transparent 42%),
+        radial-gradient(circle at 10% 95%, rgba(232,176,42,0.18), transparent 40%),
+        linear-gradient(160deg, #3b0710 0%, #6B0F1A 55%, #8f1d2c 100%);
+    }
+    .parent-brand::before, .parent-brand::after { background: rgba(244,213,138,0.06); }
+    .pl-crest {
+      width: 128px; height: 128px; margin: 0 auto 12px; border-radius: 50%; background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 4px #E8B02A, 0 0 0 10px rgba(232,176,42,0.22), 0 18px 40px rgba(0,0,0,0.35);
+      animation: plFloat 6s ease-in-out infinite;
+    }
+    .parent-brand .pl-crest img { width: 92px; height: 92px; margin: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; object-fit: contain; }
+    @keyframes plFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @media (prefers-reduced-motion: reduce) { .pl-crest { animation: none; } }
+    .pl-pill { display: inline-block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; background: #E8B02A; color: #3b0710; padding: 4px 12px; border-radius: 999px; margin-top: 6px; }
+    .parent-brand h1 { color: #fff; margin-top: 10px; }
+    .parent-brand p.sub { color: #F4E4B0; font-style: italic; font-weight: 600; }
+    .parent-feature { background: rgba(0,0,0,0.14); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; }
+    .parent-feature .icon { width: 32px; height: 32px; flex: none; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; background: rgba(232,176,42,0.2); }
+    .parent-feature span:last-child { color: rgba(255,255,255,0.9); }
+    .parent-brand .back-link { color: rgba(255,255,255,0.8); }
+    .parent-form-panel {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(232,176,42,0.12), transparent 40%),
+        radial-gradient(circle at 0% 100%, rgba(107,15,26,0.07), transparent 45%), #f6f1ec;
+    }
+    .parent-card { position: relative; overflow: hidden; border-radius: 22px; border: 1px solid rgba(107,15,26,0.08); box-shadow: 0 24px 60px rgba(59,7,16,0.14), 0 2px 6px rgba(59,7,16,0.06); }
+    .parent-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, #E8B02A, #6B0F1A, #E8B02A); }
+    .parent-card-header .avatar { background: #fff; box-shadow: 0 0 0 2px #E8B02A, 0 0 0 6px #fbf1dc; }
+    .parent-card-header .avatar img { width: 46px; height: 46px; object-fit: contain; }
+    .parent-card-header h2 { color: #3b0710; }
+    .parent-card-header p { color: #7c5a3c; }
+    .form-control { border-color: #e7dccf; background: #fffdfa; border-radius: 12px; }
+    .form-control:focus { border-color: #6B0F1A; box-shadow: 0 0 0 4px rgba(232,176,42,0.28); }
+    .parent-login-btn {
+      background: linear-gradient(135deg, #8f1d2c, #6B0F1A 55%, #4a0a13); border-radius: 14px; min-height: 50px;
+      box-shadow: 0 10px 24px rgba(107,15,26,0.30); letter-spacing: 0.02em; transition: transform .12s, box-shadow .12s, filter .12s;
+    }
+    .parent-login-btn:hover { opacity: 1; transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 14px 30px rgba(107,15,26,0.36); }
+    .parent-login-btn:focus-visible { outline: 3px solid #E8B02A; outline-offset: 3px; }
+    .staff-link, #showActivateLink, #backToLoginLink { color: #6B0F1A !important; }
+    .admission-cta { background: #fbf6ee; border-color: #ecdcc4; }
+    .admission-cta a { background: #6B0F1A; }
+    .info-box { background: #fffaf0; border-color: #f3dca4; color: #5b4a1f; }
+    @media (max-width: 768px) {
+      .parent-brand { padding-bottom: 40px; }
+      .pl-crest { width: 100px; height: 100px; }
+      .parent-brand .pl-crest img { width: 72px; height: 72px; }
+      .parent-form-panel { margin-top: -24px; position: relative; z-index: 2; background: transparent; padding-top: 0; }
+    }
   </style>
   <!-- School app (PWA) -->
   <link rel="manifest" href="/manifest.webmanifest">
@@ -340,9 +394,10 @@
 <div class="parent-brand">
   <a href="index.html" class="back-link">← Back to Website</a>
   <div class="parent-brand-inner">
-    <img src="assets/images/logo.png" alt="Royal Crystal Academy">
+    <div class="pl-crest"><img src="assets/images/logo.png" alt="Royal Crystal Academy"></div>
+    <span class="pl-pill">Parent Portal</span>
     <h1>Royal Crystal Academy</h1>
-    <p class="sub">Parent & Guardian Portal</p>
+    <p class="sub">Moral, Excellence &amp; Greatness</p>
 
     <div class="parent-features">
       <div class="parent-feature">
@@ -369,7 +424,7 @@
 <div class="parent-form-panel">
   <div class="parent-card">
     <div class="parent-card-header">
-      <div class="avatar">👨‍👩‍👧</div>
+      <div class="avatar"><img src="assets/images/logo.png" alt=""></div>
       <h2>Parent Login</h2>
       <p>Sign in to monitor your child's progress</p>
     </div>
