@@ -77,6 +77,32 @@ document.addEventListener('DOMContentLoaded', async () => {
      circular avatar in the table, same idea as the
      topbar user avatar in dashboard-shell.js
   */
+  // "AGUEMEKA GOODNEWS" -> "Aguemeka Goodnews" (display only; saved name unchanged)
+  function niceName(n) {
+    const s = String(n || ''); if (s !== s.toUpperCase() && s !== s.toLowerCase()) return s;
+    return s.toLowerCase().replace(/(^|[\s\-'])([a-z])/g, (m, p, c) => p + c.toUpperCase());
+  }
+  function ageOf(d) {
+    if (!d) return '';
+    const b = new Date(String(d).slice(0, 10) + 'T12:00:00');
+    if (isNaN(b)) return '';
+    const n = new Date();
+    let y = n.getFullYear() - b.getFullYear();
+    if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) y--;
+    if (y < 0 || y > 30) return '';
+    if (y === 0) { const m = (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth() - (n.getDate() < b.getDate() ? 1 : 0); return m + (m === 1 ? ' month' : ' months'); }
+    return y + (y === 1 ? ' yr' : ' yrs');
+  }
+  // View / Edit / Remove buttons in the pupil list.
+  document.addEventListener('click', e => {
+    const b = e.target.closest('#studentsTableBody [data-act]');
+    if (!b) return;
+    const adm = b.dataset.adm;
+    if (b.dataset.act === 'view') window._viewStudent(adm);
+    else if (b.dataset.act === 'edit') window._editStudent(adm);
+    else if (b.dataset.act === 'remove') window._deleteStudent(adm);
+  });
+
   function getInitials(fullName) {
     return fullName
       .split(' ')
@@ -274,32 +300,40 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // .map() transforms each student object into an HTML string,
     // then .join('') glues all those strings into one block of HTML
-    tableBody.innerHTML = students.map(student => `
+    tableBody.innerHTML = students.map(student => {
+      const g = String(student.gender || '').toLowerCase();
+      const gender = g === 'male' ? 'Boy' : g === 'female' ? 'Girl' : '—';
+      const dob = formatDOB(student.date_of_birth);
+      const age = ageOf(student.date_of_birth);
+      const digits = String(student.parent_phone || '').replace(/\D/g, '');
+      const intl = digits.startsWith('0') && digits.length === 11 ? '234' + digits.slice(1) : digits;
+      const active = student.status === 'active';
+      const adm = sEsc(student.admission_no);
+      return `
       <tr>
-        <td class="col-avatar">
-          <div class="row-avatar">${getInitials(student.full_name)}</div>
-        </td>
-        <td>${sEsc(student.full_name)}</td>
-        <td>${sEsc(student.admission_no)}</td>
-        <td>${(student.gender || '').toLowerCase() === 'male' ? 'Male' : 'Female'}</td>
-        <td style="font-size:0.78rem;color:#6b7280">${formatDOB(student.date_of_birth) || '<span style="color:#d1d5db">—</span>'}</td>
-        <td style="font-size:0.78rem">${student.parent_phone
-          ? `<a href="tel:${sEsc(student.parent_phone)}" style="color:#1d4ed8;font-weight:600;text-decoration:none">${sEsc(student.parent_phone)}</a>`
-          : '<span style="color:#d1d5db">—</span>'}</td>
-        <td>
-          <span class="badge ${student.status === 'active' ? 'badge-success' : 'badge-danger'}">
-            ${student.status === 'active' ? 'Active' : 'Inactive'}
-          </span>
-        </td>
-        <td class="col-actions">
-          <div class="row-actions">
-            <button class="row-action-btn" onclick="window._viewStudent('${sEsc(student.admission_no)}')">View</button>
-            ${canEditStudents ? `<button class="row-action-btn" onclick="window._editStudent('${sEsc(student.admission_no)}')">Edit</button>` : ''}
-            ${canEditStudents ? `<button class="row-action-btn" style="color:#dc2626;border-color:#fca5a5" onclick="window._deleteStudent('${sEsc(student.admission_no)}')">Remove</button>` : ''}
+        <td class="st-pupil">
+          <div class="st-pupil-in">
+            <div class="row-avatar st-mono" aria-hidden="true">${sEsc(getInitials(student.full_name))}</div>
+            <div class="st-who">
+              <div class="st-name" title="${sEsc(student.full_name)}">${sEsc(niceName(student.full_name))}</div>
+              <div class="st-adm">${adm}</div>
+            </div>
           </div>
         </td>
-      </tr>
-    `).join('');
+        <td class="st-bio"><b>${gender}</b><small>${dob ? sEsc(dob) + (age ? ' · ' + age : '') : 'Birthday not recorded'}</small></td>
+        <td class="st-phone">${digits
+          ? `<a class="st-tel" href="tel:${digits}">${sEsc(student.parent_phone)}</a><a class="st-wa" href="https://wa.me/${intl}" target="_blank" rel="noopener" title="WhatsApp the parent" aria-label="WhatsApp the parent">💬</a>`
+          : '<span class="st-none">Not recorded</span>'}</td>
+        <td><span class="st-status ${active ? 'on' : 'off'}">${active ? 'Active' : 'Inactive'}</span></td>
+        <td class="col-actions">
+          <div class="st-acts">
+            <button type="button" class="st-btn st-view" data-act="view" data-adm="${adm}">View</button>
+            ${canEditStudents ? `<button type="button" class="st-btn" data-act="edit" data-adm="${adm}">Edit</button>` : ''}
+            ${canEditStudents ? `<button type="button" class="st-btn st-del" data-act="remove" data-adm="${adm}" title="Remove pupil" aria-label="Remove pupil">🗑</button>` : ''}
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
   }
 
   /* --------------------------------------------
@@ -571,7 +605,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="pv-head">
           <div class="pv-mono" aria-hidden="true">${sEsc(initials)}</div>
           <div class="pv-id">
-            <div class="pv-name" id="pvName">${sEsc(st.full_name)}</div>
+            <div class="pv-name" id="pvName">${sEsc(niceName(st.full_name))}</div>
             <div class="pv-tags">
               <span class="pv-class">${sEsc(st.class_name || '—')}</span>
               <span class="pv-adm">${sEsc(st.admission_no)}</span>
@@ -752,7 +786,7 @@ Use this for a duplicate or a mistake. Nothing is deleted: the record is hidden,
       u.primary_role === 'class_teacher' && (u.linked_classes || [])[0] === className);
     const roles = window.CURRENT_USER ? (window.CURRENT_USER.roles || [window.CURRENT_USER.role]) : [];
     const canChange = ['ict_admin', 'head_teacher', 'proprietor'].some(r => roles.includes(r));
-    el.innerHTML = `Form teacher: <strong>${t ? t.full_name : 'none assigned'}</strong>` +
+    el.innerHTML = `Form teacher: <strong>${t ? sEsc(t.full_name) : 'none assigned'}</strong>` +
       (canChange ? ` &middot; <a href="classes.html?class=${encodeURIComponent(className)}">${t ? 'Change' : 'Assign'}</a>` : '');
   }
 

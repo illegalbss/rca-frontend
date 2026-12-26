@@ -170,3 +170,50 @@
   .pv-foot .btn { flex: 1; justify-content: center; }
 }
 @media print { .pv-overlay { display: none !important; } }
+
+/* ---- Students: class pupil list ---- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rca-look .st-table { min-width: 0 !important; width: 100%; }
+.rca-look .st-table th { white-space: nowrap; font-size: 0.72rem; letter-spacing: 0.06em; }
+.rca-look .st-table td { vertical-align: middle; padding-top: 12px; padding-bottom: 12px; white-space: normal !important; }
+.rca-look .st-table tbody tr { transition: background .12s; }
+.rca-look .st-table tbody tr:hover { background: #fcf8f3; }
+.st-pupil-in { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.rca-look .st-mono {
+  width: 40px; height: 40px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%); color: #F4D58A;
+  font: 600 0.9rem/1 Georgia, 'Times New Roman', serif; letter-spacing: .04em;
+  box-shadow: inset 0 0 0 1.5px rgba(244, 213, 138, .5), 0 0 0 2px #fff, 0 0 0 3px #ead9b8;
+}
+.st-who { min-width: 0; }
+.st-name { font-weight: 700; color: #1f1410; font-size: 0.92rem; line-height: 1.3; overflow-wrap: anywhere; }
+.st-adm { font-size: 0.72rem; color: #8a7a6c; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.st-bio b { display: block; font-size: 0.86rem; color: #1f1410; font-weight: 600; }
+.st-bio small { display: block; font-size: 0.74rem; color: #8a7a6c; margin-top: 2px; white-space: nowrap; }
+.st-phone { white-space: nowrap; }
+.st-tel { color: #1f1410; font-weight: 600; font-size: 0.85rem; text-decoration: none; font-variant-numeric: tabular-nums; }
+.st-tel:hover { color: #6B0F1A; text-decoration: underline; }
+.st-wa { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-left: 8px; border-radius: 50%; background: #f0fdf4; border: 1px solid #bbf7d0; text-decoration: none; font-size: 0.8rem; vertical-align: middle; }
+.st-none { color: #b8a998; font-size: 0.8rem; }
+.st-status { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid; }
+.st-status.on { color: #166534; background: #f0fdf4; border-color: #bbf7d0; }
+.st-status.off { color: #991b1b; background: #fef2f2; border-color: #fecaca; }
+.rca-look .st-table .col-actions { width: 1%; white-space: nowrap; }
+.st-acts { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; }
+.st-btn { font: 700 0.76rem/1 inherit; font-family: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid #e7dccf; background: #fff; color: #3b2a1f; cursor: pointer; transition: background .12s, border-color .12s, color .12s; }
+.st-btn:hover { border-color: #6B0F1A; color: #6B0F1A; background: #fbf3e6; }
+.st-view { background: #6B0F1A; border-color: #6B0F1A; color: #fff; }
+.st-view:hover { background: #4a0a13; color: #fff; }
+.st-del { padding: 8px 10px; color: #b91c1c; border-color: #fecaca; }
+.st-del:hover { background: #fef2f2; border-color: #b91c1c; color: #b91c1c; }
+@media screen and (max-width: 760px) {
+  .rca-look .st-table td.st-pupil { display: block; padding-bottom: 6px !important; }
+  .rca-look .st-table td.st-pupil::before { display: none !important; }
+  .rca-look .st-table td.col-actions { width: auto; }
+  .rca-look .st-table td.col-actions::before { display: none !important; }
+  .st-acts { justify-content: stretch; }
+  .st-acts .st-btn { flex: 1; padding: 10px; }
+  .st-acts .st-del { flex: 0 0 44px; }
+  .st-bio b, .st-bio small { display: inline; }
+  .st-bio b + small::before { content: " · "; }
+}
