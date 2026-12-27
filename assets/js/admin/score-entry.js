@@ -139,7 +139,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     const fc = (u.linked_classes || [])[0];
     if (roles.includes('class_teacher') && fc && (fc === cls || fc === levelOf(cls))) ids.add('writ');
+    // Form-teacher terms: Mathematics in Basic 3-6 stays with the Mathematics
+    // teacher, unless it is on this form teacher's own account (the server
+    // checks the same — rca-backend utils/formTeacherRules.js).
+    if (isFormTeacherOf(cls)) {
+      keptForSubjectTeacher(cls).forEach(code => { if (!hasSubjectByName(u, cls, code)) ids.delete(code); });
+    }
     return pool.filter(x => ids.has(x.id));
+  }
+
+  function keptForSubjectTeacher(cls) {
+    return /^Basic\s*[3-6][A-Z]?$/i.test(String(cls || '').trim()) ? ['mth'] : [];
+  }
+  function hasSubjectByName(u, cls, code) {
+    const fits = c => c === cls || c === levelOf(cls) || (isBasicArm(c) && isBasicArm(cls) && levelOf(c) === levelOf(cls));
+    const pairs = (u.assignments || []).filter(a => fits(a.class_name));
+    if (pairs.length) return pairs.some(a => a.subject_code === code);
+    return (u.linked_subjects || []).includes(code);
   }
 
   function basePermittedSubjects(className) {
@@ -831,7 +847,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="radio" name="scoreMode" value="subject" ${scoreEntryMode === 'subject' ? 'checked' : ''}> Subject teachers</label>
         <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="radio" name="scoreMode" value="form" ${scoreEntryMode === 'form' ? 'checked' : ''}> Form teachers (every subject for their own class)</label>
         <span id="scoreModeStatus" style="color:#6b7280;font-size:0.78rem">${scoreEntryMode === 'form'
-          ? 'Each form teacher can record all subjects for their class. Subject teachers can still record their own subjects.'
+          ? 'Each form teacher can record all subjects for their class, except Mathematics in Basic 3–6, which stays with the Mathematics teacher. Subject teachers can still record their own subjects.'
           : 'Each subject teacher records the subjects and classes on their account.'}</span>`;
       box.querySelectorAll('input[name="scoreMode"]').forEach(inp => inp.addEventListener('change', async () => {
         const status = box.querySelector('#scoreModeStatus');

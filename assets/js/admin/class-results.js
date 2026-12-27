@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     const ranked = pupils.filter(p => p.average !== null);
     pupils.forEach(p => { p.position = p.average === null ? null : 1 + ranked.filter(o => o.average > p.average).length; });
-    const teachersFor = id => d.teachers.filter(t => t.codes.includes('*') || t.codes.includes(id)).map(t => t.name);
+    const teachersFor = id => d.teachers.filter(t => t.codes.includes(id) || (t.codes.includes('*') && !(t.except || []).includes(id))).map(t => t.name);
     return { ...d, subjects, pupils, ranked: ranked.length, teachersFor };
   }
 
