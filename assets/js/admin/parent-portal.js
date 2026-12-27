@@ -883,7 +883,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
       const histData = await window.RCA_API.call(`/payments?admission_no=${encodeURIComponent(child.admission_no)}`);
-      const rows = histData.payments || [];
+      // Voided (cancelled) entries are not real payments, so they have no receipt.
+      const rows = (histData.payments || []).filter(p => !p.voided);
       list.innerHTML = rows.length
         ? rows.slice(0, 8).map(p => {
             const d = p.payment_date ? new Date(p.payment_date) : null;
@@ -894,18 +895,19 @@ document.addEventListener('DOMContentLoaded', async () => {
                   <span class="month">${d ? d.toLocaleString('en', { month: 'short' }) : ''}</span>
                 </div>
                 <div class="pp-recent-info">
-                  <div class="pp-recent-title">${TERM_LABELS[p.term] || p.term} — ${p.fee_type === 'ict_fee' ? 'ICT / Portal Fee' : 'School Fees'}</div>
-                  <div class="pp-recent-sub">${child.full_name} (${child.class_name}) · ${p.payment_method || '—'}${p.reference ? ' · ' + p.reference : ''}</div>
+                  <div class="pp-recent-title">${escText(TERM_LABELS[p.term] || p.term)} — ${p.fee_type === 'ict_fee' ? 'ICT / Portal Fee' : 'School Fees'}</div>
+                  <div class="pp-recent-sub">${escText(child.full_name)} (${escText(child.class_name)}) · ${escText(p.payment_method || '—')}${p.reference ? ' · ' + escText(p.reference) : ''}</div>
+                  <a class="pp-receipt-btn" href="receipts.html?receipt=${Number(p.id)}">🧾 Receipt — view / print</a>
                 </div>
                 <div class="pp-recent-amount">
                   <span class="amt">${fmt(p.amount)}</span>
-                  ${statusBadgeHtml(p.status === 'paid' ? 'paid' : p.status)}
+                  ${statusBadgeHtml(p.status === 'paid' ? 'paid' : escText(p.status || ''))}
                 </div>
               </div>`;
           }).join('')
         : '<p style="color:#9ca3af;font-size:0.85rem;padding:16px 18px">No payment history yet.</p>';
     } catch (e) {
-      list.innerHTML = `<p style="color:#dc2626;font-size:0.85rem;padding:16px 18px">${e.message}</p>`;
+      list.innerHTML = `<p style="color:#dc2626;font-size:0.85rem;padding:16px 18px">${escText(e.message)}</p>`;
     }
   }
 

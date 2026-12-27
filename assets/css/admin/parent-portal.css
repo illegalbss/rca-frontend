@@ -1857,3 +1857,7 @@ strong.tone-good { color: #059669; } strong.tone-ok { color: #d97706; } strong.t
 .pp-medal.m3 { background: radial-gradient(circle at 30% 25%, #f6d1b0, #c27c4a 70%); }
 .pp-tb strong small, #ppPos small { font-size: .72rem; color: #8a7a6c; font-weight: 600; }
 @media (max-width: 480px) { .pp-rt-summary.pp-tb-row { grid-template-columns: 1fr 1fr; } }
+
+/* Recent payments: free receipt for every payment */
+.pp-receipt-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 6px 12px; border-radius: 999px; background: #fbf6ef; border: 1px solid #ead9b8; color: #6B0F1A; font-size: 0.76rem; font-weight: 700; text-decoration: none; }
+.pp-receipt-btn:hover { background: #f5e9d6; }
