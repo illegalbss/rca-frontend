@@ -178,16 +178,18 @@
     </header>
 
     <main class="admin-main rca-look" data-hero-tag="📤 From parents" data-hero-title="Payment Evidence" data-hero-text="Proof of payment sent in by parents, ready for you to check." data-hero-icon="📤">
-      <p style="font-size:0.85rem;color:var(--color-text-muted);margin:0 0 14px;line-height:1.5">
-        Photos and screenshots of payments that parents sent from the parent portal. Check each one against the bank, record the payment on
-        <a href="payments.html">Record Payment</a> as usual, then press <strong>Mark as recorded</strong>. The parent is told either way.
-        Sending evidence does not record a payment by itself.</p>
+      <div class="pe-steps">
+        <div class="pe-step"><span class="pe-n">1</span><div><b>Check it</b><small>Open the photo and confirm the money is in the school account.</small></div></div>
+        <div class="pe-step"><span class="pe-n">2</span><div><b>Record it</b><small>Press <em>Record Payment</em> — the pupil opens there ready to record.</small></div></div>
+        <div class="pe-step"><span class="pe-n">3</span><div><b>Confirm</b><small>Press <em>Mark as recorded</em>, or <em>Reject</em> with a reason. The parent is told either way.</small></div></div>
+      </div>
+      <p class="pe-hint">Sending evidence does not record a payment by itself.</p>
 
-      <div class="pe-tabs" id="peTabs">
-        <button class="btn btn-sm btn-primary" data-st="pending">Waiting <span id="peCountPending"></span></button>
-        <button class="btn btn-sm btn-outline" data-st="recorded">Recorded</button>
-        <button class="btn btn-sm btn-outline" data-st="rejected">Rejected</button>
-        <button class="btn btn-sm btn-outline" data-st="all">All</button>
+      <div class="pe-tabs pe-seg" id="peTabs" role="tablist">
+        <button type="button" class="pe-seg-btn active" data-st="pending">⏳ Waiting <span id="peCountPending" class="pe-count"></span></button>
+        <button type="button" class="pe-seg-btn" data-st="recorded">✓ Recorded</button>
+        <button type="button" class="pe-seg-btn" data-st="rejected">✗ Rejected</button>
+        <button type="button" class="pe-seg-btn" data-st="all">All</button>
       </div>
       <div id="peList"><p style="color:var(--color-text-muted)">Loading…</p></div>
     </main>

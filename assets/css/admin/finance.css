@@ -835,3 +835,42 @@
   .receipt-physical-sig-row { margin-top: 14px; }
   .receipt-seal { width: 190px; height: 127px; }
 }
+
+/* ---- Payment Evidence (staff): maroon & gold, numbered steps ---- */
+.pe-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 8px; }
+.pe-step { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1px solid #efe2cc; border-radius: 14px; padding: 12px; }
+.pe-step b { display: block; color: #3b0710; font-size: .88rem; }
+.pe-step small { display: block; color: #8a7a6c; font-size: .76rem; line-height: 1.45; margin-top: 2px; }
+.pe-n { width: 28px; height: 28px; flex: none; border-radius: 50%; background: #6B0F1A; color: #F4D58A; font: 700 .85rem/28px Georgia, serif; text-align: center; }
+.pe-hint { font-size: .76rem; color: #8a7a6c; margin: 0 0 14px; }
+.pe-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: #f5efe7; border-radius: 999px; margin-bottom: 16px; }
+.pe-seg-btn { border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; font-size: .8rem; font-weight: 700; line-height: 1; font-family: inherit; color: #6b5a4c; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.pe-seg-btn.active { background: #6B0F1A; color: #fff; box-shadow: 0 4px 10px rgba(107,15,26,.25); }
+.pe-count:not(:empty) { background: #E8B02A; color: #3b0710; border-radius: 999px; padding: 2px 7px; font-size: .7rem; }
+.pe-card { border-left: 0 !important; border: 1px solid #ece4da; border-radius: 16px !important; padding: 14px !important; position: relative; overflow: hidden; box-shadow: 0 2px 8px rgba(59,7,16,.05) !important; }
+.pe-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #E8B02A; }
+.pe-card.pe-recorded::before { background: #16a34a; }
+.pe-card.pe-rejected::before { background: #dc2626; }
+.pe-thumb { width: 130px !important; height: 130px !important; border-radius: 12px !important; position: relative; background: #faf6f0 !important; border: 1px solid #ece4da !important; }
+.pe-zoom { position: absolute; right: 6px; bottom: 6px; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.92); display: flex; align-items: center; justify-content: center; font-size: .75rem; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.pe-top { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap !important; }
+.pe-mono { width: 38px; height: 38px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%); color: #F4D58A; font: 600 .82rem/1 Georgia, serif; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #ead9b8; }
+.pe-who { flex: 1; min-width: 0; }
+.pe-name { font: 700 .9rem/1.25 Georgia, 'Times New Roman', serif; letter-spacing: .04em; text-transform: uppercase; color: #3b0710; overflow-wrap: anywhere; }
+.pe-pill { margin-left: 0 !important; white-space: nowrap; }
+.pe-amount { font-size: 1.35rem !important; color: #6B0F1A !important; margin: 10px 0 8px !important; }
+.pe-term { font-size: .74rem; font-weight: 600; font-family: inherit; color: #8a7a6c; margin-left: 4px; }
+.pe-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; background: #fbf8f4; border: 1px solid #f1e8dc; border-radius: 12px; padding: 10px; }
+.pe-facts span { display: block; font-size: .64rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8a7a6c; }
+.pe-facts b { display: block; font-size: .82rem; color: #1f1410; overflow-wrap: anywhere; }
+.pe-facts small { display: block; font-size: .7rem; color: #8a7a6c; }
+.pe-note { margin-top: 8px !important; background: #fffaf0; border-left: 3px solid #E8B02A; padding: 6px 10px; border-radius: 6px; font-size: .82rem; }
+.pe-reviewed { margin-top: 8px; font-size: .78rem; color: #4b5563; }
+.pe-actions .btn { border-radius: 999px; }
+@media (max-width: 760px) {
+  .pe-steps { grid-template-columns: 1fr; }
+  .pe-facts { grid-template-columns: 1fr 1fr; }
+  .pe-seg { display: flex; }
+  .pe-seg-btn { flex: 1 1 auto; justify-content: center; padding: 8px 10px; }
+}
+@media (max-width: 560px) { .pe-thumb { width: 100% !important; height: 190px !important; } .pe-actions .btn { flex: 1 1 calc(50% - 6px); justify-content: center; text-align: center; } }

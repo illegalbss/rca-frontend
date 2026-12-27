@@ -39,36 +39,46 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function load() {
     blobs.splice(0).forEach(u => URL.revokeObjectURL(u));
-    document.querySelectorAll('#peTabs [data-st]').forEach(b => { b.className = 'btn btn-sm ' + (b.dataset.st === status ? 'btn-primary' : 'btn-outline'); });
+    document.querySelectorAll('#peTabs [data-st]').forEach(b => { b.classList.toggle('active', b.dataset.st === status); b.setAttribute('aria-selected', b.dataset.st === status ? 'true' : 'false'); });
     $('peList').innerHTML = '<p style="color:var(--color-text-muted)">Loading…</p>';
     let r;
     try { r = await window.RCA_API.call('/payment-evidence?status=' + status); }
     catch (e) { $('peList').innerHTML = `<div class="pe-empty" style="color:#b91c1c">${esc(e.message)}</div>`; return; }
     const pend = (r.counts && r.counts.pending) || 0;
-    $('peCountPending').textContent = pend ? `(${pend})` : '';
+    $('peCountPending').textContent = pend ? String(pend) : '';
     const list = r.evidence || [];
     if (!list.length) {
       $('peList').innerHTML = `<div class="pe-empty">${status === 'pending' ? '✓ Nothing waiting. New evidence from parents will appear here, and you will get a notification.' : 'Nothing here yet.'}</div>`;
       return;
     }
+    const initials = n => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase() || '?';
     $('peList').innerHTML = list.map(x => {
       const st = STATUS[x.status] || STATUS.pending;
-      return `<div class="pe-card" data-id="${x.id}">
-        <div class="pe-thumb" data-open="${x.id}" title="Open the evidence">${x.file_type === 'application/pdf' ? '<span class="pe-pdf">PDF</span>' : '<span class="pe-loading">…</span>'}</div>
+      const id = Number(x.id);
+      const recordUrl = 'payments.html?adm=' + encodeURIComponent(x.admission_no || '') + (x.term ? '&term=' + encodeURIComponent(x.term) : '');
+      return `<div class="pe-card pe-${esc(x.status || 'pending')}" data-id="${id}">
+        <div class="pe-thumb" data-open="${id}" title="Open the evidence">${x.file_type === 'application/pdf' ? '<span class="pe-pdf">PDF</span>' : '<span class="pe-loading">…</span>'}<span class="pe-zoom" aria-hidden="true">🔍</span></div>
         <div class="pe-body">
-          <div class="pe-top"><strong>${esc(x.pupil_name || x.admission_no)}</strong> <span class="pe-muted">${esc(x.class_name || '')} · ${esc(x.admission_no)}</span>
-            <span class="pe-pill" style="background:${st.bg};color:${st.color}">${st.label}</span></div>
-          <div class="pe-amount">${naira(x.amount)} <span class="pe-muted">· ${TERMS[x.term] || ''} ${esc(x.session_label || '')}</span></div>
-          <div class="pe-muted">Paid ${day(x.paid_on)} · ${esc(x.method || '')}${x.reference ? ' · Ref: ' + esc(x.reference) : ''}</div>
-          <div class="pe-muted">Sent by ${esc(x.submitted_by_name || 'parent')} · ${when(x.created_at)}</div>
+          <div class="pe-top">
+            <span class="pe-mono" aria-hidden="true">${esc(initials(x.pupil_name || x.admission_no))}</span>
+            <div class="pe-who"><div class="pe-name">${esc(x.pupil_name || x.admission_no)}</div><div class="pe-muted">${esc(x.class_name || '')} · ${esc(x.admission_no)}</div></div>
+            <span class="pe-pill" style="background:${st.bg};color:${st.color}">${st.label}</span>
+          </div>
+          <div class="pe-amount">${naira(x.amount)} <span class="pe-term">${esc(TERMS[x.term] || '')} ${esc(x.session_label || '')}</span></div>
+          <div class="pe-facts">
+            <div><span>Paid on</span><b>${day(x.paid_on)}</b></div>
+            <div><span>How</span><b>${esc(x.method || '—')}</b></div>
+            <div><span>Reference</span><b>${esc(x.reference || '—')}</b></div>
+            <div><span>Sent by</span><b>${esc(x.submitted_by_name || 'parent')}</b><small>${when(x.created_at)}</small></div>
+          </div>
           ${x.note ? `<div class="pe-note">“${esc(x.note)}”</div>` : ''}
-          ${x.status !== 'pending' ? `<div class="pe-muted">${x.status === 'recorded' ? 'Recorded' : 'Rejected'} by ${esc(x.reviewed_by_name || '')} · ${when(x.reviewed_at)}${x.review_note ? ' — ' + esc(x.review_note) : ''}</div>` : ''}
+          ${x.status !== 'pending' ? `<div class="pe-reviewed">${x.status === 'recorded' ? '✓ Recorded' : '✗ Rejected'} by ${esc(x.reviewed_by_name || '')} · ${when(x.reviewed_at)}${x.review_note ? ' — ' + esc(x.review_note) : ''}</div>` : ''}
           <div class="pe-actions">
-            <button class="btn btn-sm btn-outline" data-open="${x.id}">🔍 View evidence</button>
+            <button class="btn btn-sm btn-outline" data-open="${id}">🔍 View evidence</button>
             ${x.status === 'pending' ? `
-              <a class="btn btn-sm btn-outline" href="payments.html">➕ Record Payment</a>
-              <button class="btn btn-sm btn-primary" data-rec="${x.id}">✓ Mark as recorded</button>
-              <button class="btn btn-sm btn-outline pe-reject" data-rej="${x.id}">✗ Reject</button>` : ''}
+              <a class="btn btn-sm btn-outline" href="${esc(recordUrl)}">➕ Record Payment</a>
+              <button class="btn btn-sm btn-primary" data-rec="${id}">✓ Mark as recorded</button>
+              <button class="btn btn-sm btn-outline pe-reject" data-rej="${id}">✗ Reject</button>` : ''}
           </div>
         </div>
       </div>`;
