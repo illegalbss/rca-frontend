@@ -226,3 +226,94 @@
   color: #3b0710;
 }
 .rca-look .st-name { font-size: 0.86rem; }
+
+/* ==== Step design (Dec 2026) for all staff pages: the look of Record Payment,
+   Fee Schedule and Payment Settings — gold strip on cards, serif headings,
+   cream number tiles with the first one in maroon, maroon pill buttons with
+   gold writing, small capital labels, gold focus ring. Screen only. ==== */
+@media screen {
+  /* cards */
+  .rca-look .card:not(.summary-card-promo), .rca-look .um-card, .rca-look .cal-card, .rca-look .comm-list-panel,
+  .rca-look .comm-detail-panel, .rca-look .modal-card, .rca-look .ict-class-card,
+  .rca-look div[style*="background:#fff;border-radius:12px;box-shadow"],
+  .rca-look div[style*="background:#fff;border-radius:14px;box-shadow"] {
+    position: relative !important; border: 1px solid #ece4da !important; border-radius: 18px !important;
+    box-shadow: 0 6px 22px rgba(59, 7, 16, .07) !important;
+  }
+  .rca-look .card:not(.summary-card-promo)::after, .rca-look .um-card::after, .rca-look .cal-card::after, .rca-look .comm-list-panel::after,
+  .rca-look .comm-detail-panel::after, .rca-look .modal-card::after, .rca-look .ict-class-card::after,
+  .rca-look div[style*="background:#fff;border-radius:12px;box-shadow"]::after,
+  .rca-look div[style*="background:#fff;border-radius:14px;box-shadow"]::after {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 18px 18px 0 0; pointer-events: none;
+    background: linear-gradient(90deg, #E8B02A, #6B0F1A 50%, #E8B02A);
+  }
+  /* card headings in serif */
+  .rca-look .card > h3, .rca-look .card-header h3, .rca-look .card-title, .rca-look .um-card h3, .rca-look .um-card-title,
+  .rca-look .cal-title, .rca-look .comm-list-title, .rca-look .comm-detail-title-text, .rca-look .ict-class-name, .rca-look .um-modal-title,
+  .rca-look div[style*="font-family:var(--font-heading);font-weight:700;font-size:0.95rem"],
+  .rca-look div[style*="font-family:var(--font-heading);font-weight:700;font-size:1rem"] {
+    font-family: Georgia, 'Times New Roman', serif !important; color: #3b0710 !important; letter-spacing: .01em;
+  }
+
+  /* number tiles: cream, the first one maroon */
+  .rca-look .um-stat, .rca-look .comm-stat, .rca-look .ict-stat, .rca-look .rv-stat, .rca-look .summary-card-promo,
+  .rca-look .approval-stats > *,
+  .rca-look div[style*="repeat(4,minmax(150px,1fr))"] > div {
+    background: #fbf6ef !important; border: 1px solid #efe2cc !important; border-radius: 14px !important; box-shadow: none !important;
+  }
+  .rca-look .um-stats > .um-stat:first-child, .rca-look .comm-stats > .comm-stat:first-child, .rca-look .ict-stats > .ict-stat:first-child,
+  .rca-look .summary-card-promo:first-child, .rca-look .approval-stats > *:first-child,
+  .rca-look div[style*="repeat(4,minmax(150px,1fr))"] > div:first-child {
+    background: linear-gradient(135deg, #6B0F1A, #3b0710) !important; border-color: #3b0710 !important;
+  }
+  .rca-look .um-stats > .um-stat:first-child *, .rca-look .comm-stats > .comm-stat:first-child *, .rca-look .ict-stats > .ict-stat:first-child *,
+  .rca-look .summary-card-promo:first-child *, .rca-look .approval-stats > *:first-child *,
+  .rca-look div[style*="repeat(4,minmax(150px,1fr))"] > div:first-child * { color: #F4D58A !important; }
+  .rca-look .um-stats > .um-stat:first-child .um-stat-num, .rca-look .comm-stats > .comm-stat:first-child .comm-stat-num,
+  .rca-look .ict-stats > .ict-stat:first-child .ict-stat-num, .rca-look .summary-card-promo:first-child .num,
+  .rca-look div[style*="repeat(4,minmax(150px,1fr))"] > div:first-child > div:nth-child(2) { color: #fff !important; }
+  .rca-look .um-stat-label, .rca-look .comm-stat-label, .rca-look .ict-stat-label, .rca-look .summary-card-promo .label,
+  .rca-look div[style*="repeat(4,minmax(150px,1fr))"] > div > div:last-child {
+    font-size: .7rem !important; font-weight: 700 !important; text-transform: uppercase; letter-spacing: .03em; color: #6b5a4a;
+  }
+
+  /* buttons */
+  .rca-look .btn-primary {
+    background: linear-gradient(135deg, #6B0F1A, #4a0a13); border-color: #4a0a13; color: #F4D58A; font-weight: 700; border-radius: 999px;
+  }
+  .rca-look .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #7d1422, #3b0710); color: #fff3d1; }
+  .rca-look .btn-outline { border-color: #d9c9b4; color: #6B0F1A; border-radius: 999px; }
+  .rca-look .btn-outline:hover:not(:disabled) { background: #fbf6ef; border-color: #E8B02A; color: #4a0a13; }
+  .rca-look .ict-tab-btn.active, .rca-look .severity-filter-btn.active {
+    background: linear-gradient(135deg, #6B0F1A, #4a0a13) !important; color: #F4D58A !important; border-color: #4a0a13 !important;
+  }
+
+  /* labels and boxes */
+  .rca-look .form-group > label, .rca-look .form-label, .rca-look .um-form-label, .rca-look .comm-form-label {
+    font-size: .72rem; font-weight: 700; color: #6b5a4a; text-transform: uppercase; letter-spacing: .04em;
+  }
+  .rca-look .form-group > label small, .rca-look .form-group > label span { text-transform: none; letter-spacing: 0; }
+  .rca-look .form-control, .rca-look .um-form-input, .rca-look .comm-form-input, .rca-look .comm-form-select, .rca-look .comm-form-textarea {
+    border-color: #e6dccf; border-radius: 10px;
+  }
+  .rca-look .form-control:focus, .rca-look .um-form-input:focus, .rca-look .comm-form-input:focus,
+  .rca-look .comm-form-select:focus, .rca-look .comm-form-textarea:focus {
+    outline: none; border-color: #E8B02A; box-shadow: 0 0 0 3px rgba(232, 176, 42, .25);
+  }
+
+  /* table headings */
+  .rca-look:not(.no-cards) table:not(.no-cards) thead th { background: #fbf6ef; color: #6B0F1A; border-bottom: 1px solid #efe2cc; }
+  .rca-look:not(.no-cards) table:not(.no-cards) tbody td { border-bottom-color: #f4ede4; }
+
+  /* pop-up windows */
+  .rca-look .um-modal, .um-modal { border-top: 4px solid #6B0F1A; border-radius: 18px; }
+  .um-modal-title { font-family: Georgia, 'Times New Roman', serif; color: #3b0710; }
+}
+/* number rows fit the phone screen (no sideways sliding) */
+@media screen and (max-width: 768px) {
+  .rca-look .um-stats, .rca-look .ict-stats, .rca-look .club-stats {
+    display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; overflow: visible !important; padding-bottom: 0 !important;
+  }
+  .rca-look .um-stats > *, .rca-look .ict-stats > *, .rca-look .club-stats > * { min-width: 0 !important; padding: 10px 8px !important; }
+  .rca-look .um-stat-label, .rca-look .ict-stat-label { font-size: .6rem !important; overflow-wrap: anywhere; }
+}
