@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <label>Term<select name="term" class="form-control">${Object.entries(TERMS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
         <label>What was it for?<select name="category" class="form-control" required>
           <option value="">Choose…</option>${Object.entries(CATS).map(([k, c]) => `<option value="${k}">${c.icon} ${c.label}</option>`).join('')}</select></label>
-        <label class="ex-wide">Description<input name="description" class="form-control" maxlength="300" required placeholder="e.g. November salary — Mrs. Okafor · 2 cartons of chalk · Generator repair"></label>
+        <label class="ex-wide">Description<input name="description" class="form-control" maxlength="300" required placeholder="e.g. November salary · 2 cartons of chalk · Generator repair"></label>
         <label>Amount (₦)<input type="number" name="amount" class="form-control" min="1" step="0.01" required placeholder="e.g. 45000"></label>
         <label><span>Paid to <small>(optional)</small></span><input name="paid_to" class="form-control" maxlength="120" placeholder="Person or shop"></label>
         <label>How it was paid<select name="payment_method" class="form-control">${METHODS.map(m => `<option>${m}</option>`).join('')}</select></label>

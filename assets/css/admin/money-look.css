@@ -1,0 +1,131 @@
+/* ============================================
+   MONEY LOOK — money-look.css
+   Royal Crystal Academy
+   The maroon & gold "step" design used on Record Payment, Fee Schedule
+   and Payment Settings, shared by Expenses, Daily Account, Session
+   Account and Bank Payments. Load it after rca-look.css.
+   ============================================ */
+
+/* Intro text becomes a soft cream note */
+.rca-look .ex-intro, .rca-look .da-intro {
+  background: #fbf6ef; border: 1px solid #efe2cc; border-radius: 12px;
+  padding: 10px 14px 10px 40px; position: relative;
+  font-size: .82rem; color: #5b4636; line-height: 1.55; margin-bottom: 16px;
+}
+.rca-look .ex-intro::before, .rca-look .da-intro::before { content: '\1F4A1'; position: absolute; left: 13px; top: 10px; }
+.rca-look .ex-intro strong, .rca-look .da-intro b, .rca-look .da-intro strong { color: #4a0a13; }
+
+/* Cards: soft border, gold-maroon-gold strip on top, serif headings */
+.rca-look .ex-card, .rca-look .da-card {
+  position: relative; border: 1px solid #ece4da; border-radius: 18px;
+  box-shadow: 0 6px 22px rgba(59, 7, 16, .07); padding: 20px 20px 18px;
+}
+.rca-look .ex-card::before, .rca-look .da-card::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 18px 18px 0 0;
+  background: linear-gradient(90deg, #E8B02A, #6B0F1A 50%, #E8B02A);
+}
+.rca-look .ex-card.ex-warn::before, .rca-look .da-card.da-warn::before { background: #d97706; }
+.rca-look .ex-card h3, .rca-look .da-h {
+  font-family: Georgia, 'Times New Roman', serif; font-size: 1.1rem; color: #3b0710; letter-spacing: .01em;
+}
+.rca-look .da-mini h4 { font-size: .74rem; font-weight: 700; color: #6B0F1A; text-transform: uppercase; letter-spacing: .05em; }
+
+/* Toolbars */
+.rca-look .ex-toolbar.finance-toolbar, .rca-look .da-card.da-toolbar-card { border-radius: 18px; border: 1px solid #ece4da; }
+.rca-look .ex-toolbar label, .rca-look .da-toolbar label {
+  font-size: .72rem; font-weight: 700; color: #6b5a4a; text-transform: uppercase; letter-spacing: .04em;
+}
+.rca-look .ex-toolbar .form-control, .rca-look .da-toolbar .form-control,
+.rca-look .ex-form .form-control, .rca-look .bp-box .form-control, .rca-look .da-box .form-control {
+  border: 1.5px solid #e6dccf; border-radius: 10px; min-height: 42px; background: #fff;
+}
+.rca-look .ex-toolbar .form-control:focus, .rca-look .da-toolbar .form-control:focus,
+.rca-look .ex-form .form-control:focus, .rca-look .bp-box .form-control:focus, .rca-look .da-box .form-control:focus {
+  outline: none; border-color: #E8B02A; box-shadow: 0 0 0 3px rgba(232, 176, 42, .25);
+}
+
+/* Buttons: maroon pill with gold writing */
+.rca-look .ex-toolbar .btn-primary, .rca-look .da-buttons .btn-primary, .rca-look .ex-actions .btn-primary,
+.rca-look .bp-actions .btn-primary, .rca-look .bp-foot .btn-primary, .rca-look .da-foot .btn-primary, .rca-look .bp-hint .btn-primary {
+  background: linear-gradient(135deg, #6B0F1A, #4a0a13); border-color: #4a0a13; color: #F4D58A; font-weight: 700; border-radius: 999px;
+}
+.rca-look .ex-toolbar .btn-outline, .rca-look .da-buttons .btn-outline, .rca-look .ex-actions .btn-outline,
+.rca-look .bp-actions .btn-outline, .rca-look .bp-foot .btn-outline, .rca-look .da-foot .btn-outline {
+  border-color: #d9c9b4; color: #6B0F1A; border-radius: 999px;
+}
+
+/* Switches and tabs */
+.rca-look .da-switch { border-color: #efe2cc; background: #fbf6ef; }
+.rca-look .da-switch button { color: #8a7a6a; font-weight: 700; }
+.rca-look .da-switch button[aria-pressed="true"],
+.rca-look .bp-tab[aria-selected="true"],
+.rca-look .bp-dir button[aria-selected="true"] {
+  background: linear-gradient(135deg, #6B0F1A, #4a0a13); border-color: #4a0a13; color: #F4D58A;
+  box-shadow: 0 2px 8px rgba(74, 10, 19, .25);
+}
+.rca-look .bp-tab { border-color: #efe2cc; background: #fbf6ef; color: #8a7a6a; font-weight: 700; }
+.rca-look .bp-dir { background: #fbf6ef; border: 1px solid #efe2cc; box-shadow: none; border-radius: 999px; padding: 4px; }
+.rca-look .bp-dir button { border-radius: 999px; color: #8a7a6a; }
+
+/* Number boxes: cream, with the balance / "left over" box in maroon */
+.rca-look .ex-stats .finance-stat-card, .rca-look .da-stat {
+  background: #fbf6ef; border: 1px solid #efe2cc; border-left-width: 1px; border-radius: 14px; box-shadow: none;
+}
+.rca-look .ex-stats .finance-stat-label, .rca-look .da-stat span {
+  font-size: .7rem; font-weight: 700; color: #6b5a4a; text-transform: uppercase; letter-spacing: .03em;
+}
+.rca-look .ex-stats:not(.bp-stats) .finance-stat-card:last-child, .rca-look .bp-stats .finance-stat-card:first-child, .rca-look .da-stat.left {
+  background: linear-gradient(135deg, #6B0F1A, #3b0710); border-color: #3b0710;
+}
+.rca-look .ex-stats:not(.bp-stats) .finance-stat-card:last-child .finance-stat-label, .rca-look .bp-stats .finance-stat-card:first-child .finance-stat-label,
+.rca-look .ex-stats:not(.bp-stats) .finance-stat-card:last-child .finance-stat-sub, .rca-look .bp-stats .finance-stat-card:first-child .finance-stat-sub,
+.rca-look .da-stat.left span, .rca-look .da-stat.left small { color: #F4D58A; }
+.rca-look .ex-stats:not(.bp-stats) .finance-stat-card:last-child .finance-stat-value, .rca-look .bp-stats .finance-stat-card:first-child .finance-stat-value,
+.rca-look .da-stat.left b { color: #fff !important; }
+
+/* Expense form */
+.rca-look .ex-form { border: 1.5px solid #E8B02A; box-shadow: 0 0 0 4px rgba(232, 176, 42, .15), 0 6px 22px rgba(59, 7, 16, .08); }
+.rca-look .ex-form h3 { display: flex; align-items: center; gap: 10px; }
+.rca-look .ex-form h3::before {
+  content: '+'; width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%); color: #F4D58A; font-size: 1.1rem; font-weight: 700;
+}
+.rca-look .ex-grid label { font-size: .72rem; font-weight: 700; color: #6b5a4a; text-transform: uppercase; letter-spacing: .03em; }
+.rca-look .ex-grid label small { text-transform: none; letter-spacing: 0; color: #8a7a6a; }
+.rca-look .ex-grid label .form-control { text-transform: none; letter-spacing: 0; font-weight: 400; }
+
+/* Bars and totals */
+.rca-look .ex-bar-track, .rca-look .da-bar { background: #f4ede4; }
+.rca-look .ex-bar-label { color: #3b0710; }
+.rca-look .ex-bar-total { border-top: 1px dashed #e6dccf; font-weight: 700; color: #3b0710; }
+
+/* Day-by-day list, bank items */
+.rca-look .da-row, .rca-look .bp-tx { border: 1px solid #efe2cc; background: #fffdf9; border-radius: 14px; }
+.rca-look .bp-tx { border-left: 4px solid #d97706; }
+.rca-look .bp-tx.recorded { border-left-color: #15803d; }
+.rca-look .bp-tx.ignored { border-left-color: #b9ab99; }
+.rca-look .bp-amt { color: #3b0710; }
+.rca-look .da-table th { color: #6B0F1A; border-bottom-color: #efe2cc; }
+.rca-look .da-table td { border-bottom-color: #f4ede4; }
+.rca-look .da-table tr.sa-total td { background: #fbf6ef; border-top-color: #E8B02A; font-weight: 700; }
+
+/* Numbered steps (Bank Payments "how to" lists) */
+.rca-look .bp-steps { list-style: none; padding-left: 0; counter-reset: st; }
+.rca-look .bp-steps li { counter-increment: st; position: relative; padding-left: 32px; min-height: 24px; margin-bottom: 8px; }
+.rca-look .bp-steps li::before {
+  content: counter(st); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; background: #fbf6ef; border: 1px solid #E8B02A;
+  color: #6B0F1A; font-size: .7rem; font-weight: 700;
+}
+
+/* Pop-up windows */
+.rca-look .bp-box, .rca-look .da-box { position: relative; border-radius: 18px; border-top: 4px solid #6B0F1A; }
+.rca-look .bp-box h3, .rca-look .da-box h3 { font-family: Georgia, 'Times New Roman', serif; color: #3b0710; font-size: 1.12rem; }
+.rca-look .bp-drop { border-color: #E8B02A; background: #fffdf9; }
+
+@media (max-width: 640px) {
+  .rca-look .ex-card, .rca-look .da-card { padding: 16px 14px 14px; }
+  .rca-look .ex-actions .btn { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+  .rca-look .ex-toolbar .btn { width: 100%; justify-content: center; min-height: 44px; }
+}
