@@ -91,3 +91,33 @@
   .lg-day-head { position: static; }
   .lg-card { break-inside: avoid; box-shadow: none !important; transform: none !important; }
 }
+
+/* ==== Step design (Dec 2026): cream number tiles with the first in maroon,
+   gold strip on the list card, serif day headings, maroon pill for the chosen
+   range. Screen only. ==== */
+@media screen {
+  .lg-stat { background: #fbf6ef; border: 1px solid #efe2cc; box-shadow: none; }
+  .lg-stat .lg-stat-ico { background: #fff !important; border: 1px solid #efe2cc; }
+  .lg-stat-num { color: #3b0710; }
+  .lg-stat-label { font-size: .7rem; font-weight: 700; color: #6b5a4a; text-transform: uppercase; letter-spacing: .03em; }
+  .lg-stats > .lg-stat:first-child { background: linear-gradient(135deg, #6B0F1A, #3b0710); border-color: #3b0710; }
+  .lg-stats > .lg-stat:first-child .lg-stat-num { color: #fff; }
+  .lg-stats > .lg-stat:first-child .lg-stat-label { color: #F4D58A; }
+  .lg-stats > .lg-stat:first-child .lg-stat-ico { background: rgba(255, 255, 255, .12) !important; border-color: rgba(244, 213, 138, .4); }
+
+  .lg-toolbar { border: 1px solid #ece4da; border-radius: 18px; box-shadow: 0 6px 22px rgba(59, 7, 16, .05); }
+  .lg-range { background: #fbf6ef; border: 1px solid #efe2cc; border-radius: 999px; }
+  .lg-range button { border-radius: 999px; color: #8a7a6a; }
+  .lg-range button.on { background: linear-gradient(135deg, #6B0F1A, #4a0a13); color: #F4D58A; box-shadow: 0 2px 8px rgba(74, 10, 19, .25); }
+  .lg-search input, .lg-toolbar select { border-color: #e6dccf; }
+  .lg-search input:focus, .lg-toolbar select:focus { border-color: #E8B02A; box-shadow: 0 0 0 3px rgba(232, 176, 42, .25); }
+
+  .lg-wrap { position: relative; border: 1px solid #ece4da; border-radius: 18px; box-shadow: 0 6px 22px rgba(59, 7, 16, .07); }
+  .lg-wrap::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 18px 18px 0 0; z-index: 3; background: linear-gradient(90deg, #E8B02A, #6B0F1A 50%, #E8B02A); }
+  .lg-day-head { font-family: Georgia, 'Times New Roman', serif; color: #3b0710; font-size: 1.05rem; }
+  .lg-day-head em { font-family: var(--font-body, inherit); background: #fbf6ef; color: #6B0F1A; }
+  .lg-list::before { background: #efe2cc; }
+  .lg-card { background: #fffdf9; border-color: #efe2cc; border-left-width: 4px; }
+  .lg-av { background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%); color: #F4D58A; }
+  .lg-more { border-color: #d9c9b4; }
+}

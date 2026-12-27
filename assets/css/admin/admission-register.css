@@ -753,3 +753,59 @@
 @media (max-width: 480px) {
   .ar-table tbody { grid-template-columns: minmax(0, 1fr); padding: 8px; gap: 10px; }
 }
+
+/* ==== Step design (Dec 2026): same look as the money pages — cream number
+   tiles with the first in maroon, gold strip on cards, serif headings, pupil
+   names in capitals, maroon pill buttons with gold writing. Screen only. ==== */
+@media screen {
+  .ar-stat-card { background: #fbf6ef; border: 1px solid #efe2cc; box-shadow: none; }
+  .ar-stat-card .ar-stat-num { font-family: var(--font-heading, Poppins, sans-serif); color: #3b0710; }
+  .ar-stat-card .ar-stat-label { font-size: .7rem; font-weight: 700; color: #6b5a4a; text-transform: uppercase; letter-spacing: .03em; }
+  .ar-stat-card .ar-stat-icon { background: #fff !important; border: 1px solid #efe2cc; }
+  .ar-stats-row > .ar-stat-card:first-child { background: linear-gradient(135deg, #6B0F1A, #3b0710); border-color: #3b0710; }
+  .ar-stats-row > .ar-stat-card:first-child .ar-stat-num { color: #fff; }
+  .ar-stats-row > .ar-stat-card:first-child .ar-stat-label { color: #F4D58A; }
+  .ar-stats-row > .ar-stat-card:first-child .ar-stat-icon { background: rgba(255, 255, 255, .12) !important; border-color: rgba(244, 213, 138, .4); }
+  .ar-stat-card.on { border-color: #E8B02A; box-shadow: 0 0 0 3px rgba(232, 176, 42, .3); }
+
+  .ar-toolbar { border: 1px solid #ece4da; border-radius: 18px; box-shadow: 0 6px 22px rgba(59, 7, 16, .05); }
+  .ar-toolbar input:focus, .ar-toolbar select:focus, .ar-form-input:focus, .ar-form-select:focus {
+    outline: none; border-color: #E8B02A !important; box-shadow: 0 0 0 3px rgba(232, 176, 42, .25);
+  }
+
+  /* class chips wrap onto more lines instead of sliding sideways */
+  .ar-chips { flex-wrap: wrap; overflow: visible; }
+  .ar-chip { background: #fbf6ef; border-color: #efe2cc; color: #6b5a4a; }
+  .ar-chip b { background: #fff; color: #6B0F1A; }
+  .ar-chip:hover { border-color: #E8B02A; color: #4a0a13; }
+  .ar-chip.on { background: linear-gradient(135deg, #6B0F1A, #4a0a13); border-color: #4a0a13; color: #F4D58A; }
+  .ar-chip.on b { background: rgba(244, 213, 138, .22); color: #F4D58A; }
+
+  .ar-table-card { position: relative; border: 1px solid #ece4da; border-radius: 18px; box-shadow: 0 6px 22px rgba(59, 7, 16, .07); }
+  .ar-table-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; z-index: 1; background: linear-gradient(90deg, #E8B02A, #6B0F1A 50%, #E8B02A); }
+  .ar-table-title { font-family: Georgia, 'Times New Roman', serif; color: #3b0710; font-size: 1.08rem; }
+  .ar-table thead th { background: #fbf6ef; color: #6B0F1A; border-bottom: 1px solid #efe2cc; }
+
+  /* pupils */
+  .ar-name-btn { font-family: Georgia, 'Times New Roman', serif; text-transform: uppercase; letter-spacing: .06em; color: #3b0710; font-size: .86rem; }
+  .ar-name-btn:hover { color: #6B0F1A; }
+  .ar-table .row-avatar { background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%) !important; color: #F4D58A !important; font-family: Georgia, serif; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #ead9b8; }
+  .ar-class-chip { color: #6B0F1A; background: #fbf6ef; border-color: #efe2cc; }
+  .ar-act { border-color: #e6dccf; color: #6B0F1A; border-radius: 999px; }
+  .ar-act:hover { border-color: #E8B02A; background: #fbf6ef; color: #4a0a13; }
+  .ar-acts .ar-act:first-child { background: linear-gradient(135deg, #6B0F1A, #4a0a13); border-color: #4a0a13; color: #F4D58A; }
+
+  /* pop-up windows and forms */
+  .ar-modal { border-top: 4px solid #6B0F1A; border-radius: 18px; }
+  .ar-modal-title { font-family: Georgia, 'Times New Roman', serif; color: #3b0710; }
+  .ar-form-label { font-size: .72rem; font-weight: 700; color: #6b5a4a; text-transform: uppercase; letter-spacing: .04em; }
+  .ar-form-input, .ar-form-select { border-color: #e6dccf; border-radius: 10px; }
+  .ar-btn-primary { background: linear-gradient(135deg, #6B0F1A, #4a0a13); color: #F4D58A; border-radius: 999px; }
+  .ar-btn-primary:hover { background: linear-gradient(135deg, #7d1422, #3b0710); }
+  .ar-btn-secondary { border-radius: 999px; }
+}
+@media screen and (max-width: 1280px) {
+  .ar-table tbody tr { background: #fffdf9 !important; border-color: #efe2cc; border-radius: 16px; }
+  .ar-table .col-class::before, .ar-table .col-admission::before, .ar-table .col-parent::before { color: #8a7a6a; }
+  .ar-table .col-actions { border-top-color: #efe2cc; }
+}
