@@ -129,3 +129,46 @@
   .rca-look .ex-actions .btn { flex: 1 1 auto; justify-content: center; min-height: 44px; }
   .rca-look .ex-toolbar .btn { width: 100%; justify-content: center; min-height: 44px; }
 }
+
+/* ---- Finance Reports and Receipts (screen only; printouts unchanged) ---- */
+@media screen {
+  .rca-look .outstanding-card, .rca-look .report-chart-card, .rca-look .finance-table-wrap {
+    position: relative; border: 1px solid #ece4da; border-radius: 18px; box-shadow: 0 6px 22px rgba(59, 7, 16, .07);
+  }
+  .rca-look .outstanding-card::before, .rca-look .report-chart-card::before, .rca-look .finance-table-wrap::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 18px 18px 0 0; z-index: 1;
+    background: linear-gradient(90deg, #E8B02A, #6B0F1A 50%, #E8B02A);
+  }
+  .rca-look a.outstanding-card::before { display: none; }
+  .rca-look a.outstanding-card { background: #fbf6ef; border-color: #efe2cc; }
+  .rca-look .outstanding-card-header { background: #fffdf9 !important; border-bottom: 1px solid #f4ede4; padding-top: 18px; }
+  .rca-look .outstanding-card-header h3, .rca-look .report-chart-title, .rca-look .finance-table-wrap h3 {
+    font-family: Georgia, 'Times New Roman', serif; font-size: 1.08rem; color: #3b0710 !important; font-weight: 700;
+  }
+  .rca-look .outstanding-card label, .rca-look .finance-toolbar label, .rca-look .finance-toolbar .form-label {
+    font-size: .72rem !important; font-weight: 700 !important; color: #6b5a4a !important; text-transform: uppercase; letter-spacing: .04em;
+  }
+  .rca-look .outstanding-card .form-control, .rca-look .finance-toolbar .form-control {
+    border: 1.5px solid #e6dccf; border-radius: 10px; background: #fff;
+  }
+  .rca-look .outstanding-card .form-control:focus, .rca-look .finance-toolbar .form-control:focus {
+    outline: none; border-color: #E8B02A; box-shadow: 0 0 0 3px rgba(232, 176, 42, .25);
+  }
+  .rca-look .finance-toolbar { border: 1px solid #ece4da; border-radius: 18px; }
+  .rca-look .finance-toolbar .btn-primary, .rca-look .outstanding-card .btn-primary {
+    background: linear-gradient(135deg, #6B0F1A, #4a0a13); border-color: #4a0a13; color: #F4D58A; font-weight: 700; border-radius: 999px;
+  }
+  .rca-look .finance-toolbar .btn-outline, .rca-look .outstanding-card .btn-outline { border-color: #d9c9b4; color: #6B0F1A; border-radius: 999px; }
+
+  /* number boxes: cream, the main total in maroon */
+  .rca-look .finance-stats .finance-stat-card { background: #fbf6ef; border: 1px solid #efe2cc; border-radius: 14px; box-shadow: none; }
+  .rca-look .finance-stats .finance-stat-label { font-size: .7rem; font-weight: 700; color: #6b5a4a; text-transform: uppercase; letter-spacing: .03em; }
+  .rca-look .finance-stats .finance-stat-card.stat-total { background: linear-gradient(135deg, #6B0F1A, #3b0710); border-color: #3b0710; }
+  .rca-look .finance-stats .finance-stat-card.stat-total .finance-stat-label,
+  .rca-look .finance-stats .finance-stat-card.stat-total .finance-stat-sub { color: #F4D58A; }
+  .rca-look .finance-stats .finance-stat-card.stat-total .finance-stat-value { color: #fff; }
+
+  .rca-look .finance-table th { background: #fbf6ef; color: #6B0F1A; border-bottom: 1px solid #efe2cc; }
+  .rca-look .finance-table td { border-bottom-color: #f4ede4; }
+  .rca-look .debtor-class-header { background: #fbf6ef !important; color: #3b0710 !important; font-family: Georgia, serif; }
+}
