@@ -422,9 +422,7 @@
     return handle;
   }
 
-  /* ---------- Refresh button inside the installed app ----------
-     An installed app has no browser refresh button, so add one to the
-     top bar. It checks for a new version first, then reloads. */
+  /* ---------- refreshApp: check for a new version, then reload ---------- */
   async function refreshApp(btn) {
     if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
     try {
@@ -433,25 +431,8 @@
     } catch (e) { /* offline or no worker — just reload */ }
     location.reload();
   }
-  function addRefreshButton() {
-    if (!isStandalone() || document.getElementById('rcaRefreshBtn')) return;
-    const b = document.createElement('button');
-    b.id = 'rcaRefreshBtn';
-    b.type = 'button';
-    b.title = 'Refresh — get the latest information and app update';
-    b.setAttribute('aria-label', 'Refresh');
-    b.innerHTML = '&#x21bb;';
-    b.style.cssText = `width:40px;height:40px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;color:${COLOR};font:700 22px Arial,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1`;
-    b.onclick = () => refreshApp(b);
-    const bar = document.querySelector('.pp-topbar-right, .topbar-user, .admin-topbar');
-    if (bar) {
-      bar.insertBefore(b, bar.firstChild);
-    } else {
-      b.style.cssText += `;position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9000;box-shadow:0 4px 14px rgba(0,0,0,.2)`;
-      document.body.appendChild(b);
-    }
-  }
-  document.addEventListener('DOMContentLoaded', addRefreshButton);
+  // (The top-bar refresh button was removed, Dec 2026: the app now refreshes
+  //  itself after an update — see autoRefresh above.)
 
   // Permanent "Install the School App" links (class rca-install-link) on
   // the parent login and start screen: always work, even after "Not now",

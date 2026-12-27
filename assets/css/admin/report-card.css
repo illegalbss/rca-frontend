@@ -706,3 +706,21 @@ body.rc-parent-view .picker-toolbar .print-btn { flex: 0 0 auto; }
   .report-card:not(.rc-printing) .rc-table-wide td.rc-subject-cell { padding-left: 5px; overflow-wrap: break-word; }
   .report-card:not(.rc-printing) #rcAnnual { overflow-x: auto; }
 }
+
+/* --- Totals under the subjects: maroon & gold boxes, medal position --- */
+.rc-totals-line.rc-totals-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; padding: 8px; background: #fbf6ef; }
+.rc-tb { background: #fff; border: 1px solid #ead9b8; border-radius: 8px; padding: 5px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; }
+.rc-tb > span { font-size: 8.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8a7a6c; }
+.rc-tb > strong { font-size: 14px; color: var(--rc-maroon); line-height: 1.2; }
+.rc-tb-main { background: var(--rc-maroon, #6B0F1A); border-color: var(--rc-maroon, #6B0F1A); }
+.rc-tb-main > span { color: #f3dfb0; }
+.rc-tb-main > strong { color: #F4D58A; font-size: 15px; }
+.rc-tb-bar { display: block; width: 70%; height: 4px; border-radius: 99px; background: rgba(255,255,255,.22); overflow: hidden; margin-top: 2px; }
+.rc-tb-bar b { display: block; height: 100%; background: #E8B02A; border-radius: 99px; }
+.rc-tb-pos small { font-size: 10px; color: #8a7a6c; font-weight: 600; }
+.rc-medal { font-style: normal; display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 7px; border-radius: 999px; background: #f5efe7; color: #3b0710; font-weight: 800; font-size: 12px; }
+.rc-medal.m1 { background: radial-gradient(circle at 30% 25%, #fde68a, #E8B02A 70%); }
+.rc-medal.m2 { background: radial-gradient(circle at 30% 25%, #f8fafc, #b8c2cf 70%); }
+.rc-medal.m3 { background: radial-gradient(circle at 30% 25%, #f6d1b0, #c27c4a 70%); }
+.rc-totals-boxes, .rc-totals-boxes * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media print { .rc-totals-line.rc-totals-boxes { grid-template-columns: repeat(5, 1fr); } }

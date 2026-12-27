@@ -85,4 +85,21 @@
 .ct-avg{display:inline-flex;flex-direction:column;align-items:center;gap:3px;min-width:54px}.ct-bar{display:block;width:54px;height:5px;border-radius:99px;background:#f1e8dc;overflow:hidden}.ct-bar i{display:block;height:100%;background:linear-gradient(90deg,#E8B02A,#6B0F1A);border-radius:99px}
 .ct-nm{font:700 .82rem/1.3 Georgia,'Times New Roman',serif;letter-spacing:.04em;text-transform:uppercase;color:#3b0710}
 @media (max-width:480px){.ct-top,.ct-stats{gap:6px}.ct-pod{padding:10px 6px}.ct-pname{font-size:.68rem}.ct-stat b{font-size:.95rem}.ct-stat span{font-size:.58rem}}
-.cr-summary-table .cr-name .cr-pupil{font-family:Georgia,'Times New Roman',serif;letter-spacing:.04em;text-transform:uppercase;color:#3b0710}
+.cr-subject-table .cr-name .cr-pupil,.cr-summary-table .cr-name .cr-pupil{font-family:Georgia,'Times New Roman',serif;letter-spacing:.04em;text-transform:uppercase;color:#3b0710}
+
+/* Phones: no sliding — S/N, "Entered by" and "Subjects entered" are hidden
+   so the table fits the screen (the banner above lists unfinished subjects). */
+@media screen and (max-width: 760px) {
+  .cr-sheet-scroll { overflow-x: hidden; max-height: none; }
+  .cr-table.cr-subject-table, .cr-table.cr-summary-table { min-width: 0 !important; width: 100%; }
+  .cr-subject-table .cr-sn, .cr-subject-table .cr-by, .cr-subject-table thead th:last-child,
+  .cr-summary-table .cr-sn, .cr-summary-table th:nth-child(3), .cr-summary-table td:nth-child(3) { display: none; }
+  .cr-subject-table .cr-row-miss td.cr-miss { display: table-cell; }
+  .cr-table .cr-name { position: static; min-width: 0; width: auto; }
+  .cr-table th, .cr-table td { padding: 7px 4px; white-space: normal; }
+  .cr-subject-table td, .cr-summary-table td { font-size: 0.8rem; }
+  .cr-table td.cr-name .cr-pupil { font-size: 0.78rem; overflow-wrap: anywhere; }
+  .cr-table th small { font-size: 0.56rem; }
+  .ct-bar { width: 36px; } .ct-avg { min-width: 36px; }
+  .ct-pos { min-width: 30px; padding: 0 6px; }
+}

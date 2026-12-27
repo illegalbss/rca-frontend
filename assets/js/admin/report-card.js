@@ -621,12 +621,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             ${subjectRows}
           </tbody>
         </table>
-        <div class="rc-totals-line">
-          <span>No. of Subjects: <strong>${summary.subjectsCount}</strong></span>
-          <span>Total Score: <strong>${fmt(summary.totalScore)}</strong></span>
-          ${classAverage !== null ? `<span>Class Average: <strong>${classAverage.toFixed(1)}%</strong></span>` : ''}
-          <span>Pupil's Average: <strong>${summary.average.toFixed(1)}%</strong></span>
-          ${showPos ? `<span>Position: <strong>${ordSup(position)} out of ${classSize}</strong></span>` : ''}
+        <div class="rc-totals-line rc-totals-boxes">
+          <div class="rc-tb"><span>Subjects</span><strong>${summary.subjectsCount}</strong></div>
+          <div class="rc-tb"><span>Total Score</span><strong>${fmt(summary.totalScore)}</strong></div>
+          <div class="rc-tb rc-tb-main"><span>Pupil's Average</span><strong>${summary.average.toFixed(1)}%</strong><i class="rc-tb-bar"><b style="width:${Math.max(0, Math.min(100, summary.average)).toFixed(0)}%"></b></i></div>
+          ${classAverage !== null ? `<div class="rc-tb"><span>Class Average</span><strong>${classAverage.toFixed(1)}%</strong></div>` : ''}
+          ${showPos ? `<div class="rc-tb rc-tb-pos"><span>Position</span><strong><em class="rc-medal${position <= 3 ? ' m' + position : ''}">${ordSup(position)}</em> <small>of ${classSize}</small></strong></div>` : ''}
         </div>
       </div>
 
