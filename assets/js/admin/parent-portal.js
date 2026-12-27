@@ -1081,7 +1081,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const scores = resultsData?.scores || [];
 
       if (scores.length === 0) {
-        content.innerHTML = `<p style="color:#9ca3af;font-size:0.85rem">No scores recorded yet for ${child.full_name} — ${TERM_LABELS[term]}.</p>`;
+        content.innerHTML = `<p style="color:#9ca3af;font-size:0.85rem">No scores recorded yet for ${escText(child.full_name)} — ${TERM_LABELS[term]}.</p>`;
         return;
       }
 
@@ -1089,8 +1089,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       const average = (total / scores.length).toFixed(1);
 
       content.innerHTML = `
-        <div style="margin-bottom:14px;text-align:center">
-          <span style="background:var(--color-primary);color:#fff;padding:6px 16px;border-radius:20px;font-size:0.85rem;font-weight:700">Average: ${average}%</span>
+        <div class="pp-rh">
+          <div class="pp-rh-mono" aria-hidden="true">${escText(initialsOf(child.full_name))}</div>
+          <div class="pp-rh-who">
+            <div class="pp-rh-name">${escText(child.full_name)}</div>
+            <div class="pp-rh-meta">${escText(child.class_name || '')} · ${escText(TERM_LABELS[term] || '')} ${escText(SESSION)}</div>
+          </div>
         </div>
         <div style="margin-bottom:14px;text-align:center">
           <a class="btn btn-primary" id="ppFullReport" href="report-card.html?pupil=${encodeURIComponent(child.admission_no)}&term=${term}" style="display:inline-block;padding:10px 18px;font-weight:700">📄 View full report card (download / print)</a>
@@ -1108,10 +1112,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             </tr>`).join('')}
           </tbody>
         </table>
-        <div class="pp-rt-summary">
-          <div><span>Total Score</span><strong>${total} / ${scores.length * 100}</strong></div>
-          <div><span>Average</span><strong>${average}%</strong></div>
-          ${/^pre-?\s*nursery/i.test(child.class_name || '') ? '' : `<div><span id="ppPosLabel">Position</span><strong id="ppPos">…</strong></div>`}
+        <div class="pp-rt-summary pp-tb-row">
+          <div class="pp-tb"><span>Subjects</span><strong>${scores.length}</strong></div>
+          <div class="pp-tb"><span>Total Score</span><strong>${total} <small>/ ${scores.length * 100}</small></strong></div>
+          <div class="pp-tb pp-tb-main"><span>Average</span><strong>${average}%</strong><i class="pp-tb-bar"><b style="width:${Math.max(0, Math.min(100, Number(average))).toFixed(0)}%"></b></i></div>
+          ${/^pre-?\s*nursery/i.test(child.class_name || '') ? '' : `<div class="pp-tb"><span id="ppPosLabel">Position</span><strong id="ppPos">…</strong></div>`}
         </div>
         ${resultsData.comment || resultsData.ht_comment ? `<div class="pp-rt-remarks">
           ${resultsData.comment ? `<p><strong>Class Teacher's Remark:</strong> "${escText(resultsData.comment)}"</p>` : ''}
@@ -1132,7 +1137,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.RCA_API.call(`/students/${encodeURIComponent(child.admission_no)}/report-position?term=${term}`).then(pos => {
           const el = document.getElementById('ppPos'); if (!el) return;
           const n = Number(pos.position), sf = n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th';
-          el.textContent = `${n}${sf} of ${pos.class_size}`;
+          if (!n) { el.parentNode.remove(); return; }
+          el.innerHTML = `<em class="pp-medal${n <= 3 ? ' m' + n : ''}">${n}<sup>${sf}</sup></em> <small>of ${Number(pos.class_size) || ''}</small>`;
         }).catch(() => { const el = document.getElementById('ppPos'); if (el) el.parentNode.remove(); });
       }
       // Approved results carry the school stamp: the Head Teacher's
