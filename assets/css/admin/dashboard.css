@@ -91,3 +91,34 @@
   #dashboardMain .dash-stat-link { font-size: 0; height: 0; margin: 0; }
   #dashboardMain .dash-stat-link::after { content: none; }
 }
+
+/* ==== Step design (Dec 2026): same look as the money and staff pages —
+   cream number tiles with the first in maroon, gold strip on cards, serif
+   headings, maroon pill buttons with gold writing. Screen only. ==== */
+@media screen {
+  #dashboardMain .dash-stat-card { background: #fbf6ef; border: 1px solid #efe2cc; box-shadow: none; }
+  #dashboardMain .dash-stat-card:hover { border-color: #E8B02A; box-shadow: 0 8px 20px rgba(59, 7, 16, .08); }
+  #dashboardMain .dash-stat-icon { background: #fff !important; border: 1px solid #efe2cc; }
+  #dashboardMain .dash-stat-num { color: #3b0710; }
+  #dashboardMain .dash-stat-label { font-size: .7rem; font-weight: 700; color: #6b5a4a; text-transform: uppercase; letter-spacing: .03em; }
+  #dashboardMain .dash-stats > .dash-stat-card:first-child { background: linear-gradient(135deg, #6B0F1A, #3b0710); border-color: #3b0710; }
+  #dashboardMain .dash-stats > .dash-stat-card:first-child .dash-stat-num { color: #fff; }
+  #dashboardMain .dash-stats > .dash-stat-card:first-child .dash-stat-label,
+  #dashboardMain .dash-stats > .dash-stat-card:first-child .dash-stat-link { color: #F4D58A; }
+  #dashboardMain .dash-stats > .dash-stat-card:first-child .dash-stat-icon { background: rgba(255, 255, 255, .12) !important; border-color: rgba(244, 213, 138, .4); }
+
+  #dashboardMain .dash-card { position: relative; border: 1px solid #ece4da; border-radius: 18px; box-shadow: 0 6px 22px rgba(59, 7, 16, .07); }
+  #dashboardMain .dash-card::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; pointer-events: none; background: linear-gradient(90deg, #E8B02A, #6B0F1A 50%, #E8B02A); }
+  #dashboardMain .dash-card-header { padding-left: 20px; border-bottom-color: #f4ede4; }
+  #dashboardMain .dash-card-header::before { display: none; }
+  #dashboardMain .dash-card-title { font-family: Georgia, 'Times New Roman', serif; color: #3b0710; font-size: 1.05rem; }
+
+  #dashboardMain .qa-btn { background: linear-gradient(135deg, #6B0F1A, #4a0a13) !important; color: #F4D58A !important; border: 1px solid #4a0a13; border-radius: 999px; box-shadow: 0 4px 12px rgba(74, 10, 19, .18); }
+  #dashboardMain .qa-btn:hover { background: linear-gradient(135deg, #7d1422, #3b0710) !important; color: #fff3d1 !important; }
+  #dashboardMain .my-class-row, #dashboardMain .my-subject-row, #dashboardMain .task-row { background: #fbf6ef; border: 1px solid #efe2cc; }
+  #dashboardMain .my-class-name, #dashboardMain .my-subject-name { color: #3b0710; }
+  #dashboardMain .event-date-badge { background: linear-gradient(135deg, #6B0F1A, #3b0710) !important; color: #F4D58A !important; border-radius: 12px; }
+  #dashboardMain .event-date-badge * { color: inherit !important; }
+  #dashboardMain .notes-box { background: #fbf6ef; border: 1px solid #efe2cc; border-radius: 12px; }
+  #dashboardMain .notes-box-title { color: #6B0F1A; }
+}
