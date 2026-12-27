@@ -69,3 +69,20 @@
 /* Total heading: dark maroon with gold writing so it can be read */
 .cr-table thead th.cr-tot { background: #4a0a13 !important; color: #F4D58A !important; }
 .cr-table thead th.cr-tot small { color: #F4D58A !important; opacity: .9; }
+
+/* Summary: top three, class figures, medal positions, average bars */
+.ct-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.ct-pod{position:relative;background:linear-gradient(180deg,#fffaf0,#fff);border:1px solid #efe2cc;border-radius:14px;padding:12px 10px;text-align:center;min-width:0}
+.ct-pod.p1{border-color:#E8B02A;box-shadow:0 6px 16px rgba(232,176,42,.18)}
+.ct-medal{width:34px;height:34px;margin:0 auto 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 .8rem/1 Georgia,serif;color:#3b0710;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.08)}
+.m1{background:radial-gradient(circle at 30% 25%,#fde68a,#E8B02A 70%)}.m2{background:radial-gradient(circle at 30% 25%,#f8fafc,#b8c2cf 70%)}.m3{background:radial-gradient(circle at 30% 25%,#f6d1b0,#c27c4a 70%)}
+.ct-pname{font:700 .78rem/1.25 Georgia,'Times New Roman',serif;letter-spacing:.04em;text-transform:uppercase;color:#3b0710;overflow-wrap:anywhere}
+.ct-pavg{margin-top:4px;font-size:1.05rem;font-weight:800;color:#6B0F1A}.ct-pavg small{display:block;font-size:.62rem;font-weight:600;color:#8a7a6c;letter-spacing:.05em;text-transform:uppercase}
+.ct-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.ct-stat{background:#6B0F1A;color:#fff;border-radius:12px;padding:9px 10px;text-align:center}.ct-stat b{display:block;font-size:1.1rem;color:#F4D58A}.ct-stat span{font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;opacity:.9}
+.ct-pos{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:26px;padding:0 8px;border-radius:999px;font-weight:800;font-size:.76rem;background:#f5efe7;color:#5b4636}
+.ct-pos.m1,.ct-pos.m2,.ct-pos.m3{color:#3b0710}.ct-pos.m1{background:radial-gradient(circle at 30% 25%,#fde68a,#E8B02A 70%)}.ct-pos.m2{background:radial-gradient(circle at 30% 25%,#f8fafc,#b8c2cf 70%)}.ct-pos.m3{background:radial-gradient(circle at 30% 25%,#f6d1b0,#c27c4a 70%)}
+.ct-avg{display:inline-flex;flex-direction:column;align-items:center;gap:3px;min-width:54px}.ct-bar{display:block;width:54px;height:5px;border-radius:99px;background:#f1e8dc;overflow:hidden}.ct-bar i{display:block;height:100%;background:linear-gradient(90deg,#E8B02A,#6B0F1A);border-radius:99px}
+.ct-nm{font:700 .82rem/1.3 Georgia,'Times New Roman',serif;letter-spacing:.04em;text-transform:uppercase;color:#3b0710}
+@media (max-width:480px){.ct-top,.ct-stats{gap:6px}.ct-pod{padding:10px 6px}.ct-pname{font-size:.68rem}.ct-stat b{font-size:.95rem}.ct-stat span{font-size:.58rem}}
+.cr-summary-table .cr-name .cr-pupil{font-family:Georgia,'Times New Roman',serif;letter-spacing:.04em;text-transform:uppercase;color:#3b0710}

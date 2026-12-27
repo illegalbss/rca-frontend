@@ -142,15 +142,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   /* ---- Summary: each pupil's Total, Average and Position ---- */
+  let summaryTop = '';
   function summaryTable(v) {
     const n = v.subjects.filter(s => !s.extra).length;
     const rows = v.pupils.map((p, i) => `<tr>
         <td class="cr-sn">${i + 1}</td><td class="cr-name">${pupilCell(p)}</td>
         <td>${p.count} of ${n}${p.count < n ? ' <span class="cr-warn-dot" title="Some subjects not entered yet">●</span>' : ''}</td>
         <td class="cr-tot">${p.count ? fmt(p.total) : '—'}</td>
-        <td>${p.average === null ? '—' : p.average.toFixed(1)}</td>
-        <td class="cr-tot">${p.position ? ord(p.position) : '—'}</td>
+        <td>${p.average === null ? '—' : `<span class="ct-avg">${p.average.toFixed(1)}<span class="ct-bar"><i style="width:${Math.max(0, Math.min(100, p.average)).toFixed(0)}%"></i></span></span>`}</td>
+        <td class="cr-tot">${p.position ? `<span class="ct-pos${p.position <= 3 ? ' m' + p.position : ''}">${ord(p.position)}</span>` : '—'}</td>
       </tr>`).join('');
+    const ranked = v.pupils.filter(p => p.position).sort((a, b) => a.position - b.position);
+    const top = ranked.length ? `<div class="ct-top">${ranked.slice(0, 3).map(p => `<div class="ct-pod p${p.position}"><div class="ct-medal m${Math.min(p.position, 3)}">${ord(p.position)}</div><div class="ct-pname">${esc(p.full_name)}</div><div class="ct-pavg">${p.average.toFixed(1)}<small>average</small></div></div>`).join('')}</div>
+      <div class="ct-stats"><div class="ct-stat"><b>${(ranked.reduce((a, p) => a + p.average, 0) / ranked.length).toFixed(1)}</b><span>Class average</span></div><div class="ct-stat"><b>${ranked[0].average.toFixed(1)}</b><span>Highest</span></div><div class="ct-stat"><b>${ranked.length} / ${v.pupils.length}</b><span>Pupils ranked</span></div></div>` : '';
+    summaryTop = top;
     return `
       <table class="cr-table cr-summary-table" id="crTable">
         <thead><tr><th class="cr-sn">S/N</th><th class="cr-name">Pupil</th><th>Subjects entered</th><th class="cr-tot">Total</th><th>Average</th><th class="cr-tot">Position</th></tr></thead>
@@ -172,6 +177,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         ? `<div class="cr-banner cr-warn">Not finished yet: ${incomplete.map(s => `<strong>${esc(s.name)}</strong>`).join(', ')}. Totals and positions will change when these are entered.</div>`
         : `<div class="cr-banner cr-ok">✓ Every subject is entered for every pupil.</div>`;
       $('crSheet').innerHTML = summaryTable(v);
+      $('crMissing').insertAdjacentHTML('beforeend', summaryTop);
     } else {
       const s = subjectOf(subjectId);
       const missing = v.pupils.filter(p => !p.sc[s.id]).length;

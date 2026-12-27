@@ -303,34 +303,51 @@ Only do this if the pupils were truly absent for those exams.`)) return;
   }
   const ordinalOf = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
   const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Top three, class figures, then every pupil (A–Z, for copying onto sheets).
+  function classTotalsTop(rows) {
+    const ranked = rows.filter(r => r.position).sort((a, b) => a.position - b.position);
+    if (!ranked.length) return '';
+    const avg = ranked.reduce((a, r) => a + r.t.average, 0) / ranked.length;
+    const pod = ranked.slice(0, 3).map(r => `<div class="ct-pod p${r.position}"><div class="ct-medal m${Math.min(r.position, 3)}">${ordinalOf(r.position)}</div>
+        <div class="ct-pname">${escHtml(r.s.full_name)}</div><div class="ct-pavg">${r.t.average.toFixed(1)}<small>average</small></div></div>`).join('');
+    return `<div class="ct-top">${pod}</div>
+      <div class="ct-stats"><div class="ct-stat"><b>${avg.toFixed(1)}</b><span>Class average</span></div>
+        <div class="ct-stat"><b>${ranked[0].t.average.toFixed(1)}</b><span>Highest</span></div>
+        <div class="ct-stat"><b>${ranked.length} / ${rows.length}</b><span>Pupils ranked</span></div></div>`;
+  }
   function classTotalsTable(rows) {
     // Four simple columns so it fits a phone without sideways scrolling;
     // the number and subject count sit small with the pupil's name.
     return `<table class="totals-table">
       <thead><tr><th class="tt-name">Pupil</th><th>Total</th><th>Average</th><th>Position</th></tr></thead>
       <tbody>${rows.map((r, i) => `<tr>
-        <td class="tt-name"><span class="tt-sn">${i + 1}.</span> <strong>${escHtml(r.s.full_name)}</strong>
+        <td class="tt-name"><span class="tt-sn">${i + 1}.</span> <span class="ct-nm">${escHtml(r.s.full_name)}</span>
           <small>${escHtml(r.s.admission_no)} · ${r.t.subjects} subject${r.t.subjects !== 1 ? 's' : ''}</small></td>
         <td class="tt-num"><strong>${r.t.subjects ? fmtNum(r.t.total) : '—'}</strong></td>
-        <td class="tt-num">${r.t.subjects ? r.t.average.toFixed(1) : '—'}</td>
-        <td class="tt-num">${r.position ? ordinalOf(r.position) : '—'}</td>
+        <td class="tt-num">${r.t.subjects ? `<span class="ct-avg">${r.t.average.toFixed(1)}<span class="ct-bar"><i style="width:${Math.max(0, Math.min(100, r.t.average)).toFixed(0)}%"></i></span></span>` : '—'}</td>
+        <td class="tt-num">${r.position ? `<span class="ct-pos${r.position <= 3 ? ' m' + r.position : ''}">${ordinalOf(r.position)}</span>` : '—'}</td>
       </tr>`).join('')}</tbody>
     </table>`;
   }
   const TOTALS_CSS = `
-    .totals-table { width:100%; border-collapse:collapse; font-size:0.85rem; table-layout:auto; }
-    .totals-table th, .totals-table td { border:1px solid #d1d5db; padding:7px 8px; text-align:center; vertical-align:middle; }
-    .totals-table th { background:#6B0F1A; color:#fff; font-size:0.72rem; text-transform:uppercase; letter-spacing:.03em; position:sticky; top:0; }
-    .totals-table tbody tr:nth-child(even) td { background:#f9fafb; }
+    .totals-table { width:100%; border-collapse:separate; border-spacing:0; font-size:0.85rem; table-layout:auto; border:1px solid #efe2cc; border-radius:12px; overflow:hidden; }
+    .totals-table th, .totals-table td { border-bottom:1px solid #f1e8dc; padding:9px 8px; text-align:center; vertical-align:middle; }
+    .totals-table th { background:#6B0F1A; color:#fff; font-size:0.7rem; text-transform:uppercase; letter-spacing:.05em; position:sticky; top:0; z-index:1; }
+    .totals-table tbody tr:nth-child(even) td { background:#fdfaf6; }
+    .totals-table tbody tr:last-child td { border-bottom:0; }
     .totals-table .tt-name { text-align:left; overflow-wrap:break-word; }
-    .totals-table td.tt-name small { display:block; color:#6b7280; font-size:0.72rem; margin-top:2px; }
-    .totals-table .tt-sn { color:#9ca3af; font-size:0.75rem; }
+    .totals-table td.tt-name small { display:block; color:#8a7a6c; font-size:0.72rem; margin-top:2px; }
+    .totals-table .tt-sn { color:#b8a998; font-size:0.75rem; }
     .totals-table .tt-num { white-space:nowrap; width:1%; font-size:0.95rem; }
+    .totals-table .tt-num strong { color:#1f1410; }
+    ${".ct-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}\n.ct-pod{position:relative;background:linear-gradient(180deg,#fffaf0,#fff);border:1px solid #efe2cc;border-radius:14px;padding:12px 10px;text-align:center;min-width:0}\n.ct-pod.p1{border-color:#E8B02A;box-shadow:0 6px 16px rgba(232,176,42,.18)}\n.ct-medal{width:34px;height:34px;margin:0 auto 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 .8rem/1 Georgia,serif;color:#3b0710;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.08)}\n.m1{background:radial-gradient(circle at 30% 25%,#fde68a,#E8B02A 70%)}.m2{background:radial-gradient(circle at 30% 25%,#f8fafc,#b8c2cf 70%)}.m3{background:radial-gradient(circle at 30% 25%,#f6d1b0,#c27c4a 70%)}\n.ct-pname{font:700 .78rem/1.25 Georgia,'Times New Roman',serif;letter-spacing:.04em;text-transform:uppercase;color:#3b0710;overflow-wrap:anywhere}\n.ct-pavg{margin-top:4px;font-size:1.05rem;font-weight:800;color:#6B0F1A}.ct-pavg small{display:block;font-size:.62rem;font-weight:600;color:#8a7a6c;letter-spacing:.05em;text-transform:uppercase}\n.ct-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}\n.ct-stat{background:#6B0F1A;color:#fff;border-radius:12px;padding:9px 10px;text-align:center}.ct-stat b{display:block;font-size:1.1rem;color:#F4D58A}.ct-stat span{font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;opacity:.9}\n.ct-pos{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:26px;padding:0 8px;border-radius:999px;font-weight:800;font-size:.76rem;background:#f5efe7;color:#5b4636}\n.ct-pos.m1,.ct-pos.m2,.ct-pos.m3{color:#3b0710}.ct-pos.m1{background:radial-gradient(circle at 30% 25%,#fde68a,#E8B02A 70%)}.ct-pos.m2{background:radial-gradient(circle at 30% 25%,#f8fafc,#b8c2cf 70%)}.ct-pos.m3{background:radial-gradient(circle at 30% 25%,#f6d1b0,#c27c4a 70%)}\n.ct-avg{display:inline-flex;flex-direction:column;align-items:center;gap:3px;min-width:54px}.ct-bar{display:block;width:54px;height:5px;border-radius:99px;background:#f1e8dc;overflow:hidden}.ct-bar i{display:block;height:100%;background:linear-gradient(90deg,#E8B02A,#6B0F1A);border-radius:99px}\n.ct-nm{font:700 .82rem/1.3 Georgia,'Times New Roman',serif;letter-spacing:.04em;text-transform:uppercase;color:#3b0710}\n@media (max-width:480px){.ct-top,.ct-stats{gap:6px}.ct-pod{padding:10px 6px}.ct-pname{font-size:.68rem}.ct-stat b{font-size:.95rem}.ct-stat span{font-size:.58rem}}"}
     @media (max-width: 480px) {
       .totals-table { font-size:0.78rem; }
-      .totals-table th, .totals-table td { padding:6px 5px; }
-      .totals-table th { font-size:0.62rem; letter-spacing:0; }
+      .totals-table th, .totals-table td { padding:7px 5px; }
+      .totals-table th { font-size:0.6rem; letter-spacing:0; }
       .totals-table .tt-num { font-size:0.85rem; }
+      .ct-bar { width:40px; } .ct-avg { min-width:40px; }
+      .ct-nm { font-size:0.72rem; }
     }`;
 
   document.getElementById('classTotalsBtn')?.addEventListener('click', async () => {
@@ -340,7 +357,7 @@ Only do this if the pupils were truly absent for those exams.`)) return;
     modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:3000;display:flex;align-items:center;justify-content:center;padding:' + (window.innerWidth < 480 ? '8px' : '16px');
     modal.innerHTML = `<div style="background:#fff;border-radius:14px;width:100%;max-width:720px;max-height:94vh;display:flex;flex-direction:column;overflow:hidden">
         <div style="padding:14px 18px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-          <strong>${escHtml(className)} — ${escHtml(termLabel)}: totals &amp; averages</strong>
+          <strong style="font-family:Georgia,serif;color:#3b0710;font-size:1.02rem">${escHtml(className)} — ${escHtml(termLabel)}<span style="display:block;font-family:inherit;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#a07a08">Class totals &amp; averages</span></strong>
           <div style="display:flex;gap:8px">
             <button class="btn btn-primary btn-sm" id="totalsPrint">🖨 Print</button>
             <button class="btn btn-outline btn-sm" id="totalsClose">Close</button>
@@ -355,7 +372,7 @@ Only do this if the pupils were truly absent for those exams.`)) return;
     let rows;
     try { rows = await classTotalsRows(); }
     catch (e) { modal.querySelector('#totalsBody').innerHTML = `<p style="color:#dc2626">Could not load the class results: ${escHtml(e.message)}</p>`; return; }
-    modal.querySelector('#totalsBody').innerHTML = rows.length ? classTotalsTable(rows) : '<p style="color:#9ca3af">No pupils in this class.</p>';
+    modal.querySelector('#totalsBody').innerHTML = rows.length ? classTotalsTop(rows) + classTotalsTable(rows) : '<p style="color:#9ca3af">No pupils in this class.</p>';
     modal.querySelector('#totalsPrint').addEventListener('click', () => {
       const win = window.RCA_PWA?.openDocWindow ? window.RCA_PWA.openDocWindow() : window.open('', '_blank');
       if (!win) { alert('Please allow pop-ups for this site to print.'); return; }
@@ -367,7 +384,7 @@ Only do this if the pupils were truly absent for those exams.`)) return;
         .bar{margin-bottom:12px} @media print{.bar{display:none}}</style></head><body>
         <div class="bar"><button onclick="window.print()">🖨 Print</button> <button onclick="window.close()">Close</button></div>
         <h1>Royal Crystal Academy</h1><p><strong>${escHtml(className)}</strong> — ${escHtml(termLabel)} · Totals &amp; averages</p>
-        ${classTotalsTable(rows)}
+        ${classTotalsTop(rows)}${classTotalsTable(rows)}
         <script>window.addEventListener('load',function(){setTimeout(function(){window.print()},300)})<\/script>
         </body></html>`);
       win.document.close();
@@ -462,6 +479,8 @@ Only do this if the pupils were truly absent for those exams.`)) return;
     return out;
   }
   window.addEventListener('online', () => { clearTimeout(retryTimer); sendDrafts(false); });
+  // Safe for the app to refresh itself after an update: nothing waiting to be sent.
+  window.RCA_SAFE_TO_RELOAD = () => !sending && !allDrafts().length;
   window.addEventListener('beforeunload', e => { if (allDrafts().length) { e.preventDefault(); e.returnValue = ''; } });
 
   async function openPupilReview(admissionNo) {
@@ -702,6 +721,24 @@ Only do this if the pupils were truly absent for those exams.`)) return;
     pupilList.querySelectorAll('.pupil-list-item').forEach(item => {
       item.classList.toggle('active', item.getAttribute('data-admission') === admissionNo);
     });
+
+    /* Go straight to this pupil's review — no scrolling down needed. */
+    const top = reviewPanel.getBoundingClientRect().top;
+    if (top < 60 || top > window.innerHeight * 0.4) {
+      reviewPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    // On phones the list is above: a quick way back to it.
+    if (window.innerWidth <= 900 && !reviewPanel.querySelector('.cr-back-list')) {
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'cr-back-list';
+      back.textContent = '↑ Back to pupil list';
+      back.addEventListener('click', () => {
+        const item = pupilList.querySelector('.pupil-list-item.active') || pupilList;
+        item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      reviewPanel.insertBefore(back, reviewPanel.firstChild);
+    }
   }
 
   /* ---- Event listeners ---- */
