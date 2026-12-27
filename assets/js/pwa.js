@@ -86,6 +86,71 @@
   }
   const hideBar = kind => document.querySelector(`.rca-pwa-bar.${kind}`)?.remove();
 
+  /* ---------- automatic refresh after an update ----------
+     Each file on the website has a fingerprint (ETag) that changes when
+     we update it. The app remembers the fingerprints of this page and its
+     scripts/styles, and checks again when it is opened or brought back,
+     and every 10 minutes. If something changed:
+       • coming back to the app with nothing unsaved → it refreshes itself
+       • otherwise → the green "Refresh" bar, so no typing is ever lost.
+     Pages with their own auto-save (Score Entry, Class Review) say when
+     they are safe via window.RCA_SAFE_TO_RELOAD. Only public files are
+     checked; nothing personal is sent. */
+  (function autoRefresh() {
+    if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
+    const files = () => {
+      const set = new Set([location.pathname]);
+      document.querySelectorAll('script[src], link[rel="stylesheet"][href]').forEach(el => {
+        try { const u = new URL(el.src || el.href, location.href); if (u.origin === location.origin && !u.pathname.startsWith('/api/')) set.add(u.pathname); } catch (e) { /* skip */ }
+      });
+      return [...set].slice(0, 40);
+    };
+    async function fingerprints(list) {
+      const out = {};
+      await Promise.all(list.map(async p => {
+        try {
+          const r = await fetch(p, { method: 'HEAD', cache: 'no-store' });
+          if (r.ok) out[p] = r.headers.get('etag') || r.headers.get('last-modified') || '';
+        } catch (e) { /* offline: try later */ }
+      }));
+      return out;
+    }
+    function unsavedWork() {
+      const f = document.activeElement;
+      if (f && f.matches && f.matches('input:not([type=search]), textarea, [contenteditable="true"]')) return true;
+      if (typeof window.RCA_SAFE_TO_RELOAD === 'function') return !window.RCA_SAFE_TO_RELOAD();
+      return [...document.querySelectorAll('input, textarea')].some(el => {
+        if (el.disabled || ['search', 'hidden', 'button', 'submit', 'file'].includes(el.type)) return false;
+        if (el.type === 'checkbox' || el.type === 'radio') return el.checked !== el.defaultChecked;
+        return el.value !== el.defaultValue;
+      });
+    }
+    let base = null, busy = false, told = false;
+    async function check(cameBack) {
+      if (busy || told || document.hidden || navigator.onLine === false) return;
+      busy = true;
+      try {
+        const now = await fingerprints(files());
+        if (!base) { base = now; return; }
+        const changed = Object.keys(now).some(p => base[p] && now[p] && base[p] !== now[p]);
+        if (!changed) return;
+        let last = 0;
+        try { last = Number(sessionStorage.getItem('rca_auto_refresh_at')) || 0; } catch (e) { /* ignore */ }
+        if (cameBack && !unsavedWork() && Date.now() - last > 120000) {
+          try { sessionStorage.setItem('rca_auto_refresh_at', String(Date.now())); } catch (e) { /* ignore */ }
+          location.reload();
+          return;
+        }
+        told = true;
+        showBar('update', '🔄 The school app has been updated.', 'Refresh', () => location.reload());
+      } finally { busy = false; }
+    }
+    window.addEventListener('load', () => setTimeout(() => check(false), 3000));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(true); });
+    setInterval(() => check(false), 10 * 60 * 1000);
+    window.RCA_CHECK_UPDATE = check;   // for testing
+  })();
+
   /* ---------- offline / online ---------- */
   function offlineBar() {
     showBar('offline', "📡 You're offline. Results, fees and signing in need an internet connection.");

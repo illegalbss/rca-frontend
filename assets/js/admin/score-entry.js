@@ -617,6 +617,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (out.sent || manual) setStatus(`All saved ✓ ${timeNow()}`, 'saved');
   }
   window.addEventListener('online', () => { clearTimeout(retryTimer); sendDraft(curCtx(), false); });
+  // Safe for the app to refresh itself after an update: nothing waiting to be sent.
+  window.RCA_SAFE_TO_RELOAD = () => !sending && !Object.keys(readDraft(curCtx())).length;
 
   // Save Scores: put every filled (or emptied) box on the list, then send now.
   saveBtn.addEventListener('click', async () => {
