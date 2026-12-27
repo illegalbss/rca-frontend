@@ -133,6 +133,54 @@
       .ps-setting-row { flex-direction: column; gap: 10px; }
       .ps-setting-control { text-align: left; min-width: unset; }
     }
+
+    /* ── Maroon & gold look ── */
+    .ps-note { display:flex; gap:10px; align-items:flex-start; background:#fbf6ef; border:1px solid #efe2cc; border-radius:12px; padding:10px 14px; margin-bottom:18px; font-size:.82rem; color:#5b4636; line-height:1.5; }
+    .ps-note b { color:#4a0a13; }
+    .rca-look .ps-section { position:relative; overflow:visible; border:1px solid #ece4da; border-radius:18px; box-shadow:0 6px 22px rgba(59,7,16,.07); }
+    .rca-look .ps-section::before { content:''; position:absolute; left:0; right:0; top:0; height:4px; border-radius:18px 18px 0 0; background:linear-gradient(90deg,#E8B02A,#6B0F1A 50%,#E8B02A); }
+    .rca-look .ps-section-header { padding:18px 22px 14px; border-bottom:1px solid #f4ede4; align-items:flex-start; }
+    .rca-look .ps-section-icon { width:30px; height:30px; border-radius:50%; background:radial-gradient(circle at 30% 25%,#8f1d2c,#4a0a13 75%) !important; color:#F4D58A; font-family:Georgia,serif; font-weight:700; font-size:1rem; }
+    .rca-look .ps-section-title { font-family:Georgia,'Times New Roman',serif; font-size:1.08rem; color:#3b0710; }
+    .rca-look .ps-section-desc { color:#8a7a6a; }
+    .rca-look .ps-mode-card { border:1.5px solid #efe2cc; border-radius:14px; background:#fffdf9; }
+    .rca-look .ps-mode-card.active { border-color:#6B0F1A; background:#fbf6ef; box-shadow:0 0 0 3px rgba(232,176,42,.25); }
+    .rca-look .ps-mode-title { color:#3b0710; }
+    .rca-look .ps-setting-row { border-bottom-color:#f4ede4; }
+    .rca-look .ps-setting-label { color:#3b0710; }
+    .rca-look .ps-setting-hint, .rca-look .ps-form-hint { color:#8a7a6a; }
+    .rca-look .ps-form-label { font-size:.72rem; font-weight:700; color:#6b5a4a; text-transform:uppercase; letter-spacing:.03em; }
+    .rca-look .ps-form-input { border-color:#e6dccf; border-radius:10px; min-height:42px; background:#fff; }
+    .rca-look .ps-form-input:focus { border-color:#E8B02A; box-shadow:0 0 0 3px rgba(232,176,42,.25); }
+    .rca-look .ps-form-input:disabled { background:#f7f2ea; color:#a89a8a; }
+    .rca-look .ps-toggle input:checked + .ps-toggle-slider { background:#6B0F1A; }
+    .rca-look .ps-toggle input:checked + .ps-toggle-slider:before { background:#F4D58A; }
+    .rca-look .ps-locked-notice { background:#fbf6ef; border-color:#efe2cc; color:#5b4636; }
+    .rca-look .ps-locked-notice strong { color:#4a0a13; }
+    .ps-role { display:inline-block; padding:3px 11px; border-radius:999px; font-size:.72rem; font-weight:700; margin:2px 0 2px 4px; }
+    .ps-role.acc { background:#fbf6ef; color:#6B0F1A; border:1px solid #efe2cc; }
+    .ps-role.ict { background:#6B0F1A; color:#F4D58A; }
+    .ps-flow { display:flex; align-items:flex-start; gap:10px; font-size:.8rem; color:#6b5a4a; }
+    .ps-flow-n { width:22px; height:22px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:#fbf6ef; border:1px solid #E8B02A; color:#6B0F1A; font-size:.7rem; font-weight:700; }
+    .ps-field { background:#fbf6ef; border:1px solid #efe2cc; border-radius:12px; padding:10px 14px; }
+    .ps-field-k { font-size:.7rem; font-weight:700; color:#6B0F1A; text-transform:uppercase; letter-spacing:.03em; margin-bottom:3px; }
+    .ps-field-v { font-size:.82rem; color:#5b4636; }
+    /* bank account rows */
+    #bankAccRows { counter-reset: acc; }
+    .rca-look .bank-acc-row { counter-increment: acc; border:1px solid #efe2cc !important; background:#fffdf9; border-radius:14px !important; padding:30px 14px 14px !important; }
+    .rca-look .bank-acc-row::before { content:'Account ' counter(acc); position:absolute; top:9px; left:14px; font-family:Georgia,serif; font-weight:700; font-size:.82rem; color:#6B0F1A; }
+    .rca-look .bank-acc-row [data-remove] { border-radius:999px; }
+    .rca-look .ps-section .btn-primary, .rca-look .ps-save-bar .btn-primary { background:linear-gradient(135deg,#6B0F1A,#4a0a13); border-color:#4a0a13; color:#F4D58A; font-weight:700; border-radius:999px; }
+    .rca-look .ps-section .btn-outline { border-color:#d9c9b4; color:#6B0F1A; border-radius:999px; }
+    .rca-look .ps-save-bar { border:1px solid #efe2cc; border-radius:16px; box-shadow:0 8px 26px rgba(59,7,16,.14); }
+    .rca-look .ps-save-msg { color:#6b5a4a; }
+    @media (max-width: 640px) {
+      .rca-look .ps-section-header { padding:16px 14px 12px; }
+      .rca-look .ps-section-body { padding:16px 14px; }
+      .rca-look .ps-save-bar { flex-direction:column; align-items:stretch; padding:12px 14px; }
+      .rca-look .ps-save-bar .btn, #bankAccSave { width:100%; min-height:44px; justify-content:center; }
+      .ps-setting-control .ps-role { margin:2px 4px 2px 0; }
+    }
   </style>
   <!-- School app (PWA) -->
   <link rel="manifest" href="/manifest.webmanifest">
@@ -221,16 +269,13 @@
 
     <main class="admin-main rca-look" data-hero-tag="⚙️ Settings" data-hero-title="Payment Settings" data-hero-text="The school bank accounts parents pay into, and other payment settings." data-hero-icon="⚙️">
 
-      <div class="ps-page-header">
-        <h2>&#9881; Payment System Settings</h2>
-        <p>Control how payments are processed. Only the ICT Administrator can change these settings.</p>
-      </div>
+      <div class="ps-note"><span>&#128161;</span><div>Only the <b>ICT Administrator</b> can change these settings. The bank account in step 1 shows on every parent's dashboard.</div></div>
 
       <!-- ── Section 1: Payment Mode ── -->
       <!-- School bank account(s) — shown to parents on their dashboard -->
       <div class="ps-section" id="bankAccSection">
         <div class="ps-section-header">
-          <div class="ps-section-icon ps-icon-green">&#127974;</div>
+          <div class="ps-section-icon">1</div>
           <div>
             <div class="ps-section-title">School Bank Account (shown to parents)</div>
             <div class="ps-section-desc">The account parents should pay fees into. It appears on every parent's dashboard with a Copy button. Up to 3 accounts.</div>
@@ -248,7 +293,7 @@
 
       <div class="ps-section">
         <div class="ps-section-header">
-          <div class="ps-section-icon ps-icon-blue">&#128179;</div>
+          <div class="ps-section-icon">2</div>
           <div>
             <div class="ps-section-title">Payment Mode</div>
             <div class="ps-section-desc">Choose how parents can make payments for school fees</div>
@@ -283,7 +328,7 @@
       <!-- ── Section 2: Manual Payment Settings ── -->
       <div class="ps-section">
         <div class="ps-section-header">
-          <div class="ps-section-icon ps-icon-green">&#128203;</div>
+          <div class="ps-section-icon">3</div>
           <div>
             <div class="ps-section-title">Manual Payment Settings</div>
             <div class="ps-section-desc">Configure how manual payments are recorded and receipts are issued</div>
@@ -318,9 +363,7 @@
             </div>
             <div class="ps-setting-control">
               <div style="font-size:0.8rem;color:#374151;text-align:right">
-                <span style="background:#d1fae5;color:#065f46;padding:2px 10px;border-radius:999px;font-size:0.72rem;font-weight:700">Accountant</span>
-                &nbsp;
-                <span style="background:#dbeafe;color:#1e40af;padding:2px 10px;border-radius:999px;font-size:0.72rem;font-weight:700">ICT Admin</span>
+                <span class="ps-role acc">Accountant</span><span class="ps-role ict">ICT Admin</span>
               </div>
             </div>
           </div>
@@ -330,7 +373,7 @@
       <!-- ── Section 3: Online Payment Gateway (locked) ── -->
       <div class="ps-section">
         <div class="ps-section-header">
-          <div class="ps-section-icon ps-icon-orange">&#127760;</div>
+          <div class="ps-section-icon">4</div>
           <div>
             <div class="ps-section-title">Online Payment Gateway</div>
             <div class="ps-section-desc">Configure Paystack integration for online payments — available in a future update</div>
@@ -376,24 +419,24 @@
           <div style="margin-top:16px;padding-top:14px;border-top:1px solid #f3f4f6">
             <div style="font-weight:700;font-size:0.78rem;color:#374151;margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em">Future Online Payment Workflow</div>
             <div style="display:flex;flex-direction:column;gap:8px">
-              <div style="display:flex;align-items:flex-start;gap:10px;font-size:0.8rem;color:#6b7280">
-                <span style="background:#e0f2fe;color:#0369a1;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;flex-shrink:0">1</span>
-                Parent logs in to Parent Portal and clicks <strong style="color:#374151">"Pay Online"</strong>
+              <div class="ps-flow">
+                <span class="ps-flow-n">1</span>
+                Parent logs in to Parent Portal and clicks <strong style="color:#3b0710">"Pay Online"</strong>
               </div>
-              <div style="display:flex;align-items:flex-start;gap:10px;font-size:0.8rem;color:#6b7280">
-                <span style="background:#e0f2fe;color:#0369a1;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;flex-shrink:0">2</span>
+              <div class="ps-flow">
+                <span class="ps-flow-n">2</span>
                 Parent is redirected to the Paystack checkout page
               </div>
-              <div style="display:flex;align-items:flex-start;gap:10px;font-size:0.8rem;color:#6b7280">
-                <span style="background:#e0f2fe;color:#0369a1;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;flex-shrink:0">3</span>
+              <div class="ps-flow">
+                <span class="ps-flow-n">3</span>
                 After successful payment, Paystack notifies the backend via webhook
               </div>
-              <div style="display:flex;align-items:flex-start;gap:10px;font-size:0.8rem;color:#6b7280">
-                <span style="background:#e0f2fe;color:#0369a1;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;flex-shrink:0">4</span>
+              <div class="ps-flow">
+                <span class="ps-flow-n">4</span>
                 System stores transaction, generates receipt, updates payment history and outstanding balance automatically
               </div>
-              <div style="display:flex;align-items:flex-start;gap:10px;font-size:0.8rem;color:#6b7280">
-                <span style="background:#e0f2fe;color:#0369a1;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;flex-shrink:0">5</span>
+              <div class="ps-flow">
+                <span class="ps-flow-n">5</span>
                 If payment qualifies, student's report card is automatically unlocked
               </div>
             </div>
@@ -404,7 +447,7 @@
       <!-- ── Section 4: Database Fields Summary ── -->
       <div class="ps-section">
         <div class="ps-section-header">
-          <div class="ps-section-icon ps-icon-purple">&#128209;</div>
+          <div class="ps-section-icon">5</div>
           <div>
             <div class="ps-section-title">Payment Record Fields</div>
             <div class="ps-section-desc">All payment records store these fields — ready for online payments when activated</div>
@@ -412,53 +455,53 @@
         </div>
         <div class="ps-section-body">
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
-            <div style="background:#f9fafb;border-radius:8px;padding:10px 14px;border:1px solid #f3f4f6">
-              <div style="font-size:0.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;margin-bottom:4px">Date &amp; Time</div>
-              <div style="font-size:0.82rem;color:#374151">Payment date and time recorded</div>
+            <div class="ps-field">
+              <div class="ps-field-k">Date &amp; Time</div>
+              <div class="ps-field-v">Payment date and time recorded</div>
             </div>
-            <div style="background:#f9fafb;border-radius:8px;padding:10px 14px;border:1px solid #f3f4f6">
-              <div style="font-size:0.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;margin-bottom:4px">Amount</div>
-              <div style="font-size:0.82rem;color:#374151">Amount paid (in Naira)</div>
+            <div class="ps-field">
+              <div class="ps-field-k">Amount</div>
+              <div class="ps-field-v">Amount paid (in Naira)</div>
             </div>
-            <div style="background:#f9fafb;border-radius:8px;padding:10px 14px;border:1px solid #f3f4f6">
-              <div style="font-size:0.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;margin-bottom:4px">Payment Method</div>
-              <div style="font-size:0.82rem;color:#374151">Cash / Bank Transfer / POS / Cheque</div>
+            <div class="ps-field">
+              <div class="ps-field-k">Payment Method</div>
+              <div class="ps-field-v">Cash / Bank Transfer / POS / Cheque</div>
             </div>
-            <div style="background:#f9fafb;border-radius:8px;padding:10px 14px;border:1px solid #f3f4f6">
-              <div style="font-size:0.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;margin-bottom:4px">Payment Type</div>
-              <div style="font-size:0.82rem;color:#374151">Manual or Online</div>
+            <div class="ps-field">
+              <div class="ps-field-k">Payment Type</div>
+              <div class="ps-field-v">Manual or Online</div>
             </div>
-            <div style="background:#f9fafb;border-radius:8px;padding:10px 14px;border:1px solid #f3f4f6">
-              <div style="font-size:0.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;margin-bottom:4px">Payment Gateway</div>
-              <div style="font-size:0.82rem;color:#374151">Paystack / Flutterwave / null</div>
+            <div class="ps-field">
+              <div class="ps-field-k">Payment Gateway</div>
+              <div class="ps-field-v">Paystack / Flutterwave / null</div>
             </div>
-            <div style="background:#f9fafb;border-radius:8px;padding:10px 14px;border:1px solid #f3f4f6">
-              <div style="font-size:0.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;margin-bottom:4px">Transaction ID</div>
-              <div style="font-size:0.82rem;color:#374151">Gateway transaction reference</div>
+            <div class="ps-field">
+              <div class="ps-field-k">Transaction ID</div>
+              <div class="ps-field-v">Gateway transaction reference</div>
             </div>
-            <div style="background:#f9fafb;border-radius:8px;padding:10px 14px;border:1px solid #f3f4f6">
-              <div style="font-size:0.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;margin-bottom:4px">Gateway Reference</div>
-              <div style="font-size:0.82rem;color:#374151">Paystack payment reference code</div>
+            <div class="ps-field">
+              <div class="ps-field-k">Gateway Reference</div>
+              <div class="ps-field-v">Paystack payment reference code</div>
             </div>
-            <div style="background:#f9fafb;border-radius:8px;padding:10px 14px;border:1px solid #f3f4f6">
-              <div style="font-size:0.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;margin-bottom:4px">Payment Status</div>
-              <div style="font-size:0.82rem;color:#374151">Success / Pending / Failed</div>
+            <div class="ps-field">
+              <div class="ps-field-k">Payment Status</div>
+              <div class="ps-field-v">Success / Pending / Failed</div>
             </div>
-            <div style="background:#f9fafb;border-radius:8px;padding:10px 14px;border:1px solid #f3f4f6">
-              <div style="font-size:0.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;margin-bottom:4px">Receipt Number</div>
-              <div style="font-size:0.82rem;color:#374151">Unique receipt identifier (RCA-RCP-XXXX)</div>
+            <div class="ps-field">
+              <div class="ps-field-k">Receipt Number</div>
+              <div class="ps-field-v">Unique receipt identifier (RCA-RCP-XXXX)</div>
             </div>
-            <div style="background:#f9fafb;border-radius:8px;padding:10px 14px;border:1px solid #f3f4f6">
-              <div style="font-size:0.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;margin-bottom:4px">Recorded By</div>
-              <div style="font-size:0.82rem;color:#374151">Staff member who recorded the payment</div>
+            <div class="ps-field">
+              <div class="ps-field-k">Recorded By</div>
+              <div class="ps-field-v">Staff member who recorded the payment</div>
             </div>
-            <div style="background:#f9fafb;border-radius:8px;padding:10px 14px;border:1px solid #f3f4f6">
-              <div style="font-size:0.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;margin-bottom:4px">Parent / Guardian</div>
-              <div style="font-size:0.82rem;color:#374151">Name of person who made payment</div>
+            <div class="ps-field">
+              <div class="ps-field-k">Parent / Guardian</div>
+              <div class="ps-field-v">Name of person who made payment</div>
             </div>
-            <div style="background:#f9fafb;border-radius:8px;padding:10px 14px;border:1px solid #f3f4f6">
-              <div style="font-size:0.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;margin-bottom:4px">Notes</div>
-              <div style="font-size:0.82rem;color:#374151">Optional notes (e.g. part payment)</div>
+            <div class="ps-field">
+              <div class="ps-field-k">Notes</div>
+              <div class="ps-field-v">Optional notes (e.g. part payment)</div>
             </div>
           </div>
         </div>
@@ -467,7 +510,7 @@
       <!-- ── Save Bar ── -->
       <div class="ps-save-bar">
         <div class="ps-save-msg">
-          Changes are saved to this browser's local storage and applied immediately.
+          Saves the payment mode, receipt prefix and results setting. (The bank account has its own Save button in step 1.)
           <span class="ps-saved-badge" id="savedBadge">&#10003; Saved!</span>
         </div>
         <button class="btn btn-primary" id="saveSettingsBtn">&#10003; Save Settings</button>
