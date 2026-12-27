@@ -12,25 +12,50 @@
   <link rel="stylesheet" href="../assets/css/admin/finance.css">
   <link rel="stylesheet" href="../assets/css/admin/rca-look.css">
   <style>
-    .fee-term-card {
-      background: #fff; border: 1px solid #e5e7eb; border-radius: 14px;
-      padding: 20px 24px; margin-bottom: 20px;
+    /* Fee Schedule - maroon & gold look */
+    .fs-note { display:flex; gap:10px; align-items:flex-start; background:#fbf6ef; border:1px solid #efe2cc; border-radius:12px; padding:10px 14px; margin-bottom:16px; font-size:.82rem; color:#5b4636; line-height:1.5; }
+    .fs-note b { color:#4a0a13; }
+    .fs-year { position:relative; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; background:linear-gradient(135deg,#6B0F1A,#3b0710); color:#F4D58A; border-radius:16px; padding:16px 20px; margin-bottom:20px; box-shadow:0 6px 22px rgba(59,7,16,.15); }
+    .fs-year-k { font-size:.7rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; opacity:.85; }
+    .fs-year-v { font-family:Georgia,'Times New Roman',serif; font-size:1.6rem; font-weight:700; color:#fff; line-height:1.2; }
+    .fs-year-s { font-size:.78rem; color:#f3e3c3; }
+    .fs-year .btn { background:#E8B02A; border-color:#E8B02A; color:#3b0710; font-weight:700; border-radius:999px; }
+    .fee-term-card { position:relative; background:#fff; border:1px solid #ece4da; border-radius:18px; box-shadow:0 6px 22px rgba(59,7,16,.07); padding:22px 22px 18px; margin-bottom:20px; }
+    .fee-term-card::before { content:''; position:absolute; left:0; right:0; top:0; height:4px; border-radius:18px 18px 0 0; background:linear-gradient(90deg,#E8B02A,#6B0F1A 50%,#E8B02A); }
+    .fee-term-title { display:flex; align-items:center; gap:10px; font-family:Georgia,'Times New Roman',serif; font-size:1.15rem; font-weight:700; color:#3b0710; margin-bottom:14px; }
+    .fs-n { width:30px; height:30px; border-radius:50%; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; background:radial-gradient(circle at 30% 25%,#8f1d2c,#4a0a13 75%); color:#F4D58A; font-family:Georgia,serif; font-size:1rem; }
+    .fee-save-status { margin-left:auto; font-family:var(--font-heading); font-size:.75rem; font-weight:700; color:#15803d; background:#dcfce7; border-radius:999px; padding:3px 10px; display:none; }
+    .fs-group { border:1px solid #efe2cc; background:#fffdf9; border-radius:14px; padding:14px; margin-bottom:12px; }
+    .fs-group-h { font-size:.74rem; font-weight:700; color:#6B0F1A; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
+    .fs-group-p { font-size:.76rem; color:#8a7a6a; margin:0 0 12px; line-height:1.5; }
+    .fee-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; align-items:end; }
+    .fee-field label { font-size:.72rem; font-weight:700; color:#6b5a4a; text-transform:uppercase; letter-spacing:.03em; display:block; margin-bottom:4px; }
+    .fee-field label span { text-transform:none; letter-spacing:0; }
+    .fee-term-card .form-control { border:1.5px solid #e6dccf; border-radius:10px; min-height:42px; background:#fff; }
+    .fee-term-card .form-control:focus { outline:none; border-color:#E8B02A; box-shadow:0 0 0 3px rgba(232,176,42,.25); }
+    .fee-term-card .form-control[readonly] { background:#fbf6ef; color:#3b0710; font-weight:600; }
+    .fs-totals { display:grid; grid-template-columns:1.3fr repeat(3, minmax(0,1fr)); gap:10px; margin-top:4px; }
+    .fs-tb { background:#fbf6ef; border:1px solid #efe2cc; border-radius:12px; padding:10px 12px; min-width:0; }
+    .fs-tb span { display:block; font-size:.66rem; font-weight:700; color:#6b5a4a; text-transform:uppercase; letter-spacing:.03em; }
+    .fs-tb strong { display:block; margin-top:4px; font-family:var(--font-heading); font-size:1.1rem; color:#3b0710; overflow-wrap:anywhere; }
+    .fs-tb.main { background:linear-gradient(135deg,#6B0F1A,#3b0710); border-color:#3b0710; }
+    .fs-tb.main span { color:#F4D58A; }
+    .fs-tb.main strong { color:#fff; font-size:1.3rem; }
+    .fs-small { font-size:.74rem; color:#8a7a6a; margin:10px 0 0; line-height:1.5; }
+    .fee-save-row { margin-top:14px; display:flex; align-items:center; gap:12px; }
+    .fee-save-row .btn { background:linear-gradient(135deg,#6B0F1A,#4a0a13); border-color:#4a0a13; color:#F4D58A; font-weight:700; border-radius:999px; padding:10px 22px; }
+    @media (max-width: 640px) {
+      .fee-term-card { padding:18px 14px 14px; }
+      .fs-group { padding:12px 10px; }
+      .fee-grid { grid-template-columns:1fr 1fr; gap:10px; }
+      .fs-totals { grid-template-columns:1fr 1fr 1fr; }
+      .fs-tb.main { grid-column:1/-1; }
+      .fs-tb { padding:8px; }
+      .fs-tb strong { font-size:.95rem; }
+      .fee-save-row .btn { flex:1 1 100%; justify-content:center; min-height:46px; }
+      .fs-year .btn { width:100%; }
     }
-    .fee-term-title {
-      font-family: var(--font-heading); font-weight: 700; font-size: 1rem;
-      color: #111827; margin-bottom: 16px; display: flex; align-items: center;
-      justify-content: space-between;
-    }
-    .fee-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
-    }
-    .fee-field label {
-      font-size: 0.78rem; font-weight: 600; color: #374151;
-      display: block; margin-bottom: 4px;
-    }
-    .fee-save-row { margin-top: 16px; display: flex; align-items: center; gap: 12px; }
-    .fee-save-status { font-size: 0.8rem; color: #16a34a; display: none; }
+    @media (max-width: 380px) { .fee-grid { grid-template-columns:1fr; } }
   </style>
   <!-- School app (PWA) -->
   <link rel="manifest" href="/manifest.webmanifest">
@@ -120,19 +145,16 @@
     </header>
 
     <main class="admin-main rca-look" data-hero-tag="📋 Fees" data-hero-title="Fee Schedule" data-hero-text="What each term costs. These amounts decide what every pupil is expected to pay." data-hero-icon="📋">
-      <p style="color:#6b7280;font-size:0.85rem;margin-bottom:20px">
-        These figures determine every student's expected fees on the Record Payment and Finance Reports pages.
-        Only the ICT Administrator can change them — Head Teacher and Accountant can view but not edit.
-      </p>
+      <div class="fs-note"><span>&#128161;</span><div>These amounts decide every pupil's expected fees on <b>Record Payment</b> and <b>Finance Reports</b>. Only the ICT Administrator can change them; the accountant can view them.</div></div>
 
       <!-- School year: shown to all; the ICT Administrator starts the next one each September -->
-      <div id="schoolYearBox" style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,0.07);padding:16px 20px;margin-bottom:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between">
-        <div style="margin:4px 12px 4px 0">
-          <div style="font-size:0.75rem;font-weight:700;color:#6b7280;text-transform:uppercase">Current School Year</div>
-          <div id="schoolYearLabel" style="font-size:1.3rem;font-weight:700;color:var(--color-primary)">…</div>
-          <div style="font-size:0.78rem;color:#6b7280">Scores, payments and report cards are filed under this year.</div>
+      <div id="schoolYearBox" class="fs-year">
+        <div>
+          <div class="fs-year-k">Current School Year</div>
+          <div id="schoolYearLabel" class="fs-year-v">…</div>
+          <div class="fs-year-s">Scores, payments and report cards are filed under this year.</div>
         </div>
-        <button class="btn btn-outline" id="startYearBtn" style="display:none;margin:4px 0">Start new school year</button>
+        <button class="btn" id="startYearBtn" style="display:none">Start new school year</button>
       </div>
 
       <div id="feeScheduleContainer">
@@ -160,6 +182,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const canEdit = roles.includes('ict_admin');
 
   const container = document.getElementById('feeScheduleContainer');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   /* School year box. "Start new school year" (ICT Admin) moves the school
      to the next year and copies these fees over; do it once each September
@@ -203,10 +226,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const data = await window.RCA_API.call('/payments/fee-schedule');
     terms = data.terms || [];
   } catch (e) {
-    container.innerHTML = `<p style="color:#dc2626">Could not load fee schedule: ${e.message}</p>`;
+    container.innerHTML = `<p style="color:#dc2626">Could not load fee schedule: ${esc(e.message)}</p>`;
     return;
   }
 
+  terms = terms.filter(t => /^term[123]$/.test(t.term));
   if (terms.length === 0) {
     container.innerHTML = '<p style="color:#9ca3af">No fee schedule has been set up yet.</p>';
     return;
@@ -217,7 +241,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       <div class="fee-field">
         <label>${label}</label>
         <input type="number" class="form-control fee-total-input" data-term="${term}" data-field="${key}"
-               value="${value ?? 0}" ${canEdit ? '' : 'readonly style="background:#f9fafb"'}>
+               value="${esc(Number(value ?? 0) || 0)}" ${canEdit ? '' : 'readonly'}>
       </div>`;
   }
 
@@ -241,44 +265,58 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!el) return;
     const { standard, newIntakePreNursery, newIntakeNursery, newIntakePrimary } = computeTotals(term);
     el.innerHTML = `
-      <div>Standard total: <strong>${fmt(standard)}</strong></div>
-      <div style="margin-top:4px">New Intake totals — Pre-Nursery/Creche: <strong>${fmt(newIntakePreNursery)}</strong>
-        &nbsp;·&nbsp; Nursery: <strong>${fmt(newIntakeNursery)}</strong>
-        &nbsp;·&nbsp; Primary: <strong>${fmt(newIntakePrimary)}</strong></div>
+      <div class="fs-tb main"><span>Every pupil pays (total)</span><strong>${fmt(standard)}</strong></div>
+      <div class="fs-tb"><span>New Intake · Pre-Nursery</span><strong>${fmt(newIntakePreNursery)}</strong></div>
+      <div class="fs-tb"><span>New Intake · Nursery</span><strong>${fmt(newIntakeNursery)}</strong></div>
+      <div class="fs-tb"><span>New Intake · Primary</span><strong>${fmt(newIntakePrimary)}</strong></div>
     `;
   }
 
   container.innerHTML = terms.map(t => `
     <div class="fee-term-card">
       <div class="fee-term-title">
-        <span>${TERM_LABELS[t.term] || t.term}</span>
+        <span class="fs-n">${t.term.slice(-1)}</span>
+        <span>${TERM_LABELS[t.term]}</span>
         <span class="fee-save-status" id="status-${t.term}">&#10003; Saved</span>
       </div>
-      <div class="fee-grid">
-        ${fieldHtml(t.term, 'school_fees', 'School Fees (standard)', t.school_fees)}
-        ${fieldHtml(t.term, 'new_intake_fee', 'New Intake — Pre-Nursery/Creche', t.new_intake_fee ?? t.school_fees)}
-        ${fieldHtml(t.term, 'new_intake_fee_nursery', 'New Intake — Nursery', t.new_intake_fee_nursery ?? t.school_fees)}
-        ${fieldHtml(t.term, 'new_intake_fee_primary', 'New Intake — Primary (Basic 1-6)', t.new_intake_fee_primary ?? t.school_fees)}
-        ${fieldHtml(t.term, 'utility_bill', 'Utility Bill', t.utility_bill)}
-        ${fieldHtml(t.term, 'lesson_fee', 'Lesson Fee', t.lesson_fee)}
-        ${fieldHtml(t.term, 'levy_amount', 'Levy Amount', t.levy_amount)}
-        <div class="fee-field">
-          <label>Levy Label <span style="font-weight:400;color:#9ca3af">(e.g. Sports Levy — leave blank if no levy this term)</span></label>
-          <input type="text" class="form-control" data-term="${t.term}" data-field="levy_label"
-                 value="${t.levy_label || ''}" ${canEdit ? '' : 'readonly style="background:#f9fafb"'}>
+      <div class="fs-group">
+        <div class="fs-group-h">Every pupil pays</div>
+        <p class="fs-group-p">These add up to the normal fee for the term. The ICT / Portal Fee is needed (with the rest) before a parent can see results online.</p>
+        <div class="fee-grid">
+          ${fieldHtml(t.term, 'school_fees', 'School Fees', t.school_fees)}
+          ${fieldHtml(t.term, 'utility_bill', 'Utility Bill', t.utility_bill)}
+          ${fieldHtml(t.term, 'lesson_fee', 'Lesson Fee', t.lesson_fee)}
+          ${fieldHtml(t.term, 'ict_fee', 'ICT / Portal Fee', t.ict_fee)}
+          ${fieldHtml(t.term, 'levy_amount', 'Levy Amount', t.levy_amount)}
+          <div class="fee-field">
+            <label>Levy Name <span style="font-weight:400;color:#8a7a6a">(blank if none)</span></label>
+            <input type="text" class="form-control" data-term="${t.term}" data-field="levy_label" placeholder="e.g. Sports Levy"
+                   value="${esc(t.levy_label || '')}" ${canEdit ? '' : 'readonly'}>
+          </div>
         </div>
-        ${fieldHtml(t.term, 'ict_fee', 'ICT / Portal Fee', t.ict_fee)}
       </div>
-      <p style="font-size:0.75rem;color:#9ca3af;margin-top:6px">The ICT / Portal Fee covers website and results-portal maintenance, and applies to every pupil — it's required (along with the rest of the fees below) before a parent can view results online.</p>
-      <p style="font-size:0.75rem;color:#9ca3af;margin-top:4px">Each New Intake amount is a flat, bundled total (covers registration, uniform, equipment, etc. per the prospectus) — it replaces School Fees/Utility Bill/Lesson Fee/Levy entirely rather than adding to them. It only applies to a pupil an administrator has explicitly assigned that fee structure to (Finance Reports → Fee Structure &amp; Discounts) — it's never charged automatically just because someone was recently admitted. Sibling discounts, deductions, waivers, and any other adjustment are also assigned per pupil there, never automatically.</p>
-      <div id="total-${t.term}" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--color-border);font-size:0.85rem;color:var(--color-text-muted)"></div>
+      <div class="fs-group">
+        <div class="fs-group-h">New Intake (one flat amount)</div>
+        <p class="fs-group-p">Replaces School Fees, Utility Bill, Lesson Fee and Levy for new pupils. Only charged to a pupil an administrator has set to New Intake (Finance Reports → Fee Structure &amp; Discounts) — never automatically. Discounts and waivers are also set per pupil there.</p>
+        <div class="fee-grid">
+          ${fieldHtml(t.term, 'new_intake_fee', 'Pre-Nursery / Creche', t.new_intake_fee ?? t.school_fees)}
+          ${fieldHtml(t.term, 'new_intake_fee_nursery', 'Nursery', t.new_intake_fee_nursery ?? t.school_fees)}
+          ${fieldHtml(t.term, 'new_intake_fee_primary', 'Primary (Basic 1-6)', t.new_intake_fee_primary ?? t.school_fees)}
+        </div>
+      </div>
+      <div class="fs-totals" id="total-${t.term}"></div>
+      <p class="fs-small">New Intake totals include the ICT / Portal Fee.</p>
       ${canEdit ? `
         <div class="fee-save-row">
-          <button class="btn btn-primary btn-sm" onclick="saveFeeTerm('${t.term}')">Save ${TERM_LABELS[t.term] || t.term}</button>
+          <button class="btn btn-primary" data-save-term="${t.term}">Save ${TERM_LABELS[t.term]}</button>
         </div>
       ` : ''}
     </div>
   `).join('');
+  container.addEventListener('click', e => {
+    const b = e.target.closest('[data-save-term]');
+    if (b) window.saveFeeTerm(b.getAttribute('data-save-term'));
+  });
 
   terms.forEach(t => {
     renderTotals(t.term);
@@ -288,7 +326,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   window.saveFeeTerm = async function(term) {
-    const inputs = document.querySelectorAll(`[data-term="${term}"]`);
+    const inputs = document.querySelectorAll(`input[data-term="${term}"][data-field]`);
     const body = {};
     inputs.forEach(input => {
       const field = input.dataset.field;
