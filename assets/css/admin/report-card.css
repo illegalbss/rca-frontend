@@ -724,3 +724,31 @@ body.rc-parent-view .picker-toolbar .print-btn { flex: 0 0 auto; }
 .rc-medal.m3 { background: radial-gradient(circle at 30% 25%, #f6d1b0, #c27c4a 70%); }
 .rc-totals-boxes, .rc-totals-boxes * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 @media print { .rc-totals-line.rc-totals-boxes { grid-template-columns: repeat(5, 1fr); } }
+
+/* --- Paper: bold, thick and easy to read ---
+   Heavier letters, darker table lines and a thicker outer frame, so the
+   printed report card looks strong even on a weak printer. The maroon
+   Average box prints in the light fill (all writing prints black). */
+@media print {
+  .report-card { font-weight: 600; }
+  .rc-school-name { font-weight: 900 !important; letter-spacing: .03em; }
+  .rc-school-meta { font-weight: 700 !important; }
+  .rc-title { font-weight: 900 !important; }
+  .rc-section-title { font-weight: 900 !important; }
+  .rc-info-label, .rc-attendance-label, .rc-remarks-label, .rc-signature-label, .rc-legend-title { font-weight: 800 !important; }
+  .rc-info-value, .rc-attendance-value { font-weight: 800 !important; }
+  .rc-table { border: 1.6px solid #3b0710 !important; }
+  .rc-table th { font-weight: 900 !important; border: 1.2px solid #3b0710 !important; }
+  .rc-table td { font-weight: 700 !important; border: 1px solid #5a2a31 !important; }
+  .rc-table td.rc-subject-cell, .rc-table td:first-child { font-weight: 800 !important; }
+  .rc-table td.rc-remark-cell { font-weight: 800 !important; }
+  .rc-info-grid, .rc-attendance-grid, .rc-remark-box { border-color: #3b0710 !important; border-width: 1.4px !important; }
+  .rc-remark-text, .rc-grade-legend { font-weight: 700 !important; }
+  .rc-tb { border: 1.4px solid #3b0710 !important; }
+  .rc-tb > span { font-weight: 800 !important; }
+  .rc-tb > strong { font-weight: 900 !important; }
+  .rc-tb-main { background: var(--rc-maroon-soft) !important; }
+  .rc-tb-bar { background: #e2cdd1 !important; }
+  .rc-tb-bar b { background: #6B0F1A !important; }
+  .rc-medal { font-weight: 900 !important; }
+}
