@@ -185,7 +185,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const hEsc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Parents: only their own children's receipts (the server enforces this),
   // free to view, save and print — no staff menu, a way back to the portal.
-  const parentMode = !!cu && (cu.roles || [cu.primary_role || cu.role]).every(r => r === 'parent');
+  // (also staff such as the Head Teacher who have their own child in the school)
+  const parentMode = !!cu && !canManagePayments;
   if (parentMode) {
     document.body.classList.add('rc-parent-view');
     const st = document.createElement('style');

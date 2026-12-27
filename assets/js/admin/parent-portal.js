@@ -1014,7 +1014,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (sel) { sel.value = CURRENT_TERM; sel.scrollIntoView({ behavior: 'smooth', block: 'center' }); sel.focus(); }
   };
 
+  window._ppMyChildren = () => myChildren.slice();
   document.getElementById('makePaymentBtn')?.addEventListener('click', () => {
+    if (window._ppShowPayModal) { window._ppShowPayModal(selectedChild); return; }
     alert('Fees are currently paid at the school office or by bank transfer — the accountant will record your payment and it will appear here.\n\nFor payment details, please contact the school office.');
   });
 

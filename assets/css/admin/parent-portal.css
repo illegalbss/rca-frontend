@@ -1861,3 +1861,26 @@ strong.tone-good { color: #059669; } strong.tone-ok { color: #d97706; } strong.t
 /* Recent payments: free receipt for every payment */
 .pp-receipt-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 6px 12px; border-radius: 999px; background: #fbf6ef; border: 1px solid #ead9b8; color: #6B0F1A; font-size: 0.76rem; font-weight: 700; text-decoration: none; }
 .pp-receipt-btn:hover { background: #f5e9d6; }
+
+/* ---- Child's name reminder + Make a Payment window ---- */
+.pp-name-remind { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: #fff7e6; border: 1px solid #f5d48a; color: #6b4a00; font-size: .84rem; line-height: 1.5; }
+.pp-pay-ov { position: fixed; inset: 0; z-index: 9600; background: rgba(20,8,10,.55); display: flex; align-items: center; justify-content: center; padding: 14px; }
+.pp-pay-box { background: #fff; border-radius: 18px; width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; box-shadow: 0 24px 60px rgba(0,0,0,.3); position: relative; }
+.pp-pay-box::before { content: ""; display: block; height: 5px; background: linear-gradient(90deg, #E8B02A, #6B0F1A, #E8B02A); border-radius: 18px 18px 0 0; }
+.pp-pay-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 6px; }
+.pp-pay-head h3 { margin: 0; font-family: var(--font-heading, Poppins, sans-serif); color: #3b0710; font-size: 1.1rem; }
+.pp-pay-x { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #ece4da; background: #fff; cursor: pointer; font-size: 1rem; color: #6b5a4c; }
+.pp-pay-step { display: flex; gap: 12px; padding: 12px 18px; border-top: 1px solid #f3ece3; }
+.pp-pay-step > div { flex: 1; min-width: 0; }
+.pp-pay-step b { display: block; color: #1f1410; margin: 4px 0 6px; }
+.pp-pay-step p { margin: 0 0 8px; font-size: .84rem; color: #6b5a4c; line-height: 1.5; }
+.pp-pay-n { width: 28px; height: 28px; flex: none; border-radius: 50%; background: #6B0F1A; color: #F4D58A; font: 700 .85rem/28px Georgia, serif; text-align: center; }
+.pp-pay-warn { background: #fffaf0; }
+.pp-pay-warn .pp-pay-n { background: #E8B02A; color: #3b0710; }
+.pp-pay-kid { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; margin-bottom: 6px; background: #fff; border: 1px dashed #e2c178; border-radius: 10px; }
+.pp-pay-kid span { font: 700 .86rem/1.3 Georgia, 'Times New Roman', serif; letter-spacing: .03em; color: #3b0710; overflow-wrap: anywhere; }
+.pp-pay-small { font-size: .76rem !important; }
+.pp-pay-none { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; }
+.pp-pay-ev { width: 100%; }
+@media (max-width: 480px) { .pp-pay-ov { align-items: flex-end; padding: 0; } .pp-pay-box { border-radius: 18px 18px 0 0; max-height: 94vh; } }
+.pp-pay-kid .pp-bank-copy { white-space: nowrap; flex: none; }

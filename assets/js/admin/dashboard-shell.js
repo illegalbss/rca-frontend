@@ -170,12 +170,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // School money (fees, payments, receipts, finance reports, payment
   // settings) is for the ICT Admin and the accountant only — the Head
-  // Teacher and teachers are sent to the dashboard. Parents keep their own
-  // receipts. The server refuses these requests as well.
+  // Teacher and teachers are sent to the dashboard. Parents, and staff with
+  // their own child in the school, keep their own children's receipts. The server refuses these requests as well.
   const MONEY_PAGE = /\/(fees|payments|finance-reports|payment-settings|receipts|payment-evidence|expenses|bank-payments|daily-account|session-account)\.html$/;
   if (MONEY_PAGE.test(window.location.pathname)
       && !userRoles.some(r => r === 'ict_admin' || r === 'accountant')
-      && !(/\/receipts\.html$/.test(window.location.pathname) && userRoles.includes('parent'))) {
+      && !(/\/receipts\.html$/.test(window.location.pathname) && (userRoles.includes('parent') || (currentUser.linked_children || []).length > 0))) {
     window.location.replace(userRoles.includes('parent') && userRoles.length === 1 ? 'parent-portal.html' : 'dashboard.html');
     return;
   }
