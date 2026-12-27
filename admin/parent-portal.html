@@ -278,25 +278,47 @@
             <button type="button" class="pp-card-link" id="evShowForm">Hide</button>
           </div>
           <div class="pp-card-body">
-            <p class="pp-evidence-intro">Paid by bank transfer, POS or at the bank? Fill this in and add a photo or screenshot of the payment. The school will check it and record your payment. <b>Choose the child the payment is for</b>, and remember to write the child's name in your transfer description.</p>
+            <p class="pp-evidence-intro">Paid by bank transfer, POS or at the bank? Send the proof here in three quick steps. The school will check it and record your payment — your receipt then appears under Recent Payments.</p>
             <form id="evForm" class="pp-evidence-form" novalidate>
-              <div class="pp-ev-grid">
-                <label>Child<select id="evChild" class="form-control"></select></label>
-                <label>Term<select id="evTerm" class="form-control">
-                  <option value="term1">First Term</option><option value="term2">Second Term</option><option value="term3">Third Term</option>
-                </select></label>
-                <label>Amount paid (₦)<input id="evAmount" type="number" inputmode="numeric" min="1" class="form-control" placeholder="e.g. 35500"></label>
-                <label>Date paid<input id="evDate" type="date" class="form-control"></label>
-                <label>How you paid<select id="evMethod" class="form-control">
-                  <option>Bank transfer</option><option>Bank deposit / teller</option><option>POS</option><option>Other</option>
-                </select></label>
-                <label>Reference / teller number <small>(optional)</small><input id="evRef" class="form-control" maxlength="80"></label>
+              <div class="pp-ev-step">
+                <span class="pp-pay-n">1</span>
+                <div class="pp-ev-step-body">
+                  <b class="pp-ev-step-title">Who is the payment for?</b>
+                  <div class="pp-ev-grid pp-ev-grid-2">
+                    <label>Child<select id="evChild" class="form-control"></select></label>
+                    <label>Term<select id="evTerm" class="form-control">
+                      <option value="term1">First Term</option><option value="term2">Second Term</option><option value="term3">Third Term</option>
+                    </select></label>
+                  </div>
+                  <div class="pp-name-remind">✍️ Did you write the <b>child's name and class</b> in the transfer description? It helps the school match your payment quickly.</div>
+                </div>
               </div>
-              <label class="pp-ev-file">Photo or screenshot of the payment
-                <input id="evFile" type="file" accept="image/*,application/pdf" class="form-control">
-              </label>
-              <img id="evPreview" alt="" style="display:none">
-              <label>Note to the school <small>(optional)</small><textarea id="evNote" class="form-control" rows="2" maxlength="500"></textarea></label>
+              <div class="pp-ev-step">
+                <span class="pp-pay-n">2</span>
+                <div class="pp-ev-step-body">
+                  <b class="pp-ev-step-title">What did you pay?</b>
+                  <div class="pp-ev-grid">
+                    <label>Amount paid (₦)<input id="evAmount" type="number" inputmode="numeric" min="1" class="form-control" placeholder="e.g. 35500"></label>
+                    <label>Date paid<input id="evDate" type="date" class="form-control"></label>
+                    <label>How you paid<select id="evMethod" class="form-control">
+                      <option>Bank transfer</option><option>Bank deposit / teller</option><option>POS</option><option>Other</option>
+                    </select></label>
+                    <label>Reference / teller number <small>(optional)</small><input id="evRef" class="form-control" maxlength="80"></label>
+                  </div>
+                </div>
+              </div>
+              <div class="pp-ev-step">
+                <span class="pp-pay-n">3</span>
+                <div class="pp-ev-step-body">
+                  <b class="pp-ev-step-title">Add the proof</b>
+                  <label class="pp-ev-file">
+                    <span class="pp-ev-drop"><span class="pp-ev-drop-ico" aria-hidden="true">📷</span><span><b>Photo or screenshot of the payment</b><small>Tap to choose a picture or PDF</small></span></span>
+                    <input id="evFile" type="file" accept="image/*,application/pdf" class="form-control">
+                  </label>
+                  <img id="evPreview" alt="" style="display:none">
+                  <label>Note to the school <small>(optional)</small><textarea id="evNote" class="form-control" rows="2" maxlength="500"></textarea></label>
+                </div>
+              </div>
               <div class="pp-ev-actions">
                 <button type="submit" class="btn btn-primary" id="evSend">📤 Send to the school</button>
               </div>

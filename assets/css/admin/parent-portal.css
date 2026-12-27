@@ -1884,3 +1884,27 @@ strong.tone-good { color: #059669; } strong.tone-ok { color: #d97706; } strong.t
 .pp-pay-ev { width: 100%; }
 @media (max-width: 480px) { .pp-pay-ov { align-items: flex-end; padding: 0; } .pp-pay-box { border-radius: 18px 18px 0 0; max-height: 94vh; } }
 .pp-pay-kid .pp-bank-copy { white-space: nowrap; flex: none; }
+
+/* ---- Send Payment Evidence: three numbered steps (same look as Make a Payment) ---- */
+.pp-evidence-card { border-left: 0 !important; border-radius: 18px; overflow: hidden; position: relative; }
+.pp-evidence-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #E8B02A, #6B0F1A, #E8B02A); }
+.pp-evidence-card .pp-card-title { font-family: var(--font-heading, Poppins, sans-serif); color: #3b0710; }
+.pp-ev-step { display: flex; gap: 12px; padding: 14px 0; border-top: 1px solid #f3ece3; }
+.pp-ev-step:first-child { border-top: 0; padding-top: 4px; }
+.pp-ev-step:nth-child(1) .pp-pay-n { background: #6B0F1A; }
+.pp-ev-step-body { flex: 1; min-width: 0; }
+.pp-ev-step-title { display: block; color: #1f1410; font-size: .92rem; margin: 3px 0 10px; }
+.pp-ev-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.pp-ev-grid:not(.pp-ev-grid-2) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pp-evidence-form .form-control { border-radius: 12px; border: 1px solid #e7dccf; background: #fffdfa; min-height: 44px; }
+.pp-evidence-form .form-control:focus { border-color: #6B0F1A; box-shadow: 0 0 0 4px rgba(232,176,42,.25); outline: none; }
+.pp-ev-step .pp-name-remind { margin: 2px 0 0; }
+.pp-ev-file { position: relative; }
+.pp-ev-drop { display: flex; align-items: center; gap: 12px; padding: 14px; border: 2px dashed #e2c178; border-radius: 14px; background: #fffaf0; cursor: pointer; }
+.pp-ev-drop-ico { width: 44px; height: 44px; flex: none; border-radius: 50%; background: #6B0F1A; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+.pp-ev-drop b { display: block; color: #3b0710; font-size: .86rem; }
+.pp-ev-drop small { display: block; color: #8a7a6c; font-size: .76rem; font-weight: 500; margin-top: 2px; }
+.pp-ev-file input[type=file] { margin-top: 8px; background: #fff; }
+#evPreview { max-width: 100%; max-height: 220px; border-radius: 12px; border: 1px solid #ece4da; margin: 0 0 10px; }
+.pp-ev-actions .btn { width: 100%; min-height: 48px; font-size: .95rem; }
+@media (max-width: 420px) { .pp-ev-grid-2, .pp-ev-grid:not(.pp-ev-grid-2) { grid-template-columns: 1fr !important; } }
