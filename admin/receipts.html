@@ -339,6 +339,9 @@ document.addEventListener('DOMContentLoaded', () => {
       : '';
 
     const method       = String(payment.payment_method || '').trim() || 'Not stated';
+    // Amount in words, e.g. "Twenty Thousand Naira Only" (kobo added when there is any).
+    const sumWords     = numberToWords(naira).replace(/ Only$/, '') + ' Naira' +
+      (Number(kobo) > 0 ? ' and ' + numberToWords(Number(kobo)).replace(/ Only$/, '') + ' Kobo' : '') + ' Only';
 
     const card = document.getElementById('receiptCard');
     card.style.cssText = 'padding:0;background:transparent;border:none;box-shadow:none;border-radius:0';
@@ -368,7 +371,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="receipt-details">
             <div><span>School</span><strong>Royal Crystal Academy</strong></div>
             <div><span>Receipt No.</span><strong>${esc(payment.reference) || '—'}</strong></div>
-            <div><span>Pupil</span><strong>${esc(payment.full_name)}</strong><small>${esc(payment.admission_no)}</small></div>
+            <div><span>Pupil</span><strong class="receipt-pupil-name">${esc(payment.full_name)}</strong><small>${esc(payment.admission_no)}</small></div>
             <div><span>Class</span><strong>${esc(payment.class_name)}</strong></div>
             <div><span>Term</span><strong>${esc(termLabel)}${payment.session ? ' · ' + esc(payment.session) : ''}</strong></div>
             <div><span>Amount</span><strong>${esc(fmt(payment.amount))}</strong><small>${esc(feeName)} · ${esc(method)}</small></div>
@@ -385,22 +388,20 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <div class="receipt-physical-field">
             <span class="receipt-physical-label">The sum of:</span>
-            <span class="receipt-physical-value">${esc(numberToWords(payment.amount))}</span>
-            <span class="receipt-physical-suffix">Naira</span>
+            <span class="receipt-physical-value">${esc(sumWords)}</span>
           </div>
           <div class="receipt-physical-field">
             <span class="receipt-physical-label">Being payment for:</span>
             <span class="receipt-physical-value">${esc(beingFor)}</span>
-            <span class="receipt-physical-suffix">Kobo</span>
           </div>
           <div class="receipt-physical-field">
             <span class="receipt-physical-label">Mode of payment:</span>
             <span class="receipt-physical-value">${esc(method)}</span>
           </div>
-          <div class="receipt-physical-field">
+          ${payment.recorded_by_name ? `<div class="receipt-physical-field">
             <span class="receipt-physical-label">Received by:</span>
-            <span class="receipt-physical-value">${esc(payment.recorded_by_name || '')}</span>
-          </div>
+            <span class="receipt-physical-value">${esc(payment.recorded_by_name)}</span>
+          </div>` : ''}
 
           <div class="receipt-physical-amount-box">
             <span class="receipt-physical-amount-caption">Amount in figure</span>

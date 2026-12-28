@@ -328,6 +328,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <span class="pp-stat-note" id="dashBalanceNote"></span>
         <span class="pp-stat-note pp-arrears-note" id="dashArrearsNote" hidden></span>
         <div class="pp-stat-links">
+          <button class="pp-stat-link pp-paynow" onclick="window._ppShowPayModal ? window._ppShowPayModal() : showPage('payments', document.querySelector('[data-page=payments]'))">&#128179; Pay now</button>
           <button class="pp-stat-link" onclick="showPage('payments', document.querySelector('[data-page=payments]'))">Payments</button>
           <button class="pp-stat-link" onclick="window._ppPrintStatement(this)">&#128424; Statement</button>
         </div>

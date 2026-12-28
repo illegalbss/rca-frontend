@@ -874,3 +874,6 @@
   .pe-seg-btn { flex: 1 1 auto; justify-content: center; padding: 8px 10px; }
 }
 @media (max-width: 560px) { .pe-thumb { width: 100% !important; height: 190px !important; } .pe-actions .btn { flex: 1 1 calc(50% - 6px); justify-content: center; text-align: center; } }
+
+/* Pupil name on the receipt in capitals */
+.receipt-pupil-name { text-transform: uppercase; letter-spacing: .04em; }

@@ -2001,3 +2001,27 @@ strong.tone-good { color: #059669; } strong.tone-ok { color: #d97706; } strong.t
   .ppr-term { flex: 1 1 0; min-width: 0; gap: 4px; padding: 8px 2px; font-size: .7rem; white-space: nowrap; }
   .ppr-term .ppr-n { width: 20px; height: 20px; font-size: .7rem; }
 }
+
+/* ==== Dashboard — maroon & gold step design (Dec 2026) ==== */
+#page-dashboard .pp-stat { background: #fbf6ef !important; border: 1px solid #efe2cc !important; }
+#page-dashboard .pp-stat::before, #page-dashboard .pp-stat::after { display: none !important; }
+#page-dashboard .pp-stat-icon { background: #fff !important; border: 1px solid #efe2cc; }
+#page-dashboard .pp-stat .pp-stat-value { color: #3b0710 !important; }
+#page-dashboard .pp-stat .pp-stat-label { font-size: .7rem !important; font-weight: 700 !important; color: #6b5a4a !important; text-transform: uppercase; letter-spacing: .03em; }
+#page-dashboard .pp-stat .pp-stat-link { color: #6B0F1A !important; font-weight: 700; }
+#page-dashboard .pp-stat[data-tone="rose"] { background: linear-gradient(135deg, #6B0F1A, #3b0710) !important; border-color: #3b0710 !important; }
+#page-dashboard .pp-stat[data-tone="rose"] .pp-stat-icon { background: rgba(255, 255, 255, .12) !important; border-color: rgba(244, 213, 138, .4); }
+#page-dashboard .pp-stat[data-tone="rose"] .pp-stat-value { color: #fff !important; }
+#page-dashboard .pp-stat[data-tone="rose"] .pp-stat-label, #page-dashboard .pp-stat[data-tone="rose"] .pp-stat-note { color: #F4D58A !important; }
+#page-dashboard .pp-stat[data-tone="rose"] .pp-stat-link { color: #fff !important; }
+#page-dashboard .pp-stat .pp-stat-link.pp-paynow { background: #E8B02A; color: #3b0710 !important; border-radius: 999px; padding: 5px 12px; text-decoration: none; }
+#page-dashboard .pp-stat .pp-stat-link.pp-paynow:hover { background: #F4D58A; }
+#page-dashboard .pp-card { position: relative; border: 1px solid #ece4da !important; border-radius: 18px !important; overflow: hidden; }
+#page-dashboard .pp-card:not(.pp-bank-card)::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; z-index: 1; background: linear-gradient(90deg, #E8B02A, #6B0F1A 50%, #E8B02A); }
+#page-dashboard .pp-card-title, #page-dashboard .pp-section-title { font-family: Georgia, 'Times New Roman', serif; color: #3b0710 !important; }
+#page-dashboard .pp-kid-name { font-family: Georgia, 'Times New Roman', serif; text-transform: uppercase; letter-spacing: .05em; color: #3b0710; }
+#page-dashboard .pp-quick-link { background: #fbf6ef !important; border: 1px solid #efe2cc !important; color: #3b0710 !important; }
+#page-dashboard .pp-quick-link:hover { border-color: #E8B02A !important; }
+#page-dashboard .pp-quick-link .pp-ql-icon { background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%) !important; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #ead9b8; }
+#page-dashboard .pp-quick-link[data-tone="blue"] { background: linear-gradient(135deg, #6B0F1A, #4a0a13) !important; border-color: #4a0a13 !important; color: #F4D58A !important; }
+#page-dashboard .pp-quick-link[data-tone="blue"] .pp-ql-icon { background: #fff !important; }

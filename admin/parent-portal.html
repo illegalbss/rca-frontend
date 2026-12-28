@@ -205,7 +205,7 @@
             <div class="pp-card-header"><span class="pp-card-title">Quick Links</span></div>
             <div class="pp-card-body">
               <div class="pp-quick-links">
-                <button class="pp-quick-link" data-tone="blue" onclick="showPage('payments', document.querySelector('[data-page=payments]'))"><span class="pp-ql-icon">&#128179;</span>Make a Payment</button>
+                <button class="pp-quick-link" data-tone="blue" onclick="window._ppShowPayModal ? window._ppShowPayModal() : showPage('payments', document.querySelector('[data-page=payments]'))"><span class="pp-ql-icon">&#128179;</span>Make a Payment</button>
                 <button class="pp-quick-link" data-tone="green" onclick="window._ppOpenEvidence && window._ppOpenEvidence()"><span class="pp-ql-icon">&#128228;</span>Send Payment Evidence</button>
                 <button class="pp-quick-link" data-tone="purple" onclick="showPage('results', document.querySelector('[data-page=results]'))"><span class="pp-ql-icon">&#128220;</span>View Results</button>
                 <button class="pp-quick-link" data-tone="green" onclick="showPage('payments', document.querySelector('[data-page=payments]'))"><span class="pp-ql-icon">&#129534;</span>Download Receipts</button>
