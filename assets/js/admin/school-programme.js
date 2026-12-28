@@ -59,7 +59,7 @@
   const DAYS_OF_WEEK = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'];
 
   const ACTIVITY_TYPES = {
-    normal:  { label: 'Teaching & Learning', color: '#1a3a5c' },
+    normal:  { label: 'Teaching & Learning', color: '#6B0F1A' },
     exam:    { label: 'Exam / Test',          color: '#1d4ed8' },
     holiday: { label: 'Holiday / Break',      color: '#dc2626' },
     sports:  { label: 'Sports',               color: '#059669' },
@@ -155,8 +155,8 @@
 
     const sessionTabs = sessions.map(s => `
       <button onclick="window._spSetSession('${s}')"
-        style="padding:6px 16px;border-radius:20px;border:1px solid ${_fSession===s?'#1a3a5c':'#d1d5db'};
-               background:${_fSession===s?'#1a3a5c':'#fff'};color:${_fSession===s?'#fff':'#374151'};
+        style="padding:6px 16px;border-radius:20px;border:1px solid ${_fSession===s?'#6B0F1A':'#d1d5db'};
+               background:${_fSession===s?'#6B0F1A':'#fff'};color:${_fSession===s?'#fff':'#374151'};
                font-size:0.8rem;font-weight:600;cursor:pointer;white-space:nowrap">
         ${s}
       </button>`).join('');
@@ -181,7 +181,7 @@
           <h3 style="color:#374151;margin-bottom:8px;font-size:1.05rem">No Programme for ${TERM_LABELS[_fTerm]} ${_fSession}</h3>
           ${prepared ? `
             <p style="font-size:0.85rem;margin-bottom:14px">A ${TERM_LABELS[_fTerm]} programme has been prepared (${prepared.weeks.length} weeks, following the state calendar and the First Term pattern).</p>
-            <button id="spAddPrepared" style="padding:10px 20px;background:#1a3a5c;color:#fff;border:none;border-radius:8px;font-size:0.88rem;cursor:pointer;font-weight:600">➕ Add the prepared ${TERM_LABELS[_fTerm]} programme</button>
+            <button id="spAddPrepared" style="padding:10px 20px;background:#6B0F1A;color:#F4D58A;border:none;border-radius:8px;font-size:0.88rem;cursor:pointer;font-weight:600">➕ Add the prepared ${TERM_LABELS[_fTerm]} programme</button>
             <p style="font-size:0.78rem;margin-top:10px">You can edit any line afterwards, or click "+ New Programme" to start from blank instead.</p>`
           : `<p style="font-size:0.85rem">${canManage ? 'Click "+ New Programme" to create it.' : 'The programme has not been created yet.'}</p>`}
         </div>`;
@@ -197,12 +197,12 @@
                 <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#6b7280;margin-bottom:4px;letter-spacing:0.5px">
                   ${TERM_LABELS[p.term]} • ${p.session}
                 </div>
-                <h3 style="font-size:1rem;font-weight:700;color:#1a3a5c;margin-bottom:4px">School Programme of Events</h3>
+                <h3 style="font-size:1rem;font-weight:700;color:#6B0F1A;margin-bottom:4px">School Programme of Events</h3>
                 <p style="font-size:0.8rem;color:#6b7280">${weeks.length} week${weeks.length!==1?'s':''} • ${totalRows} day entries</p>
                 <p style="font-size:0.75rem;color:#9ca3af;margin-top:4px">Created ${created} by ${p.created_by || 'Administration'}</p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start">
-                <button onclick="window._spView('${p.id}')" style="padding:7px 14px;background:#1a3a5c;color:#fff;border:none;border-radius:8px;font-size:0.8rem;cursor:pointer;font-weight:600">📋 View Programme</button>
+                <button onclick="window._spView('${p.id}')" style="padding:7px 14px;background:#6B0F1A;color:#F4D58A;border:none;border-radius:8px;font-size:0.8rem;cursor:pointer;font-weight:600">📋 View Programme</button>
                 ${canManage ? `
                   <button onclick="window._spEdit('${p.id}')" style="padding:7px 14px;background:#fff;border:1px solid #d1d5db;color:#374151;border-radius:8px;font-size:0.8rem;cursor:pointer;font-weight:600">✏️ Edit</button>
                   <button onclick="window._spDelete('${p.id}')" style="padding:7px 14px;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:8px;font-size:0.8rem;cursor:pointer;font-weight:600">🗑 Delete</button>
@@ -471,14 +471,14 @@
       <style>
         .sp-card-view { display:none; }
         .sp-week { background:#fff; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; margin-bottom:12px; }
-        .sp-week-head { background:#1a3a5c; color:#fff; padding:8px 12px; font-weight:700; font-size:0.9rem; display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; }
+        .sp-week-head { background:#6B0F1A; color:#F4D58A; padding:8px 12px; font-weight:700; font-size:0.9rem; display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; }
         .sp-week-head small { font-weight:400; font-size:0.75rem; color:#dbe4f0; }
         .sp-day { padding:8px 12px; border-top:1px solid #f1f5f9; }
         .sp-day-top { display:flex; justify-content:space-between; font-size:0.72rem; color:#6b7280; font-weight:700; text-transform:uppercase; letter-spacing:.03em; }
         .sp-day-act { font-size:0.9rem; margin-top:2px; line-height:1.35; }
         .sp-day-time { font-size:0.75rem; color:#6b7280; margin-top:2px; }
         .sp-card-title { text-align:center; margin-bottom:12px; }
-        .sp-card-title h2 { font-size:1.05rem; font-weight:800; color:#1a3a5c; text-transform:uppercase; margin:0 0 2px; }
+        .sp-card-title h2 { font-size:1.05rem; font-weight:800; color:#6B0F1A; text-transform:uppercase; margin:0 0 2px; }
         .sp-card-title div { font-size:0.78rem; font-weight:700; color:#374151; text-transform:uppercase; }
         @media (max-width: 700px) {
           .sp-table-view { display:none; }
@@ -488,7 +488,7 @@
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap">
         <button onclick="window._spBackToList()" style="padding:7px 14px;background:#fff;border:1px solid #d1d5db;border-radius:8px;font-size:0.82rem;cursor:pointer;font-weight:600">← Back to List</button>
         ${canManage ? `<button onclick="window._spEdit('${prog.id}')" style="padding:7px 14px;background:#fff;border:1px solid #d1d5db;border-radius:8px;font-size:0.82rem;cursor:pointer;font-weight:600">✏️ Edit</button>` : ''}
-        <button onclick="window._spPrint('${prog.id}')" style="padding:7px 14px;background:#1a3a5c;color:#fff;border:none;border-radius:8px;font-size:0.82rem;cursor:pointer;font-weight:600">🖨️ Print Programme</button>
+        <button onclick="window._spPrint('${prog.id}')" style="padding:7px 14px;background:#6B0F1A;color:#F4D58A;border:none;border-radius:8px;font-size:0.82rem;cursor:pointer;font-weight:600">🖨️ Print Programme</button>
         <div role="group" aria-label="Programme style" style="display:flex;gap:4px;background:#f3f4f6;border-radius:8px;padding:3px;margin-left:auto">
           ${styleBtn('daily', '📅 Daily')}${styleBtn('weekly', '🗓 Weekly summary')}
         </div>
@@ -505,7 +505,7 @@
       ${weekly ? `
       <style>
         .sp-weekly { width:100%; border-collapse:collapse; font-family:inherit; }
-        .sp-weekly th { background:#1a3a5c; color:#fff; padding:9px 10px; border:1px solid #374151; font-size:0.82rem; text-align:left; }
+        .sp-weekly th { background:#6B0F1A; color:#F4D58A; padding:9px 10px; border:1px solid #374151; font-size:0.82rem; text-align:left; }
         .sp-weekly td { padding:6px 10px; border-left:1px solid #374151; border-right:1px solid #374151; font-size:0.85rem; vertical-align:top; }
         .sp-weekly tbody.week tr:last-child td { border-bottom:1px solid #374151; }
         .sp-weekly tr.wk-first td { border-top:2px solid #374151; }
@@ -518,7 +518,7 @@
       <div class="sp-table-view" style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:28px;overflow-x:auto">
         <!-- Header -->
         <div style="text-align:center;margin-bottom:18px">
-          <h2 style="font-size:1.3rem;font-weight:800;color:#1a3a5c;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Royal Crystal Academy</h2>
+          <h2 style="font-size:1.3rem;font-weight:800;color:#6B0F1A;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Royal Crystal Academy</h2>
           <div style="font-size:0.88rem;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:0.5px">
             ${TERM_LABELS[prog.term]} ${prog.session} Academic Session
           </div>
@@ -533,7 +533,7 @@
         <!-- Table -->
         <table style="width:100%;border-collapse:collapse;font-family:inherit;${weekly ? 'display:none' : ''}">
           <thead>
-            <tr style="background:#1a3a5c;color:#fff">
+            <tr style="background:#6B0F1A;color:#F4D58A">
               <th style="padding:9px 10px;border:1px solid #374151;text-align:center;font-size:0.82rem;white-space:nowrap">S/N</th>
               <th style="padding:9px 10px;border:1px solid #374151;text-align:center;font-size:0.82rem;white-space:nowrap">WEEK</th>
               <th style="padding:9px 10px;border:1px solid #374151;text-align:center;font-size:0.82rem">DATE</th>
@@ -573,8 +573,8 @@
     container.innerHTML = `
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap">
         <button onclick="window._spCancelEdit()" style="padding:7px 14px;background:#fff;border:1px solid #d1d5db;border-radius:8px;font-size:0.82rem;cursor:pointer;font-weight:600">← Cancel</button>
-        <span style="font-size:0.9rem;font-weight:700;color:#1a3a5c">${TERM_LABELS[prog.term]} ${prog.session} — Editor</span>
-        <button onclick="window._spSaveEdit()" style="margin-left:auto;padding:8px 20px;background:#059669;color:#fff;border:none;border-radius:8px;font-size:0.85rem;cursor:pointer;font-weight:700">💾 Save Programme</button>
+        <span style="font-size:0.9rem;font-weight:700;color:#6B0F1A">${TERM_LABELS[prog.term]} ${prog.session} — Editor</span>
+        <button onclick="window._spSaveEdit()" style="margin-left:auto;padding:9px 22px;background:linear-gradient(135deg,#6B0F1A,#4a0a13);color:#F4D58A;border:none;border-radius:999px;font-weight:700;font-size:0.85rem;cursor:pointer;font-weight:700">💾 Save Programme</button>
       </div>
 
       <!-- Week list -->
@@ -588,16 +588,16 @@
   function buildWeekEditor(week, wi) {
     const rowsHtml = week.rows.map((row, ri) => buildRowEditor(row, wi, ri)).join('');
     return `
-      <div id="week_${wi}" style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:14px;overflow:hidden">
-        <div style="background:#f3f4f6;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
-          <span style="font-weight:700;color:#1a3a5c;font-size:0.9rem">WEEK ${week.week_no}</span>
+      <div id="week_${wi}" style="background:#fff;border:1px solid #ece4da;border-top:4px solid #E8B02A;border-radius:16px;margin-bottom:14px;overflow:hidden;box-shadow:0 6px 22px rgba(59,7,16,.06)">
+        <div style="background:#fbf6ef;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #efe2cc">
+          <span style="font-family:Georgia,serif;font-weight:700;color:#3b0710;font-size:1rem">Week ${week.week_no}</span>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
-            <button onclick="window._spAddRow(${wi})" style="padding:4px 10px;background:#fff;border:1px solid #d1d5db;border-radius:6px;font-size:0.75rem;cursor:pointer;font-weight:600">+ Add Row</button>
-            <button onclick="window._spDeleteWeek(${wi})" style="padding:4px 10px;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:6px;font-size:0.75rem;cursor:pointer;font-weight:600">🗑 Remove Week</button>
+            <button onclick="window._spAddRow(${wi})" style="padding:5px 12px;background:#fff;border:1px solid #d9c9b4;color:#6B0F1A;border-radius:999px;font-size:0.75rem;cursor:pointer;font-weight:600">+ Add Row</button>
+            <button onclick="window._spDeleteWeek(${wi})" style="padding:5px 12px;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:999px;font-size:0.75rem;cursor:pointer;font-weight:600">🗑 Remove Week</button>
           </div>
         </div>
         <div style="overflow-x:auto">
-          <table style="width:100%;border-collapse:collapse;min-width:700px">
+          <table class="sp-edit-table" style="width:100%;border-collapse:collapse;min-width:700px">
             <thead>
               <tr style="background:#f9fafb">
                 <th style="padding:7px 10px;text-align:left;font-size:0.72rem;color:#6b7280;border-bottom:1px solid #e5e7eb;width:110px">DATE (DD/MM/YYYY)</th>
@@ -614,35 +614,37 @@
       </div>`;
   }
 
+  function spEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+
   function buildRowEditor(row, wi, ri) {
     const typeOptions = Object.entries(ACTIVITY_TYPES).map(([k, v]) =>
       `<option value="${k}" ${row.type===k?'selected':''}>${v.label}</option>`).join('');
 
     return `
-      <tr id="row_${wi}_${ri}" style="border-bottom:1px solid #f1f5f9">
-        <td style="padding:6px 8px">
-          <input type="text" value="${row.date||''}" placeholder="27/03/2026"
+      <tr id="row_${wi}_${ri}" class="sp-edit-row" style="border-bottom:1px solid #f1f5f9">
+        <td data-l="Date" style="padding:6px 8px">
+          <input type="text" value="${spEsc(row.date)}" placeholder="27/03/2026"
             oninput="window._spUpdateRow(${wi},${ri},'date',this.value)"
             style="width:100%;padding:5px 8px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.8rem">
         </td>
-        <td style="padding:6px 8px">
+        <td data-l="Day" style="padding:6px 8px">
           <select onchange="window._spUpdateRow(${wi},${ri},'day',this.value)"
             style="width:100%;padding:5px 8px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.8rem">
             ${DAYS_OF_WEEK.map(d=>`<option value="${d}" ${row.day===d?'selected':''}>${d}</option>`).join('')}
             <option value="SATURDAY" ${row.day==='SATURDAY'?'selected':''}>SATURDAY</option>
           </select>
         </td>
-        <td style="padding:6px 8px">
-          <input type="text" value="${row.activity||''}" placeholder="e.g. TEACHING & LEARNING"
+        <td data-l="Activity" style="padding:6px 8px">
+          <input type="text" value="${spEsc(row.activity)}" placeholder="e.g. TEACHING & LEARNING"
             oninput="window._spUpdateRow(${wi},${ri},'activity',this.value)"
             style="width:100%;padding:5px 8px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.8rem;text-transform:uppercase">
         </td>
-        <td style="padding:6px 8px">
-          <input type="text" value="${row.time||''}" placeholder="7:20 – 3:30PM"
+        <td data-l="Time" style="padding:6px 8px">
+          <input type="text" value="${spEsc(row.time)}" placeholder="7:20 – 3:30PM"
             oninput="window._spUpdateRow(${wi},${ri},'time',this.value)"
             style="width:100%;padding:5px 8px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.8rem">
         </td>
-        <td style="padding:6px 8px">
+        <td data-l="Type" style="padding:6px 8px">
           <select onchange="window._spUpdateRow(${wi},${ri},'type',this.value)"
             style="width:100%;padding:5px 8px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.8rem">
             ${typeOptions}
@@ -808,7 +810,7 @@
 
     modal.innerHTML = `
       <div style="background:#fff;border-radius:16px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
-        <div style="background:#1a3a5c;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-radius:16px 16px 0 0">
+        <div style="background:#6B0F1A;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-radius:16px 16px 0 0">
           <span style="color:#fff;font-weight:700;font-size:1rem">📅 New School Programme</span>
           <button id="closeSpCreate" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem">✕</button>
         </div>

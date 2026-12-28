@@ -317,3 +317,16 @@
   .rca-look .um-stats > *, .rca-look .ict-stats > *, .rca-look .club-stats > * { min-width: 0 !important; padding: 10px 8px !important; }
   .rca-look .um-stat-label, .rca-look .ict-stat-label { font-size: .6rem !important; overflow-wrap: anywhere; }
 }
+/* Programme of Events editor on phones: each day is a small card (no sliding) */
+@media screen and (max-width: 760px) {
+  .rca-look .sp-edit-table { min-width: 0 !important; display: block; }
+  .rca-look .sp-edit-table thead { display: none; }
+  .rca-look .sp-edit-table tbody { display: block; padding: 8px; }
+  .rca-look .sp-edit-table tr.sp-edit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; position: relative; padding: 10px 40px 10px 10px; margin-bottom: 8px; background: #fffdf9; border: 1px solid #efe2cc !important; border-radius: 14px; }
+  .rca-look .sp-edit-table tr.sp-edit-row td { display: block; padding: 0 !important; min-width: 0; }
+  .rca-look .sp-edit-table tr.sp-edit-row td[data-l]::before { content: attr(data-l); display: block; font-size: .66rem; font-weight: 700; color: #8a7a6a; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .rca-look .sp-edit-table tr.sp-edit-row td[data-l="Activity"] { grid-column: 1 / -1; }
+  .rca-look .sp-edit-table tr.sp-edit-row td:last-child { position: absolute; top: 8px; right: 8px; }
+  .rca-look .sp-edit-table input, .rca-look .sp-edit-table select { width: 100% !important; box-sizing: border-box; min-height: 38px; font-size: .85rem !important; }
+  .rca-look div[id^="week_"] > div[style*="overflow-x:auto"] { overflow: visible !important; }
+}

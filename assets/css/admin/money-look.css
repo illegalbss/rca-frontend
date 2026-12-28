@@ -172,3 +172,25 @@
   .rca-look .finance-table td { border-bottom-color: #f4ede4; }
   .rca-look .debtor-class-header { background: #fbf6ef !important; color: #3b0710 !important; font-family: Georgia, serif; }
 }
+
+/* Pop-up headers that were still navy blue (Finance Reports: Fee Structure,
+   Discount, Financial Profile …) now use the maroon & gold look. */
+@media screen {
+  .rca-look [style*="background:#1a3a5c"] {
+    background: linear-gradient(135deg, #6B0F1A, #3b0710) !important;
+    border-bottom: 3px solid #E8B02A;
+  }
+  .rca-look [style*="background:#1a3a5c"] > span:first-child {
+    font-family: Georgia, 'Times New Roman', serif; color: #F4D58A !important; font-size: 1.05rem !important;
+  }
+  #feeCategoryModal .form-label, #feeAdjModal .form-label {
+    font-size: .72rem; font-weight: 700; color: #6b5a4a; text-transform: uppercase; letter-spacing: .04em;
+  }
+  #feeCategoryModal .btn-primary, #feeAdjModal .btn-primary {
+    background: linear-gradient(135deg, #6B0F1A, #4a0a13); border-color: #4a0a13; color: #F4D58A; font-weight: 700; border-radius: 999px;
+  }
+  #feeCategoryModal .btn-outline, #feeAdjModal .btn-outline { border-color: #d9c9b4; color: #6B0F1A; border-radius: 999px; }
+  #feeCategoryModal p[id$="StudentName"], #feeAdjModal p[id$="StudentName"] {
+    font-family: Georgia, serif; text-transform: uppercase; letter-spacing: .05em; color: #3b0710 !important;
+  }
+}

@@ -323,7 +323,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             <div id="incidentError" style="display:none;background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;border-radius:8px;padding:10px 13px;font-size:0.82rem;margin-bottom:14px"></div>
 
-            <button type="submit" style="width:100%;padding:11px;background:#1a3a5c;color:#fff;border:none;border-radius:8px;font-size:0.9rem;font-weight:700;cursor:pointer">Save Incident</button>
+            <button type="submit" style="width:100%;padding:11px;background:#6B0F1A;color:#F4D58A;border:none;border-radius:8px;font-size:0.9rem;font-weight:700;cursor:pointer">Save Incident</button>
           </form>
         </div>
       </div>`;

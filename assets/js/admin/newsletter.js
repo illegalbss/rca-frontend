@@ -102,15 +102,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const sessions = allSessions();
       filterBar.innerHTML = sessions.map(s => `
         <button onclick="window._nlSetSession('${s}')"
-          style="padding:5px 14px;border-radius:20px;border:1px solid ${_activeFilterSession===s ? '#1a3a5c' : '#d1d5db'};
-                 background:${_activeFilterSession===s ? '#1a3a5c' : '#fff'};
+          style="padding:5px 14px;border-radius:20px;border:1px solid ${_activeFilterSession===s ? '#6B0F1A' : '#d1d5db'};
+                 background:${_activeFilterSession===s ? '#6B0F1A' : '#fff'};
                  color:${_activeFilterSession===s ? '#fff' : '#374151'};
                  font-size:0.78rem;font-weight:600;cursor:pointer;white-space:nowrap">
           ${s}
         </button>`).join('') +
         `<button onclick="window._nlSetSession('')"
-          style="padding:5px 14px;border-radius:20px;border:1px solid ${_activeFilterSession==='' ? '#1a3a5c' : '#d1d5db'};
-                 background:${_activeFilterSession==='' ? '#1a3a5c' : '#fff'};
+          style="padding:5px 14px;border-radius:20px;border:1px solid ${_activeFilterSession==='' ? '#6B0F1A' : '#d1d5db'};
+                 background:${_activeFilterSession==='' ? '#6B0F1A' : '#fff'};
                  color:${_activeFilterSession==='' ? '#fff' : '#374151'};
                  font-size:0.78rem;font-weight:600;cursor:pointer">
           All Years
@@ -180,7 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btns = [];
     if (nl.status === 'draft' && canCreate) {
       btns.push(btn('✏️ Edit',            '#fff',    '#d1d5db', '#374151', `window.editNewsletter(${Number(nl.id)})`));
-      btns.push(btn('📤 Submit',          '#1a3a5c', 'none',    '#fff',    `window.submitNewsletter(${Number(nl.id)})`));
+      btns.push(btn('📤 Submit',          '#6B0F1A', 'none',    '#fff',    `window.submitNewsletter(${Number(nl.id)})`));
       btns.push(btn('🗑 Delete',          '#fef2f2', '#fecaca', '#dc2626', `window.deleteNewsletter(${Number(nl.id)})`));
     }
     if (nl.status === 'pending_approval') {
@@ -195,7 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (isManager) btns.push(btn('📦 Archive', '#f3f4f6', '#d1d5db', '#374151', `window.archiveNewsletter(${Number(nl.id)})`));
     }
     if (nl.status === 'rejected' && canCreate) {
-      btns.push(btn('✏️ Edit & Resubmit', '#1a3a5c', 'none',    '#fff',    `window.editNewsletter(${Number(nl.id)})`));
+      btns.push(btn('✏️ Edit & Resubmit', '#6B0F1A', 'none',    '#fff',    `window.editNewsletter(${Number(nl.id)})`));
       btns.push(btn('🗑 Delete',          '#fef2f2', '#fecaca', '#dc2626', `window.deleteNewsletter(${Number(nl.id)})`));
     }
     if (nl.status === 'archived' && isManager) {
@@ -263,7 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     modal.innerHTML = `
       <div style="background:#fff;border-radius:16px;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
-        <div style="background:#1a3a5c;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-radius:16px 16px 0 0;position:sticky;top:0;z-index:1">
+        <div style="background:#6B0F1A;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-radius:16px 16px 0 0;position:sticky;top:0;z-index:1">
           <span style="color:#fff;font-weight:700;font-size:1rem">${existing ? '✏️ Edit' : '📰 New'} Newsletter</span>
           <button id="closeNlModal" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem">✕</button>
         </div>
@@ -425,16 +425,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     modal.innerHTML = `
       <div style="background:#fff;border-radius:16px;width:100%;max-width:700px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
-        <div style="background:#1a3a5c;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-radius:16px 16px 0 0;position:sticky;top:0;z-index:1">
+        <div style="background:#6B0F1A;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-radius:16px 16px 0 0;position:sticky;top:0;z-index:1">
           <span style="color:#fff;font-weight:700;font-size:1rem">📰 Newsletter</span>
           <button id="closeNlView" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem">✕</button>
         </div>
         <div style="padding:32px">
-          <div style="text-align:center;border-bottom:2px solid #1a3a5c;padding-bottom:22px;margin-bottom:26px">
+          <div style="text-align:center;border-bottom:2px solid #6B0F1A;padding-bottom:22px;margin-bottom:26px">
             <div style="font-size:0.75rem;color:#6b7280;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">
               Royal Crystal Academy ${nl.session ? '• Session ' + commEsc(nl.session) : ''}
             </div>
-            <h2 style="font-size:1.5rem;color:#1a3a5c;font-weight:800;margin-bottom:6px">${commEsc(nl.title)}</h2>
+            <h2 style="font-size:1.5rem;color:#6B0F1A;font-weight:800;margin-bottom:6px">${commEsc(nl.title)}</h2>
             ${nl.issue ? `<div style="font-size:0.88rem;color:#4b5563;margin-bottom:4px">${commEsc(nl.issue)}</div>` : ''}
             <div style="font-size:0.8rem;color:#9ca3af">${displayDate}</div>
           </div>

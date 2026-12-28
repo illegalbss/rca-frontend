@@ -223,7 +223,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end">
         ${canEditStaff ? `<button onclick="window._editStaffProfile('${Number(teacher.id)}')" style="padding:9px 20px;border:1.5px solid #d1d5db;border-radius:8px;background:#fff;color:#374151;font-size:0.85rem;font-weight:600;cursor:pointer">Edit Profile</button>` : ''}
-        ${canEditStaff ? `<button onclick="window.location.href='user-management.html'" style="padding:9px 20px;background:#1a3a5c;color:#fff;border:none;border-radius:8px;font-size:0.85rem;font-weight:600;cursor:pointer">Manage Accounts</button>` : ''}
+        ${canEditStaff ? `<button onclick="window.location.href='user-management.html'" style="padding:9px 20px;background:#6B0F1A;color:#F4D58A;border:none;border-radius:8px;font-size:0.85rem;font-weight:600;cursor:pointer">Manage Accounts</button>` : ''}
       </div>
     `);
   }
@@ -263,7 +263,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end">
         <button onclick="window._cancelEditProfile('${staffId}')" style="padding:9px 20px;border:1.5px solid #d1d5db;border-radius:8px;background:#fff;color:#374151;font-size:0.85rem;font-weight:600;cursor:pointer">Cancel</button>
-        <button id="ep_save_btn" onclick="window._saveStaffProfile('${staffId}')" style="padding:9px 20px;background:#1a3a5c;color:#fff;border:none;border-radius:8px;font-size:0.85rem;font-weight:600;cursor:pointer">Save Changes</button>
+        <button id="ep_save_btn" onclick="window._saveStaffProfile('${staffId}')" style="padding:9px 20px;background:#6B0F1A;color:#F4D58A;border:none;border-radius:8px;font-size:0.85rem;font-weight:600;cursor:pointer">Save Changes</button>
       </div>
     `);
   };

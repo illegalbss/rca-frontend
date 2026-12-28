@@ -279,7 +279,7 @@
             <span id="lookupFeeCategory" style="font-size:0.78rem;font-weight:700;color:#6B0F1A"></span>
             <a id="lookupFeeCatLink" href="#" class="btn btn-outline btn-sm" style="font-size:0.72rem;padding:4px 10px">💰 Fee Structure</a>
             <a id="lookupFeeAdjLink" href="#" class="btn btn-outline btn-sm" style="font-size:0.72rem;padding:4px 10px">🏷 Discount</a>
-            <span style="font-size:0.72rem;color:#8a7a6a">— opens Finance Reports for this pupil</span>
+            <span style="font-size:0.72rem;color:#8a7a6a">— change it here; the balance updates by itself</span>
           </div>
 
           <!-- ICT / Portal Fee is tracked completely separately: it's not
@@ -611,6 +611,11 @@ document.addEventListener('DOMContentLoaded', async function () {
     document.getElementById('paymentFormCard') && (document.getElementById('paymentFormCard').style.display = 'none');
     document.querySelector('.payment-form-card') && (document.querySelector('.payment-form-card').style.pointerEvents = 'none');
   }
+
+  // For the Fee Structure / Discount pop-ups (pay-fee-tools.js): the pupil on
+  // screen, and a way to refresh their totals after a change.
+  window._rpCurrent = function () { return currentLookup; };
+  window._rpRelookup = function () { if (currentAdmNo && currentTerm) doLookup(currentAdmNo, currentTerm); };
 
   function doLookup(admNo, term) {
     var errEl = document.getElementById('lookupError');
@@ -945,6 +950,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   }
 });
 </script>
+<script src="../assets/js/admin/pay-fee-tools.js"></script>
 <script src="../assets/js/admin/rca-look.js"></script>
 </body>
 </html>
