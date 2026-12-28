@@ -238,3 +238,9 @@
   .fp-table td { border: 0 !important; padding: 2px 0 !important; }
   .fp-box b { font-size: .88rem; }
 }
+
+/* Outlined buttons (Cancel, Done, Edit …): on hover keep the writing readable —
+   cream background, dark maroon writing, gold edge. */
+.btn-outline:hover:not(:disabled), .btn-outline:focus-visible {
+  background: #fbf6ef !important; color: #4a0a13 !important; border-color: #E8B02A !important;
+}

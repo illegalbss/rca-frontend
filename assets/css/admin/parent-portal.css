@@ -1908,3 +1908,57 @@ strong.tone-good { color: #059669; } strong.tone-ok { color: #d97706; } strong.t
 #evPreview { max-width: 100%; max-height: 220px; border-radius: 12px; border: 1px solid #ece4da; margin: 0 0 10px; }
 .pp-ev-actions .btn { width: 100%; min-height: 48px; font-size: .95rem; }
 @media (max-width: 420px) { .pp-ev-grid-2, .pp-ev-grid:not(.pp-ev-grid-2) { grid-template-columns: 1fr !important; } }
+
+/* ==== Fees & Payments — maroon & gold step design (Dec 2026) ==== */
+#page-payments .pp-stat.ppf-main { background: linear-gradient(135deg, #6B0F1A, #3b0710) !important; border-color: #3b0710 !important; }
+#page-payments .pp-stat.ppf-main::before, #page-payments .pp-stat.ppf-main::after { display: none; }
+#page-payments .pp-stat.ppf-main .pp-stat-label { color: #F4D58A !important; }
+#page-payments .pp-stat.ppf-main .pp-stat-value { color: #fff !important; }
+.pp-child-tab { padding: 9px 18px; border-radius: 999px; border: 1px solid #efe2cc; background: #fbf6ef; color: #6b5a4a; font: inherit; font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: .84rem; text-transform: uppercase; letter-spacing: .05em; cursor: pointer; }
+.pp-child-tab:hover { border-color: #E8B02A; color: #3b0710; }
+.pp-child-tab.on { background: linear-gradient(135deg, #6B0F1A, #4a0a13); border-color: #4a0a13; color: #F4D58A; }
+.ppf-head { display: flex; align-items: center; gap: 12px; }
+.ppf-mono { width: 42px; height: 42px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%); color: #F4D58A; font: 700 .95rem/1 Georgia, serif; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #ead9b8; }
+.ppf-who { display: flex; flex-direction: column; min-width: 0; }
+.ppf-who b { font-family: Georgia, 'Times New Roman', serif; text-transform: uppercase; letter-spacing: .05em; color: #3b0710; font-size: 1rem; overflow-wrap: anywhere; }
+.ppf-who small { font-size: .74rem; color: #8a7a6a; font-weight: 500; }
+.ppf-terms { padding: 14px 16px 4px; }
+.ppf-term { position: relative; border: 1px solid #ece4da; border-radius: 16px; padding: 16px 14px 12px; margin-bottom: 12px; background: #fff; overflow: hidden; }
+.ppf-term::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #E8B02A, #6B0F1A 50%, #E8B02A); }
+.ppf-term-h { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ppf-n { width: 26px; height: 26px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%); color: #F4D58A; font: 700 .85rem/1 Georgia, serif; }
+.ppf-term-name { font-family: Georgia, serif; font-weight: 700; color: #3b0710; font-size: 1rem; }
+.ppf-badge { margin-left: auto; }
+.ppf-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ppf-box { background: #fbf6ef; border: 1px solid #efe2cc; border-radius: 12px; padding: 9px 11px; min-width: 0; }
+.ppf-box span { display: block; font-size: .64rem; font-weight: 700; color: #6b5a4a; text-transform: uppercase; letter-spacing: .03em; }
+.ppf-box b { display: block; margin-top: 3px; font-family: var(--font-heading, inherit); font-size: 1.02rem; color: #3b0710; overflow-wrap: anywhere; }
+.ppf-box b.ppf-ok { color: #15803d; }
+.ppf-box.ppf-owe { background: linear-gradient(135deg, #6B0F1A, #3b0710); border-color: #3b0710; }
+.ppf-box.ppf-owe span { color: #F4D58A; } .ppf-box.ppf-owe b { color: #fff; }
+.ppf-done .ppf-box.ppf-owe { background: #f0fdf4; border-color: #bbf7d0; }
+.ppf-done .ppf-box.ppf-owe span { color: #166534; } .ppf-done .ppf-box.ppf-owe b { color: #166534; }
+.ppf-muted { font-size: .82rem; color: #8a7a6a; margin: 0; }
+.ppf-total { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; background: #fbf6ef; border: 1px solid #efe2cc; border-radius: 14px; padding: 10px 14px; margin: 2px 0 12px; font-size: .8rem; color: #6b5a4a; }
+.ppf-total > span:first-child { font-family: Georgia, serif; font-weight: 700; color: #3b0710; font-size: .9rem; flex-basis: 100%; }
+.ppf-total b { color: #3b0710; margin-left: 4px; }
+.ppf-total .ppf-total-owe b { color: #6B0F1A; font-size: .95rem; }
+.ppf-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ppf-sum .ppf-wide { grid-column: 1 / -1; }
+.ppf-sum .ppf-wide b { font-size: 1.25rem; }
+#page-payments .pp-recent-item { background: #fffdf9; border: 1px solid #efe2cc !important; border-radius: 14px; margin: 0 14px 10px; padding: 12px; }
+#page-payments .pp-recent-item:first-child { margin-top: 14px; }
+#page-payments .pp-recent-date { background: linear-gradient(135deg, #6B0F1A, #3b0710) !important; border-radius: 12px; }
+#page-payments .pp-recent-date .day, #page-payments .pp-recent-date .month { color: #F4D58A !important; }
+#page-payments .pp-recent-title { font-family: Georgia, serif; color: #3b0710; }
+#page-payments .pp-recent-amount .amt { color: #3b0710; }
+#page-payments .pp-table-card { border: 1px solid #ece4da; border-radius: 18px; position: relative; overflow: hidden; }
+#page-payments .pp-table-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #E8B02A, #6B0F1A 50%, #E8B02A); z-index: 1; }
+#page-payments .pp-table-card-header { font-family: Georgia, 'Times New Roman', serif; color: #3b0710; }
+#page-payments .pp-payments-sidebar .pp-card-title { font-family: Georgia, 'Times New Roman', serif; color: #3b0710; }
+#page-payments .btn-outline:hover:not(:disabled), #page-payments .btn-outline:focus-visible { background: #fbf6ef !important; color: #4a0a13 !important; border-color: #E8B02A !important; }
+@media (max-width: 600px) {
+  .ppf-terms { padding: 12px 10px 2px; }
+  .ppf-box { padding: 8px; } .ppf-box b { font-size: .9rem; }
+  #page-payments .pp-recent-item { margin: 0 10px 10px; }
+}

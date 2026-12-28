@@ -598,17 +598,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     wrap.style.display = 'block';
     tabs.innerHTML = myChildren.map((c, i) => `
-      <button data-adm="${c.admission_no}" class="pp-child-tab" style="padding:8px 16px;border-radius:8px;border:2px solid ${i===0?'var(--color-primary)':'#e5e7eb'};background:${i===0?'rgba(107,15,26,0.08)':'#fff'};color:${i===0?'var(--color-primary)':'#374151'};font-weight:600;font-size:0.82rem;cursor:pointer">
-        ${c.full_name}
-      </button>
+      <button type="button" data-adm="${escText(c.admission_no)}" class="pp-child-tab${i === 0 ? ' on' : ''}" aria-pressed="${i === 0}">${escText(c.full_name)}</button>
     `).join('');
 
     tabs.querySelectorAll('.pp-child-tab').forEach(btn => {
       btn.addEventListener('click', () => {
-        tabs.querySelectorAll('.pp-child-tab').forEach(b => {
-          b.style.borderColor = '#e5e7eb'; b.style.background = '#fff'; b.style.color = '#374151';
-        });
-        btn.style.borderColor = 'var(--color-primary)'; btn.style.background = 'rgba(107,15,26,0.08)'; btn.style.color = 'var(--color-primary)';
+        tabs.querySelectorAll('.pp-child-tab').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); });
+        btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true');
         onSelect(myChildren.find(c => c.admission_no === btn.dataset.adm));
       });
     });
@@ -832,9 +828,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="pp-stat-label">Total Paid</div>
         <span class="pp-stat-value green">${fmt(totalPaid)}</span>
       </div>
-      <div class="pp-stat">
-        <div class="pp-stat-label">Total Outstanding</div>
-        <span class="pp-stat-value red">${fmt(totalOutstanding)}</span>
+      <div class="pp-stat ppf-main">
+        <div class="pp-stat-label">Still to pay</div>
+        <span class="pp-stat-value">${fmt(totalOutstanding)}</span>
       </div>
       <div class="pp-stat">
         <div class="pp-stat-label">Total Fees (Session)</div>
@@ -845,34 +841,31 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* ---- Fees breakdown table: every term, for the selected child ---- */
   function renderFeeBreakdown(child, feeData) {
     const titleEl = document.getElementById('payBreakdownTitle');
-    const body = document.getElementById('payBreakdownBody');
-    const foot = document.getElementById('payBreakdownFoot');
-    if (!body) return;
+    const box = document.getElementById('payBreakdownCards');
+    if (!box) return;
+    const ini = String(child.full_name || '').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('').toUpperCase();
+    if (titleEl) titleEl.innerHTML = `<span class="ppf-mono" aria-hidden="true">${escText(ini)}</span><span class="ppf-who"><b>${escText(child.full_name)}</b><small>${escText(child.class_name)} · fees for this school year</small></span>`;
 
-    if (titleEl) titleEl.textContent = `Fees Breakdown — ${child.full_name} (${child.class_name})`;
-
-    body.innerHTML = TERMS_ORDER.map(term => {
+    box.innerHTML = TERMS_ORDER.map((term, i) => {
       const t = feeData.terms[term];
-      // data-label: shown beside each value when the table stacks on phones
-      if (!t) return `<tr><td class="pp-stack-title">${TERM_LABELS[term]}</td><td colspan="4" data-label="" style="color:#9ca3af">Not available</td></tr>`;
+      const head = `<div class="ppf-term-h"><span class="ppf-n">${i + 1}</span><span class="ppf-term-name">${escText(TERM_LABELS[term])}</span>`;
+      if (!t) return `<div class="ppf-term ppf-none">${head}</div><p class="ppf-muted">Not available yet.</p></div>`;
       return `
-        <tr>
-          <td class="pp-stack-title">${TERM_LABELS[term]}</td>
-          <td data-label="Total Fees">${fmt(t.grand_total)}</td>
-          <td data-label="Amount Paid">${fmt(t.amount_paid)}</td>
-          <td data-label="Outstanding">${fmt(t.balance)}</td>
-          <td data-label="Status">${statusBadgeHtml(t.status)}</td>
-        </tr>`;
-    }).join('');
-
-    foot.innerHTML = `
-      <tr style="font-weight:700">
-        <td class="pp-stack-title">Total (Session)</td>
-        <td data-label="Total Fees">${fmt(feeData.totalFees)}</td>
-        <td data-label="Amount Paid">${fmt(feeData.totalPaid)}</td>
-        <td data-label="Outstanding">${fmt(feeData.totalOutstanding)}</td>
-        <td data-label=""></td>
-      </tr>`;
+        <div class="ppf-term${t.balance > 0 ? '' : ' ppf-done'}">
+          ${head}<span class="ppf-badge">${statusBadgeHtml(t.status)}</span></div>
+          <div class="ppf-boxes">
+            <div class="ppf-box"><span>Total fees</span><b>${escText(fmt(t.grand_total))}</b></div>
+            <div class="ppf-box"><span>Paid</span><b class="ppf-ok">${escText(fmt(t.amount_paid))}</b></div>
+            <div class="ppf-box ppf-owe"><span>Still to pay</span><b>${escText(fmt(t.balance))}</b></div>
+          </div>
+        </div>`;
+    }).join('') + `
+      <div class="ppf-total">
+        <span>Whole school year</span>
+        <span>Fees <b>${escText(fmt(feeData.totalFees))}</b></span>
+        <span>Paid <b>${escText(fmt(feeData.totalPaid))}</b></span>
+        <span class="ppf-total-owe">Still to pay <b>${escText(fmt(feeData.totalOutstanding))}</b></span>
+      </div>`;
   }
 
   /* ---- Recent payments list for the selected child ---- */
@@ -916,9 +909,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const el = document.getElementById('payAccountSummary');
     if (!el) return;
     el.innerHTML = `
-      <div class="pp-summary-row"><span>Total Fees</span><span>${fmt(feeData.totalFees)}</span></div>
-      <div class="pp-summary-row"><span>Total Paid</span><span>${fmt(feeData.totalPaid)}</span></div>
-      <div class="pp-summary-row"><span>Outstanding Balance</span><span style="color:${feeData.totalOutstanding > 0 ? '#dc2626' : '#059669'}">${fmt(feeData.totalOutstanding)}</span></div>
+      <div class="ppf-sum">
+        <div class="ppf-box"><span>Total fees</span><b>${escText(fmt(feeData.totalFees))}</b></div>
+        <div class="ppf-box"><span>Paid</span><b class="ppf-ok">${escText(fmt(feeData.totalPaid))}</b></div>
+        <div class="ppf-box ppf-owe ppf-wide"><span>Still to pay</span><b>${escText(fmt(feeData.totalOutstanding))}</b></div>
+      </div>
     `;
   }
 
@@ -929,7 +924,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const current = feeData.terms[CURRENT_TERM] || feeData.terms.term1 || feeData.terms.term2 || feeData.terms.term3;
     if (titleEl) titleEl.textContent = `Fee Categories (${current ? TERM_LABELS[TERMS_ORDER.find(t => feeData.terms[t] === current)] : 'Current Term'})`;
     el.innerHTML = current && current.lines.length
-      ? current.lines.map(l => `<div class="pp-fee-cat-row"><span>${l.label}</span><span>${fmt(l.amount)}</span></div>`).join('')
+      ? current.lines.map(l => `<div class="pp-fee-cat-row"><span>${escText(l.label)}</span><span>${escText(fmt(l.amount))}</span></div>`).join('')
       : '<p style="color:#9ca3af;font-size:0.8rem">No fee schedule available.</p>';
   }
 
@@ -938,7 +933,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     selectedChild = child;
     if (!child) return;
 
-    document.getElementById('payBreakdownBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#9ca3af;padding:16px">Loading…</td></tr>';
+    document.getElementById('payBreakdownCards').innerHTML = '<p class="ppf-muted" style="padding:16px">Loading…</p>';
     document.getElementById('payAccountSummary').innerHTML = '<p style="color:#9ca3af;font-size:0.85rem">Loading…</p>';
 
     try {
@@ -947,7 +942,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       renderAccountSummary(feeData);
       renderFeeCategories(feeData);
     } catch (e) {
-      document.getElementById('payBreakdownBody').innerHTML = `<tr><td colspan="5" style="text-align:center;color:#dc2626;padding:16px">${e.message}</td></tr>`;
+      document.getElementById('payBreakdownCards').innerHTML = `<p style="color:#b91c1c;padding:16px;margin:0">${escText(e.message)}</p>`;
     }
 
     renderRecentPayments(child);

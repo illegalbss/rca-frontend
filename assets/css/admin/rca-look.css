@@ -376,3 +376,9 @@
   #ictPracticalReportStats > div:last-child > div:first-child, #ictReportStats > div:last-child > div:first-child { color: #fff !important; }
   #ictPracticalReportStats > div:last-child > div:last-child, #ictReportStats > div:last-child > div:last-child { color: #F4D58A !important; }
 }
+
+/* Outlined buttons (Cancel, Done, Edit …): on hover keep the writing readable —
+   cream background, dark maroon writing, gold edge. */
+.btn-outline:hover:not(:disabled), .btn-outline:focus-visible {
+  background: #fbf6ef !important; color: #4a0a13 !important; border-color: #E8B02A !important;
+}
