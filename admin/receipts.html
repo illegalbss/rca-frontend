@@ -424,6 +424,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('receiptListSection').style.display  = 'none';
     document.getElementById('receiptPrintSection').style.display = 'block';
+    { const tb = document.querySelector('.finance-toolbar'); if (tb) tb.style.display = 'none'; }
 
     shownPayment = payment;
     receiptReady = (window.RCA_reportSeal ? window.RCA_reportSeal() : Promise.resolve({}))
@@ -598,6 +599,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('backToListBtn').addEventListener('click', () => {
     document.getElementById('receiptPrintSection').style.display = 'none';
     document.getElementById('receiptListSection').style.display  = 'block';
+    { const tb = document.querySelector('.finance-toolbar'); if (tb) tb.style.display = ''; }
   });
 
   // Fetch everything for the selected term (or all terms) once, then filter
@@ -621,6 +623,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderTable(rows, term, raw);
     document.getElementById('receiptPrintSection').style.display = 'none';
     document.getElementById('receiptListSection').style.display  = 'block';
+    { const tb = document.querySelector('.finance-toolbar'); if (tb) tb.style.display = ''; }
   }
 
   async function reloadAndSearch() {

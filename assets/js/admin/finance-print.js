@@ -27,7 +27,18 @@
     website: 'www.royalcrystalacademy.com.ng'
   };
 
-  const LOGO_URL = new URL('../assets/images/logo.png', location.href).href;
+  const LOGO_FILE = new URL('../assets/images/logo.png', location.href).href;
+  // The badge is copied into the printout itself (a data: picture), so it
+  // shows even in a print window that cannot load files on its own.
+  let LOGO_URL = LOGO_FILE;
+  try {
+    fetch(LOGO_FILE).then(r => r.ok ? r.blob() : null).then(b => {
+      if (!b) return;
+      const fr = new FileReader();
+      fr.onload = () => { if (typeof fr.result === 'string') LOGO_URL = fr.result; };
+      fr.readAsDataURL(b);
+    }).catch(() => {});
+  } catch (e) { /* keep the file address */ }
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, ch =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -141,6 +152,16 @@
     .footer { margin:14px -12mm 0; height:26px; position:relative; }
     .footer svg { position:absolute; inset:0; width:100%; height:100%; }
     .empty { padding:22px; text-align:center; color:var(--muted); font-style:italic; }
+
+    /* Maroon & gold (parent Fee Statement) */
+    .maroon { --navy:#6B0F1A; --navy-2:#8f1d2c; --gold:#c9960c; --line:#ece4da; --soft:#fbf6ef; }
+    .maroon .banner { background:linear-gradient(90deg,#4a0a13,#6B0F1A 55%,#8f1d2c); border-bottom:3px solid var(--gold); }
+    .maroon .banner h1 { font-family:Georgia,'Times New Roman',serif; letter-spacing:.06em; }
+    .maroon .box { border-radius:10px; }
+    .maroon .box-title { font-family:Georgia,'Times New Roman',serif; border-top:3px solid var(--gold); }
+    .maroon .k-blue { background:#fbf6ef; border-color:#efe2cc; } .maroon .k-blue .ic { background:#6B0F1A; } .maroon .k-blue b { color:#3b0710; }
+    .maroon .pupil-mono { width:62px; height:62px; border-radius:50%; display:grid; place-items:center; flex:none; background:radial-gradient(circle at 30% 25%,#8f1d2c,#4a0a13 75%); color:#F4D58A; font:700 20px/1 Georgia,serif; box-shadow:0 0 0 2px #fff,0 0 0 3px #ead9b8; }
+    .maroon .pupil-name { text-transform:uppercase; letter-spacing:.04em; font-family:Georgia,'Times New Roman',serif; }
   `;
 
   function header() {
@@ -177,13 +198,13 @@
 
   // An empty seal ring with the badge in the middle — the real stamp is
   // pressed on top of it by hand. Circular text via an SVG textPath.
-  function seal() {
+  function seal(c = '#13306b') {
     return `
       <svg width="104" height="104" viewBox="0 0 120 120" aria-label="School seal">
         <defs><path id="sealArc" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
-        <circle cx="60" cy="60" r="57" fill="none" stroke="#13306b" stroke-width="2.5"/>
-        <circle cx="60" cy="60" r="34" fill="none" stroke="#13306b" stroke-width="1.2"/>
-        <text font-family="Arial" font-size="10" font-weight="700" fill="#13306b">
+        <circle cx="60" cy="60" r="57" fill="none" stroke="${c}" stroke-width="2.5"/>
+        <circle cx="60" cy="60" r="34" fill="none" stroke="${c}" stroke-width="1.2"/>
+        <text font-family="Arial" font-size="10" font-weight="700" fill="${c}">
           <textPath href="#sealArc" startOffset="0" textLength="268" lengthAdjust="spacing">ROYAL CRYSTAL ACADEMY • SCHOOL SEAL •</textPath>
         </text>
         <image href="${LOGO_URL}" x="35" y="35" width="50" height="50"/>
@@ -198,10 +219,10 @@
       </div>`;
   }
 
-  const footer = () => `
+  const footer = (c = '#13306b') => `
     <div class="footer">
       <svg viewBox="0 0 800 26" preserveAspectRatio="none">
-        <path d="M0,10 C200,30 420,-6 800,12 L800,26 L0,26 Z" fill="#13306b"/>
+        <path d="M0,10 C200,30 420,-6 800,12 L800,26 L0,26 Z" fill="${c}"/>
         <path d="M0,10 C200,30 420,-6 800,12" fill="none" stroke="#c9960c" stroke-width="3"/>
       </svg>
     </div>`;
@@ -249,7 +270,11 @@
       <script>(function(){function fit(){document.documentElement.style.setProperty('--fit',String(Math.min(1,(window.innerWidth-12)/794)));}fit();window.addEventListener('resize',fit);})();</script>
       <script>
         // Print once the badge (used in the header and the seal) has loaded.
-        window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+        window.addEventListener('load', function () {
+          var imgs = Array.prototype.slice.call(document.images);
+          var wait = imgs.map(function (i) { return i.complete && i.naturalWidth ? null : new Promise(function (r) { i.addEventListener('load', r); i.addEventListener('error', r); }); }).filter(Boolean);
+          Promise.race([Promise.all(wait), new Promise(function (r) { setTimeout(r, 4000); })]).then(function () { setTimeout(function () { window.print(); }, 300); });
+        });
       <\/script></body></html>`);
     w.document.close();
   }
@@ -410,10 +435,11 @@
     const paidSchool = payments.filter(p => p.category !== 'ICT Fee').reduce((s, p) => s + Number(p.amount || 0), 0);
     const paidIct    = payments.filter(p => p.category === 'ICT Fee').reduce((s, p) => s + Number(p.amount || 0), 0);
 
-    const infoRow = (k, v) => `<tr><td style="color:#6b7280;width:42%">${k}:</td><td><b>${esc(v || '—')}</b></td></tr>`;
+    const infoRow = (k, v, cls) => `<tr><td style="color:#6b7280;width:42%">${k}:</td><td><b${cls ? ` class="${cls}"` : ''}>${esc(v || '—')}</b></td></tr>`;
+    const initials = String(pupil.full_name || '').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('').toUpperCase();
 
     open(`Payment Statement — ${pupil.full_name || ''}`, `
-      <div class="sheet">
+      <div class="sheet maroon">
         ${header()}
         ${banner('Individual Payment Statement', 'Student Payment Record and Fee Breakdown')}
 
@@ -421,9 +447,9 @@
           <div class="box">
             <div class="box-title">Pupil Information</div>
             <div style="display:flex;gap:12px;padding:10px">
-              <div style="width:62px;height:72px;border:1px solid var(--line);border-radius:4px;display:grid;place-items:center;background:var(--soft);flex:none">${icon('user', 40, '#13306b')}</div>
+              <div class="pupil-mono">${esc(initials) || icon('user', 32, '#F4D58A')}</div>
               <table class="mini" style="font-size:11px">
-                ${infoRow('Name', pupil.full_name)}
+                ${infoRow('Name', pupil.full_name, 'pupil-name')}
                 ${infoRow('Admission No.', pupil.admission_no)}
                 ${infoRow('Class', pupil.class_name)}
                 ${infoRow('Parent/Guardian', pupil.parent_name)}
@@ -488,9 +514,9 @@
         <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:flex-end;page-break-inside:avoid">
           <div class="sign-line">Accountant<span>${SCHOOL.name}</span></div>
           <div style="font-size:11px"><b>Date Printed</b><br>${today()}</div>
-          ${seal()}
+          ${seal('#6B0F1A')}
         </div>
-        ${footer()}
+        ${footer('#6B0F1A')}
       </div>`, win);
   }
 

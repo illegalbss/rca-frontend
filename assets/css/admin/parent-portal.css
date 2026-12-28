@@ -2025,3 +2025,28 @@ strong.tone-good { color: #059669; } strong.tone-ok { color: #d97706; } strong.t
 #page-dashboard .pp-quick-link .pp-ql-icon { background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%) !important; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #ead9b8; }
 #page-dashboard .pp-quick-link[data-tone="blue"] { background: linear-gradient(135deg, #6B0F1A, #4a0a13) !important; border-color: #4a0a13 !important; color: #F4D58A !important; }
 #page-dashboard .pp-quick-link[data-tone="blue"] .pp-ql-icon { background: #fff !important; }
+
+/* ==== My Children + child profile — maroon & gold step design (Dec 2026) ==== */
+.pp-kid-name { font-family: Georgia, 'Times New Roman', serif; text-transform: uppercase; letter-spacing: .05em; color: #3b0710; }
+#page-children .pp-kid, #page-children [class*="pp-kid-card"] { border-radius: 18px; }
+#page-child-profile .cp-back-btn { border-radius: 999px; border: 1px solid #d9c9b4; background: #fff; color: #6B0F1A; padding: 7px 14px; font-weight: 700; }
+#page-child-profile .cp-header-card { position: relative; overflow: hidden; border: 1px solid #ece4da; border-radius: 18px; background: linear-gradient(180deg, #fbf6ef, #fff); }
+#page-child-profile .cp-header-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #E8B02A, #6B0F1A 50%, #E8B02A); }
+#page-child-profile .cp-avatar { background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%) !important; color: #F4D58A !important; font-family: Georgia, serif; box-shadow: 0 0 0 3px #fff, 0 0 0 4px #ead9b8; }
+#page-child-profile #cpName { font-family: Georgia, 'Times New Roman', serif; text-transform: uppercase; letter-spacing: .05em; color: #3b0710; }
+#page-child-profile .cp-header-meta > div { background: #fbf6ef; border: 1px solid #efe2cc; border-radius: 12px; padding: 8px 12px; }
+#page-child-profile .cp-meta-label { color: #6b5a4a; font-weight: 700; }
+#page-child-profile .cp-meta-value { color: #3b0710; font-weight: 700; }
+#page-child-profile .cp-tabs { display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 0 !important; }
+#page-child-profile .cp-tab { border: 1px solid #efe2cc !important; background: #fbf6ef; color: #6b5a4a; border-radius: 999px; padding: 8px 18px; font-weight: 700; margin: 0; }
+#page-child-profile .cp-tab:hover { border-color: #E8B02A !important; color: #3b0710; }
+#page-child-profile .cp-tab.active { background: linear-gradient(135deg, #6B0F1A, #4a0a13); border-color: #4a0a13 !important; color: #F4D58A; }
+#page-child-profile .cp-info-card { position: relative; overflow: hidden; border: 1px solid #ece4da; border-radius: 18px; }
+#page-child-profile .cp-info-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #E8B02A, #6B0F1A 50%, #E8B02A); }
+#page-child-profile .cp-info-card h3 { display: flex; align-items: center; gap: 10px; font-family: Georgia, 'Times New Roman', serif; color: #3b0710; }
+.cp-n { width: 26px; height: 26px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%); color: #F4D58A; font: 700 .85rem/1 Georgia, serif; }
+#page-child-profile .cp-info-row { border-bottom-color: #f4ede4; }
+#page-child-profile .cp-info-row span:first-child { color: #8a7a6a; }
+#page-child-profile .cp-info-row span:last-child { color: #3b0710; font-weight: 600; overflow-wrap: anywhere; text-align: right; }
+#page-child-profile #cpViewResultsBtn { border-radius: 999px; background: linear-gradient(135deg, #6B0F1A, #4a0a13); color: #F4D58A; font-weight: 700; }
+#page-child-profile .cp-doc-status.yes { background: #16a34a; color: #fff; }

@@ -479,38 +479,40 @@ document.addEventListener('DOMContentLoaded', async () => {
       ? new Date(c.date_of_birth).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
     const admissionDate = (c.date_of_admission || c.enrolled_at)
       ? new Date(c.date_of_admission || c.enrolled_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
-    const gender = (c.gender || '').toLowerCase() === 'male' ? 'Male' : 'Female';
+    const g = String(c.gender || '').toLowerCase();
+    const gender = g === 'male' || g === 'm' || g === 'boy' ? 'Male' : g === 'female' || g === 'f' || g === 'girl' ? 'Female' : '—';
+    const e = escText;
 
     document.getElementById('cpHeaderMeta').innerHTML = `
-      <div><span class="cp-meta-label">Class</span><span class="cp-meta-value">${c.class_name}</span></div>
-      <div><span class="cp-meta-label">Gender</span><span class="cp-meta-value">${gender}</span></div>
-      <div><span class="cp-meta-label">Date of Birth</span><span class="cp-meta-value">${dob}</span></div>
-      <div><span class="cp-meta-label">Admission Date</span><span class="cp-meta-value">${admissionDate}</span></div>
+      <div><span class="cp-meta-label">Class</span><span class="cp-meta-value">${e(c.class_name)}</span></div>
+      <div><span class="cp-meta-label">Gender</span><span class="cp-meta-value">${e(gender)}</span></div>
+      <div><span class="cp-meta-label">Date of Birth</span><span class="cp-meta-value">${e(dob)}</span></div>
+      <div><span class="cp-meta-label">Admission Date</span><span class="cp-meta-value">${e(admissionDate)}</span></div>
     `;
 
     // Profile tab — Parent/Guardian info (the real schema stores one
     // parent/guardian contact per pupil, not separate father/mother rows)
     document.getElementById('cpPanel-profile').innerHTML = `
       <div class="cp-info-card">
-        <h3>Parent/Guardian Information</h3>
-        <div class="cp-info-row"><span>Name</span><span>${c.parent_name || '—'}</span></div>
-        <div class="cp-info-row"><span>Email</span><span>${c.parent_email || '—'}</span></div>
-        <div class="cp-info-row"><span>Phone</span><span>${c.parent_phone || '—'}</span></div>
-        <div class="cp-info-row"><span>Address</span><span>${c.parent_address || c.home_address || '—'}</span></div>
+        <h3><span class="cp-n">1</span>Parent / Guardian</h3>
+        <div class="cp-info-row"><span>Name</span><span>${e(c.parent_name || '—')}</span></div>
+        <div class="cp-info-row"><span>Email</span><span>${e(c.parent_email || '—')}</span></div>
+        <div class="cp-info-row"><span>Phone</span><span>${e(c.parent_phone || '—')}</span></div>
+        <div class="cp-info-row"><span>Address</span><span>${e(c.parent_address || c.home_address || '—')}</span></div>
       </div>
       <div class="cp-info-card">
-        <h3>Enrollment</h3>
-        <div class="cp-info-row"><span>Status</span><span>${(c.status || 'active').charAt(0).toUpperCase() + (c.status || 'active').slice(1)}</span></div>
+        <h3><span class="cp-n">2</span>Enrollment</h3>
+        <div class="cp-info-row"><span>Status</span><span>${e((c.status || 'active').charAt(0).toUpperCase() + (c.status || 'active').slice(1))}</span></div>
       </div>
     `;
 
     // Academic tab
     document.getElementById('cpPanel-academic').innerHTML = `
       <div class="cp-info-card">
-        <h3>Academic Background</h3>
-        <div class="cp-info-row"><span>Previous School</span><span>${c.previous_school || '—'}</span></div>
-        <div class="cp-info-row"><span>Class Passed (Previous)</span><span>${c.class_passed_previous || '—'}</span></div>
-        <div class="cp-info-row"><span>Current Class</span><span>${c.class_name}</span></div>
+        <h3><span class="cp-n">1</span>Academic Background</h3>
+        <div class="cp-info-row"><span>Previous School</span><span>${e(c.previous_school || '—')}</span></div>
+        <div class="cp-info-row"><span>Class Passed (Previous)</span><span>${e(c.class_passed_previous || '—')}</span></div>
+        <div class="cp-info-row"><span>Current Class</span><span>${e(c.class_name)}</span></div>
       </div>
       <button class="btn btn-primary" id="cpViewResultsBtn">📋 View Full Results</button>
     `;
@@ -545,7 +547,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     ];
     document.getElementById('cpPanel-documents').innerHTML = `
       <div class="cp-info-card">
-        <h3>Submitted Documents</h3>
+        <h3><span class="cp-n">1</span>Documents at the school office</h3>
         ${docList.map(([label, has]) => `
           <div class="cp-doc-row">
             <span class="cp-doc-status ${has ? 'yes' : 'no'}">${has ? '✓' : '—'}</span>
