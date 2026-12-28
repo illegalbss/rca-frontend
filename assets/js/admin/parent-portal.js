@@ -450,9 +450,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     function highlightTab(tabsId) {
       document.getElementById(tabsId)?.querySelectorAll('.pp-child-tab').forEach(b => {
         const active = b.dataset.adm === child.admission_no;
-        b.style.borderColor = active ? 'var(--color-primary)' : '#e5e7eb';
-        b.style.background  = active ? 'rgba(107,15,26,0.08)' : '#fff';
-        b.style.color       = active ? 'var(--color-primary)' : '#374151';
+        b.classList.toggle('on', active); b.setAttribute('aria-pressed', String(active));
       });
     }
 
@@ -1049,16 +1047,18 @@ document.addEventListener('DOMContentLoaded', async () => {
           const accessFee = Number(feeData.ict_fee_amount || 0);
           const accessBal = Math.max(accessFee - Number(feeData.ict_fee_paid || 0), 0);
           const schoolBal = Math.max(Number(feeData.balance || 0) - accessBal, 0);
-          const row = (label, bal) => `<li style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid #fde68a">
-              <span>${label}</span>
-              <strong>${bal > 0 ? fmt(bal) + ' to pay' : '✓ Paid'}</strong></li>`;
+          const row = (n, label, bal) => `<li class="ppr-need${bal > 0 ? '' : ' done'}">
+              <span class="ppr-n">${bal > 0 ? n : '✓'}</span><span>${escText(label)}</span>
+              <strong>${bal > 0 ? escText(fmt(bal)) + ' to pay' : 'Paid'}</strong></li>`;
           content.innerHTML = `
-            <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:10px;padding:18px 20px;color:#92400e">
-              <p style="margin:0 0 10px;text-align:center">🔒 Results for ${TERM_LABELS[term]} open once both of these are paid:</p>
-              <ul style="list-style:none;margin:0;padding:0;font-size:0.88rem">
-                ${row(`School fees — ${TERM_LABELS[term]}`, schoolBal)}
-                ${accessFee > 0 ? row('Result Access Fee (ICT/Portal)', accessBal) : ''}
+            <div class="ppr-note">
+              <div class="ppr-note-ico" aria-hidden="true">🔒</div>
+              <div class="ppr-note-h">${escText(TERM_LABELS[term])} results open once these are paid</div>
+              <ul class="ppr-needs">
+                ${row(1, `School fees — ${TERM_LABELS[term]}`, schoolBal)}
+                ${accessFee > 0 ? row(2, 'Result Access Fee (ICT / Portal)', accessBal) : ''}
               </ul>
+              <a class="btn btn-primary ppr-pay" href="#" onclick="showPage('payments', document.querySelector('.pp-nav-link[data-page=payments]')); return false;">💳 Go to Fees &amp; Payments</a>
             </div>`;
           return;
         }
@@ -1070,8 +1070,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       const approval = approvals.find(a => a.class_name === child.class_name);
       if (!approval || approval.status !== 'approved') {
         content.innerHTML = `
-          <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:20px;text-align:center;color:#1e40af">
-            📋 Results for ${TERM_LABELS[term]} haven't been approved for release yet. Please check back soon.
+          <div class="ppr-note">
+            <div class="ppr-note-ico" aria-hidden="true">📋</div>
+            <div class="ppr-note-h">${escText(TERM_LABELS[term])} results are not out yet</div>
+            <p class="ppr-note-p">The school is still checking them. Please look again soon.</p>
           </div>`;
         return;
       }
@@ -1165,13 +1167,43 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
       }
     } catch (e) {
-      content.innerHTML = `<p style="color:#dc2626;font-size:0.85rem">Could not check results access: ${e.message}</p>`;
+      content.innerHTML = `<p style="color:#b91c1c;font-size:0.85rem">Could not check results access: ${escText(e.message)}</p>`;
     }
   }
 
   document.getElementById('resultTermSelect')?.addEventListener('change', () => {
+    syncResultTermPills();
     if (selectedResultChild) renderResults(selectedResultChild);
   });
+
+  // Term buttons (1 First Term · 2 Second Term · 3 Third Term) in place of the
+  // plain drop-down; the drop-down stays underneath and still drives the page.
+  function syncResultTermPills() {
+    const sel = document.getElementById('resultTermSelect');
+    document.querySelectorAll('.ppr-term').forEach(b => {
+      const on = sel && b.dataset.term === sel.value;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  (function buildResultTermPills() {
+    const sel = document.getElementById('resultTermSelect');
+    const bar = sel && sel.closest('.pp-term-selector');
+    if (!bar || bar.querySelector('.ppr-terms')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'ppr-terms';
+    wrap.setAttribute('role', 'group'); wrap.setAttribute('aria-label', 'Choose the term');
+    [...sel.options].forEach((o, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'ppr-term'; b.dataset.term = o.value;
+      const n = document.createElement('span'); n.className = 'ppr-n'; n.textContent = String(i + 1);
+      b.appendChild(n); b.appendChild(document.createTextNode(o.textContent));
+      b.addEventListener('click', () => { if (sel.value !== o.value) { sel.value = o.value; sel.dispatchEvent(new Event('change')); } });
+      wrap.appendChild(b);
+    });
+    bar.classList.add('ppr-bar');
+    bar.appendChild(wrap);
+    syncResultTermPills();
+  })();
 
   /* ============================================
      ATTENDANCE PAGE

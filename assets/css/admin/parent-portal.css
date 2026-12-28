@@ -1962,3 +1962,42 @@ strong.tone-good { color: #059669; } strong.tone-ok { color: #d97706; } strong.t
   .ppf-box { padding: 8px; } .ppf-box b { font-size: .9rem; }
   #page-payments .pp-recent-item { margin: 0 10px 10px; }
 }
+
+/* ==== Results — maroon & gold step design (Dec 2026) ==== */
+#page-results .pp-term-selector.ppr-bar { position: relative; flex-wrap: wrap; gap: 10px; border: 1px solid #ece4da; border-radius: 18px; box-shadow: 0 6px 22px rgba(59, 7, 16, .06); }
+#page-results .ppr-bar > label, #page-results .ppr-bar > select { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0; pointer-events: none; }
+.ppr-terms { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.ppr-term { display: inline-flex; align-items: center; gap: 8px; flex: 1 1 140px; justify-content: center; padding: 9px 14px; border-radius: 999px; border: 1px solid #efe2cc; background: #fbf6ef; color: #6b5a4a; font: inherit; font-weight: 700; font-size: .86rem; cursor: pointer; }
+.ppr-term:hover { border-color: #E8B02A; color: #3b0710; }
+.ppr-term.on { background: linear-gradient(135deg, #6B0F1A, #4a0a13); border-color: #4a0a13; color: #F4D58A; box-shadow: 0 2px 8px rgba(74, 10, 19, .25); }
+.ppr-n { width: 24px; height: 24px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%); color: #F4D58A; font: 700 .8rem/1 Georgia, serif; }
+.ppr-term.on .ppr-n { background: #F4D58A; color: #4a0a13; }
+#page-results .pp-rh { position: relative; overflow: hidden; border-radius: 18px; }
+#page-results .pp-rh::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #E8B02A, #6B0F1A 50%, #E8B02A); }
+#page-results .pp-result-wrap { position: relative; border: 1px solid #ece4da; border-radius: 18px; box-shadow: 0 6px 22px rgba(59, 7, 16, .07); }
+#page-results .pp-result-wrap::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; z-index: 1; background: linear-gradient(90deg, #E8B02A, #6B0F1A 50%, #E8B02A); }
+#page-results .pp-result-table thead th { background: #fbf6ef; color: #6B0F1A; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; font-size: .72rem; border-bottom: 1px solid #efe2cc; padding-top: 14px; }
+#page-results .pp-result-table thead th small { color: #8a7a6a; opacity: 1; text-transform: none; }
+#page-results .pp-rt-subject { color: #3b0710; font-weight: 600; }
+#page-results .pp-rt-total { color: #3b0710; }
+#page-results .pp-rt-remarks { background: #fffdf9; border-top: 1px solid #efe2cc; }
+#page-results .pp-rt-remarks strong { font-family: Georgia, serif; color: #6B0F1A; }
+#page-results #ppAnnual h4 { font-family: Georgia, 'Times New Roman', serif !important; color: #3b0710 !important; }
+.ppr-note { max-width: 560px; margin: 6px auto; text-align: center; position: relative; overflow: hidden; background: #fff; border: 1px solid #ece4da; border-radius: 18px; padding: 24px 20px 20px; box-shadow: 0 6px 22px rgba(59, 7, 16, .07); }
+.ppr-note::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #E8B02A, #6B0F1A 50%, #E8B02A); }
+.ppr-note-ico { width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%); box-shadow: 0 0 0 3px #fff, 0 0 0 4px #ead9b8; }
+.ppr-note-h { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 1.08rem; color: #3b0710; margin-bottom: 12px; }
+.ppr-note-p { margin: 0; font-size: .88rem; color: #6b5a4a; }
+.ppr-needs { list-style: none; margin: 0 0 14px; padding: 0; text-align: left; }
+.ppr-need { display: flex; align-items: center; gap: 10px; background: #fbf6ef; border: 1px solid #efe2cc; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: .88rem; color: #3b2a1f; }
+.ppr-need > span:nth-child(2) { flex: 1; }
+.ppr-need strong { color: #6B0F1A; white-space: nowrap; }
+.ppr-need.done { background: #f0fdf4; border-color: #bbf7d0; }
+.ppr-need.done .ppr-n { background: #16a34a; color: #fff; }
+.ppr-need.done strong { color: #166534; }
+.ppr-pay { border-radius: 999px; padding: 10px 22px; font-weight: 700; }
+@media (max-width: 480px) {
+  .ppr-terms { flex-wrap: nowrap; gap: 6px; }
+  .ppr-term { flex: 1 1 0; min-width: 0; gap: 4px; padding: 8px 2px; font-size: .7rem; white-space: nowrap; }
+  .ppr-term .ppr-n { width: 20px; height: 20px; font-size: .7rem; }
+}
