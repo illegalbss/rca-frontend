@@ -19,37 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const fmt = n => '₦' + Number(n || 0).toLocaleString('en-NG', { maximumFractionDigits: 2 });
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  const css = document.createElement('style');
-  css.textContent = `
-    .ft-ov { position: fixed; inset: 0; z-index: 9600; background: rgba(30, 10, 14, .55); display: flex; align-items: center; justify-content: center; padding: 14px; }
-    .ft-box { position: relative; background: #fff; width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; border-radius: 20px; box-shadow: 0 30px 70px rgba(30, 10, 14, .35); }
-    .ft-box::before { content: ''; display: block; height: 5px; background: linear-gradient(90deg, #E8B02A, #6B0F1A, #E8B02A); }
-    .ft-head { display: flex; align-items: center; gap: 12px; padding: 18px 20px 14px; background: linear-gradient(180deg, #fbf6ef, #fff); border-bottom: 1px solid #f1e8dc; }
-    .ft-mono { width: 46px; height: 46px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%); color: #F4D58A; font: 700 1rem/1 Georgia, serif; }
-    .ft-title { font-family: Georgia, 'Times New Roman', serif; font-size: 1.12rem; font-weight: 700; color: #3b0710; }
-    .ft-who { font-family: Georgia, serif; text-transform: uppercase; letter-spacing: .05em; font-size: .78rem; color: #6B0F1A; margin-top: 2px; overflow-wrap: anywhere; }
-    .ft-x { margin-left: auto; width: 32px; height: 32px; flex: none; border-radius: 50%; border: 0; background: #f6f1ec; color: #6b5a4c; cursor: pointer; font-size: .95rem; }
-    .ft-body { padding: 16px 20px 20px; }
-    .ft-step { display: flex; align-items: center; gap: 10px; font-family: Georgia, serif; font-weight: 700; color: #3b0710; margin: 4px 0 10px; }
-    .ft-n { width: 26px; height: 26px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%); color: #F4D58A; font-size: .85rem; }
-    .ft-body label { display: block; font-size: .72rem; font-weight: 700; color: #6b5a4a; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
-    .ft-body .form-control { width: 100%; box-sizing: border-box; border: 1.5px solid #e6dccf; border-radius: 10px; min-height: 42px; margin-bottom: 12px; }
-    .ft-body .form-control:focus { outline: none; border-color: #E8B02A; box-shadow: 0 0 0 3px rgba(232, 176, 42, .25); }
-    .ft-note { background: #fbf6ef; border: 1px solid #efe2cc; border-radius: 12px; padding: 9px 12px; font-size: .78rem; color: #5b4636; line-height: 1.5; margin: -4px 0 12px; }
-    .ft-err { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; border-radius: 10px; padding: 8px 12px; font-size: .8rem; margin-bottom: 12px; }
-    .ft-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-    .ft-terms { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .ft-terms label { display: inline-flex; align-items: center; gap: 6px; margin: 0; text-transform: none; letter-spacing: 0; font-size: .84rem; font-weight: 600; color: #3b0710; background: #fbf6ef; border: 1px solid #efe2cc; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
-    .ft-have { margin-bottom: 14px; }
-    .ft-adj { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fbf6ef; border: 1px solid #efe2cc; border-radius: 12px; padding: 8px 12px; margin-bottom: 6px; font-size: .8rem; color: #3b0710; }
-    .ft-adj button { flex: none; background: #fff; border: 1px solid #fecaca; color: #b91c1c; border-radius: 999px; padding: 4px 10px; font-size: .72rem; font-weight: 700; cursor: pointer; }
-    .ft-acts { display: flex; gap: 10px; margin-top: 4px; }
-    .ft-acts .btn { flex: 1; justify-content: center; min-height: 44px; border-radius: 999px; }
-    .ft-acts .btn-primary { background: linear-gradient(135deg, #6B0F1A, #4a0a13); border-color: #4a0a13; color: #F4D58A; font-weight: 700; }
-    .ft-acts .btn-outline { border-color: #d9c9b4; color: #6B0F1A; }
-    @media (max-width: 480px) { .ft-ov { align-items: flex-end; padding: 0; } .ft-box { border-radius: 20px 20px 0 0; max-height: 90vh; } .ft-two { grid-template-columns: 1fr; } }
-  `;
-  document.head.appendChild(css);
+  // Pop-up styles (.ft-*) live in rca-look.css so other staff pages can use them.
 
   const pupil = () => {
     const d = window._rpCurrent && window._rpCurrent();

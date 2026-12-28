@@ -525,7 +525,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       data = await window.RCA_API.call('/ict-enrollments/payments-report?' + new URLSearchParams({ term: viewTerm }));
     } catch (e) {
-      listBox.innerHTML = `<p style="text-align:center;color:#dc2626;padding:20px;font-size:0.85rem">Could not load report: ${e.message}</p>`;
+      listBox.innerHTML = `<p style="text-align:center;color:#dc2626;padding:20px;font-size:0.85rem">Could not load report: ${escHtml(e.message)}</p>`;
       return;
     }
 
@@ -618,34 +618,41 @@ document.addEventListener('DOMContentLoaded', async () => {
     const pupilName = escHtml(enrollment.pupil_full_name);
     const fee = pupilFee(enrollment); // this pupil's price (custom or standard)
     const modal = document.createElement('div');
-    modal.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,0.5);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px';
+    modal.className = 'ft-ov';
+    const initials = String(enrollment.pupil_full_name || '').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('').toUpperCase();
     modal.innerHTML = `
-      <div style="background:#fff;border-radius:16px;width:100%;max-width:420px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
-        <h3 style="margin-bottom:4px;color:var(--color-primary);font-size:1rem">Record Payment</h3>
-        <p style="font-size:0.8rem;color:#6b7280;margin-bottom:16px">${pupilName} — ${TERM_LABELS[viewTerm]} Practical Programme fee (${fmt(fee)})</p>
-        <div class="form-group">
-          <label>Amount (₦)</label>
-          <input type="number" id="ictPracticalPayAmount" class="form-control" value="${fee}" min="0">
+      <div class="ft-box" role="dialog" aria-modal="true" aria-label="Record Practical Programme payment">
+        <div class="ft-head">
+          <div class="ft-mono" aria-hidden="true">${escHtml(initials)}</div>
+          <div style="min-width:0"><div class="ft-title">Practical Programme fee</div>
+            <div class="ft-who">${pupilName} · ${escHtml(TERM_LABELS[viewTerm])}</div></div>
+          <button type="button" class="ft-x" id="ictPracticalPayX" aria-label="Close">&#10005;</button>
         </div>
-        <div class="form-group">
-          <label>Payment Method</label>
+        <div class="ft-body">
+          <div class="ft-note">Fee for this pupil: <b>${escHtml(fmt(fee))}</b>. This is the after-school club fee, not the ICT / Portal Fee.</div>
+          <div class="ft-step"><span class="ft-n">1</span> How much was paid?</div>
+          <label for="ictPracticalPayAmount">Amount (₦)</label>
+          <input type="number" id="ictPracticalPayAmount" class="form-control" value="${Number(fee) || 0}" min="0">
+          <div class="ft-step"><span class="ft-n">2</span> How was it paid?</div>
+          <label for="ictPracticalPayMethod">Payment method</label>
           <select id="ictPracticalPayMethod" class="form-control">
             <option value="Cash">Cash</option>
             <option value="Bank Transfer">Bank Transfer</option>
             <option value="POS">POS</option>
             <option value="Online">Online</option>
           </select>
-        </div>
-        <div id="ictPracticalPayError" style="display:none;background:#fef2f2;border:1px solid #fca5a5;color:#dc2626;border-radius:8px;padding:8px 12px;font-size:0.8rem;margin-bottom:12px"></div>
-        <div style="display:flex;gap:10px">
-          <button class="btn btn-outline" style="flex:1" id="ictPracticalPayCancelBtn">Cancel</button>
-          <button class="btn btn-primary" style="flex:1" id="ictPracticalPaySaveBtn">Record</button>
+          <div id="ictPracticalPayError" class="ft-err"></div>
+          <div class="ft-acts">
+            <button type="button" class="btn btn-outline" id="ictPracticalPayCancelBtn">Cancel</button>
+            <button type="button" class="btn btn-primary" id="ictPracticalPaySaveBtn">Record</button>
+          </div>
         </div>
       </div>`;
     document.body.appendChild(modal);
 
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
     document.getElementById('ictPracticalPayCancelBtn').addEventListener('click', () => modal.remove());
+    document.getElementById('ictPracticalPayX').addEventListener('click', () => modal.remove());
     document.getElementById('ictPracticalPaySaveBtn').addEventListener('click', async () => {
       const errorBox = document.getElementById('ictPracticalPayError');
       const amount = Number(document.getElementById('ictPracticalPayAmount').value);
@@ -691,7 +698,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (ictReportSearch) qs.set('search', ictReportSearch);
       data = await window.RCA_API.call('/payments/ict-fee-report?' + qs.toString());
     } catch (e) {
-      listBox.innerHTML = `<p style="text-align:center;color:#dc2626;padding:20px;font-size:0.85rem">Could not load report: ${e.message}</p>`;
+      listBox.innerHTML = `<p style="text-align:center;color:#dc2626;padding:20px;font-size:0.85rem">Could not load report: ${escHtml(e.message)}</p>`;
       return;
     }
 

@@ -1463,83 +1463,82 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderFinancialProfile(data) {
     const s = data.student;
     profileData = data;
+    const e = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const row = (k, v, cls) => `<div class="fp-line${cls ? ' ' + cls : ''}"><span>${k}</span><span>${v}</span></div>`;
 
-    const termCards = ['term1', 'term2', 'term3'].map(term => {
+    const termCards = ['term1', 'term2', 'term3'].map((term, i) => {
       const b = data.breakdown[term];
+      const head = `<div class="fp-term-h"><span class="fp-n">${i + 1}</span><span class="fp-term-name">${e(TERM_LABELS[term])}</span>`;
       if (!b) {
-        return `
-          <div style="border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin-bottom:12px">
-            <div style="font-weight:700;font-size:0.85rem;margin-bottom:6px">${TERM_LABELS[term]}</div>
-            <p style="font-size:0.78rem;color:#9ca3af;margin:0">No fee schedule set for this term.</p>
-          </div>`;
+        return `<div class="fp-term">${head}</div><p class="fp-muted">No fee schedule set for this term.</p></div>`;
       }
-      const lineRows = (b.lines || []).map(l => `
-        <div style="display:flex;justify-content:space-between;font-size:0.78rem;padding:2px 0">
-          <span>${l.label}</span><span>${fmt(l.amount)}</span>
-        </div>`).join('');
+      const lineRows = (b.lines || []).map(l => row(e(l.label), e(fmt(l.amount)))).join('');
       const adjRows = (b.adjustments || []).map(a => {
         const isCharge = a.adjustment_type === 'additional_charge';
-        return `
-          <div style="display:flex;justify-content:space-between;font-size:0.78rem;padding:2px 0;color:${isCharge ? '#dc2626' : '#059669'}">
-            <span>${a.description || a.adjustment_type.replace('_', ' ')}</span><span>${isCharge ? '+' : '-'}${fmt(a.amount)}</span>
-          </div>`;
+        return row(e(a.description || String(a.adjustment_type || '').replace('_', ' ')), (isCharge ? '+' : '−') + e(fmt(a.amount)), isCharge ? 'fp-charge' : 'fp-off');
       }).join('');
       return `
-        <div style="border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin-bottom:12px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-            <span style="font-weight:700;font-size:0.85rem">${TERM_LABELS[term]}</span>
-            <span style="display:flex;gap:6px;align-items:center">
-              <button class="btn btn-outline btn-sm" data-print-statement="${term}" style="font-size:0.7rem;padding:3px 10px">&#128424; Print Statement</button>
-              <span class="${BADGE[b.status]}">${STATUS_LABEL[b.status]}</span>
+        <div class="fp-term">
+          ${head}
+            <span class="fp-term-acts">
+              <span class="${BADGE[b.status] || ''}">${e(STATUS_LABEL[b.status] || b.status)}</span>
+              <button class="btn btn-outline btn-sm" data-print-statement="${term}">&#128424; Statement</button>
             </span>
           </div>
-          ${lineRows}
-          <div style="border-top:1px dashed #e5e7eb;margin:6px 0"></div>
-          <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:600;padding:2px 0"><span>Gross Total</span><span>${fmt(b.gross_total)}</span></div>
-          ${adjRows}
-          <div style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:700;padding:4px 0;color:#1a3a5c"><span>Net Total (School Fees)</span><span>${fmt(b.net_total)}</span></div>
-          <div style="display:flex;justify-content:space-between;font-size:0.78rem;padding:2px 0"><span>Total Paid</span><span>${fmt(b.amount_paid)}</span></div>
-          <div style="display:flex;justify-content:space-between;font-size:0.78rem;padding:2px 0;font-weight:600;color:${b.balance > 0 ? '#dc2626' : '#059669'}"><span>Outstanding Balance</span><span>${fmt(b.balance)}</span></div>
+          <div class="fp-boxes">
+            <div class="fp-box"><span>School fees</span><b>${e(fmt(b.net_total))}</b></div>
+            <div class="fp-box"><span>Paid</span><b class="fp-ok">${e(fmt(b.amount_paid))}</b></div>
+            <div class="fp-box fp-main"><span>Still owing</span><b>${e(fmt(b.balance))}</b></div>
+          </div>
+          <details class="fp-more">
+            <summary>See how the fee is made up</summary>
+            ${lineRows}
+            ${row('Gross total', e(fmt(b.gross_total)), 'fp-strong')}
+            ${adjRows}
+            ${row('Net total (school fees)', e(fmt(b.net_total)), 'fp-strong')}
+          </details>
           ${b.ict_fee_amount ? `
-          <div style="border-top:1px solid #f1f5f9;margin:10px 0 6px;padding-top:8px">
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem">
-              <span style="font-weight:600;color:#6b7280">ICT / Portal Fee (tracked separately from School Fees)</span>
-              <span class="${BADGE[b.ict_fee_status]}">${STATUS_LABEL[b.ict_fee_status]}</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:#6b7280;padding:2px 0"><span>Amount</span><span>${fmt(b.ict_fee_amount)}</span></div>
-            <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:#6b7280;padding:2px 0"><span>Paid</span><span>${fmt(b.ict_fee_paid)}</span></div>
-            <div style="display:flex;justify-content:space-between;font-size:0.75rem;padding:2px 0;color:${b.ict_fee_balance > 0 ? '#dc2626' : '#059669'}"><span>Balance</span><span>${fmt(b.ict_fee_balance)}</span></div>
+          <div class="fp-ict">
+            <div class="fp-ict-h"><span>ICT / Portal Fee <small>(kept separate from school fees)</small></span><span class="${BADGE[b.ict_fee_status] || ''}">${e(STATUS_LABEL[b.ict_fee_status] || b.ict_fee_status)}</span></div>
+            ${row('Amount', e(fmt(b.ict_fee_amount)))}${row('Paid', e(fmt(b.ict_fee_paid)))}${row('Balance', e(fmt(b.ict_fee_balance)), b.ict_fee_balance > 0 ? 'fp-charge' : 'fp-off')}
           </div>` : ''}
         </div>`;
     }).join('');
 
     profileHistory = data.payment_history || [];
     const historyRows = profileHistory.map(p => `
-      <tr style="${p.voided ? 'opacity:0.5' : ''}">
-        <td style="font-size:0.75rem;${p.voided ? 'text-decoration:line-through' : ''}">${new Date(p.payment_date).toLocaleDateString()}</td>
-        <td style="font-size:0.75rem;font-weight:600">${TERM_LABELS[p.term] || p.term}</td>
-        <td style="font-size:0.75rem">${p.fee_type || '—'}</td>
-        <td style="font-size:0.75rem;${p.voided ? 'text-decoration:line-through' : ''}">${fmt(p.amount)}</td>
-        <td style="font-size:0.75rem">${p.payment_method || ''}</td>
-        <td style="font-size:0.75rem;white-space:nowrap">${p.voided
-          ? 'VOIDED' + (p.void_reason ? ' — ' + p.void_reason : '')
-          : `<button class="btn btn-outline btn-sm" data-pay-action="move" data-id="${p.id}" style="font-size:0.7rem;padding:3px 8px">Change Term</button>
-             <button class="btn btn-outline btn-sm" data-pay-action="void" data-id="${p.id}" style="font-size:0.7rem;padding:3px 8px;color:#dc2626;border-color:#fca5a5">Void</button>`}</td>
+      <tr class="${p.voided ? 'fp-void' : ''}">
+        <td>${e(new Date(p.payment_date).toLocaleDateString('en-GB'))}</td>
+        <td><b>${e(TERM_LABELS[p.term] || p.term)}</b></td>
+        <td>${e(p.fee_type || '—')}</td>
+        <td><b>${e(fmt(p.amount))}</b></td>
+        <td>${e(p.payment_method || '')}</td>
+        <td style="white-space:nowrap">${p.voided
+          ? 'VOIDED' + (p.void_reason ? ' — ' + e(p.void_reason) : '')
+          : `<button class="btn btn-outline btn-sm" data-pay-action="move" data-id="${Number(p.id)}">Change Term</button>
+             <button class="btn btn-outline btn-sm fp-danger" data-pay-action="void" data-id="${Number(p.id)}">Void</button>`}</td>
       </tr>`).join('');
 
+    const initials = String(s.full_name || '').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('').toUpperCase();
+    const catNote = (FEE_CAT_LABELS[s.fee_category] || s.fee_category) + ' fee structure' +
+      (s.fee_category === 'custom' && s.custom_fee_amount ? ' (' + fmt(s.custom_fee_amount) + ')' : '') +
+      (s.fee_category === 'new_intake' && s.new_intake_term ? ' (' + TERM_LABELS[s.new_intake_term] + ' only — standard fee every other term)' : '');
     document.getElementById('finProfileBody').innerHTML = `
-      <div style="margin-bottom:16px">
-        <div style="font-weight:700;font-size:1rem;color:#111827">${s.full_name}</div>
-        <div style="font-size:0.8rem;color:#6b7280">${s.admission_no} · ${s.class_name} · ${FEE_CAT_LABELS[s.fee_category] || s.fee_category} fee structure${s.fee_category === 'custom' && s.custom_fee_amount ? ' (' + fmt(s.custom_fee_amount) + ')' : ''}${s.fee_category === 'new_intake' && s.new_intake_term ? ' (' + TERM_LABELS[s.new_intake_term] + ' only — standard fee applies every other term)' : ''}</div>
-        <div style="font-size:0.75rem;color:#9ca3af;margin-top:2px">Session: ${data.session}</div>
+      <div class="fp-id">
+        <div class="fp-mono" aria-hidden="true">${e(initials)}</div>
+        <div style="min-width:0">
+          <div class="fp-name">${e(s.full_name)}</div>
+          <div class="fp-meta">${e(s.admission_no)} · ${e(s.class_name)} · Session ${e(data.session)}</div>
+          <span class="fp-cat">${e(catNote)}</span>
+        </div>
       </div>
-      <div style="font-size:0.72rem;font-weight:700;color:#6b7280;text-transform:uppercase;margin-bottom:8px">Fee Breakdown by Term</div>
+      <div class="fp-sec">Fees by term</div>
       ${termCards}
-      <div style="font-size:0.72rem;font-weight:700;color:#6b7280;text-transform:uppercase;margin:16px 0 8px">Payment History</div>
-      <div style="overflow-x:auto">
-        <table class="finance-table" style="width:100%">
+      <div class="fp-sec">Payment history</div>
+      <div class="fp-hist">
+        <table class="finance-table fp-table">
           <thead><tr><th>Date</th><th>Term</th><th>Type</th><th>Amount</th><th>Method</th><th>Action</th></tr></thead>
-          <tbody>${historyRows || '<tr><td colspan="6" style="text-align:center;color:#9ca3af;padding:1rem">No payments recorded.</td></tr>'}</tbody>
+          <tbody>${historyRows || '<tr><td colspan="6" style="text-align:center;color:#8a7a6a;padding:1rem">No payments recorded.</td></tr>'}</tbody>
         </table>
       </div>
     `;

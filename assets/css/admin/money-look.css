@@ -176,11 +176,11 @@
 /* Pop-up headers that were still navy blue (Finance Reports: Fee Structure,
    Discount, Financial Profile …) now use the maroon & gold look. */
 @media screen {
-  .rca-look [style*="background:#1a3a5c"] {
+  [style*="background:#1a3a5c"] {
     background: linear-gradient(135deg, #6B0F1A, #3b0710) !important;
     border-bottom: 3px solid #E8B02A;
   }
-  .rca-look [style*="background:#1a3a5c"] > span:first-child {
+  [style*="background:#1a3a5c"] > span:first-child {
     font-family: Georgia, 'Times New Roman', serif; color: #F4D58A !important; font-size: 1.05rem !important;
   }
   #feeCategoryModal .form-label, #feeAdjModal .form-label {
@@ -193,4 +193,48 @@
   #feeCategoryModal p[id$="StudentName"], #feeAdjModal p[id$="StudentName"] {
     font-family: Georgia, serif; text-transform: uppercase; letter-spacing: .05em; color: #3b0710 !important;
   }
+}
+
+/* ---- Student Financial Profile pop-up (Finance Reports) ---- */
+#finProfileModal > div { border-radius: 20px !important; }
+.fp-id { display: flex; align-items: center; gap: 14px; padding: 4px 0 16px; border-bottom: 1px solid #f1e8dc; margin-bottom: 14px; }
+.fp-mono { width: 56px; height: 56px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%); color: #F4D58A; font: 700 1.2rem/1 Georgia, serif; box-shadow: 0 0 0 3px #fff, 0 0 0 4px #ead9b8; }
+.fp-name { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 1.15rem; color: #3b0710; text-transform: uppercase; letter-spacing: .05em; overflow-wrap: anywhere; }
+.fp-meta { font-size: .8rem; color: #8a7a6a; margin-top: 2px; }
+.fp-cat { display: inline-block; margin-top: 6px; font-size: .72rem; font-weight: 700; color: #6B0F1A; background: #fbf6ef; border: 1px solid #efe2cc; border-radius: 999px; padding: 3px 10px; }
+.fp-sec { font-size: .72rem; font-weight: 700; color: #6B0F1A; text-transform: uppercase; letter-spacing: .05em; margin: 6px 0 10px; }
+.fp-term { position: relative; border: 1px solid #ece4da; border-radius: 16px; padding: 16px 14px 12px; margin-bottom: 12px; background: #fff; overflow: hidden; }
+.fp-term::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #E8B02A, #6B0F1A 50%, #E8B02A); }
+.fp-term-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.fp-n { width: 26px; height: 26px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%); color: #F4D58A; font: 700 .85rem/1 Georgia, serif; }
+.fp-term-name { font-family: Georgia, serif; font-weight: 700; color: #3b0710; font-size: 1rem; }
+.fp-term-acts { margin-left: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.fp-term-acts .btn { border-radius: 999px; border-color: #d9c9b4; color: #6B0F1A; font-size: .72rem; padding: 4px 12px; }
+.fp-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.fp-box { background: #fbf6ef; border: 1px solid #efe2cc; border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.fp-box span { display: block; font-size: .64rem; font-weight: 700; color: #6b5a4a; text-transform: uppercase; letter-spacing: .03em; }
+.fp-box b { display: block; margin-top: 3px; font-family: var(--font-heading, inherit); font-size: 1rem; color: #3b0710; overflow-wrap: anywhere; }
+.fp-box b.fp-ok { color: #15803d; }
+.fp-box.fp-main { background: linear-gradient(135deg, #6B0F1A, #3b0710); border-color: #3b0710; }
+.fp-box.fp-main span { color: #F4D58A; } .fp-box.fp-main b { color: #fff; }
+.fp-more summary { cursor: pointer; font-size: .78rem; font-weight: 700; color: #6B0F1A; padding: 4px 0; }
+.fp-line { display: flex; justify-content: space-between; gap: 10px; font-size: .8rem; color: #3b2a1f; padding: 3px 0; border-bottom: 1px dashed #f1e8dc; }
+.fp-line.fp-strong { font-weight: 700; color: #3b0710; }
+.fp-line.fp-off { color: #15803d; } .fp-line.fp-charge { color: #b91c1c; }
+.fp-ict { margin-top: 10px; background: #fffdf9; border: 1px solid #efe2cc; border-radius: 12px; padding: 8px 12px; }
+.fp-ict-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .78rem; font-weight: 700; color: #6b5a4a; margin-bottom: 4px; }
+.fp-ict-h small { font-weight: 400; }
+.fp-muted { font-size: .8rem; color: #8a7a6a; margin: 0; }
+.fp-hist { overflow: visible; }
+.fp-table th { background: #fbf6ef !important; color: #6B0F1A !important; }
+.fp-table td { font-size: .78rem; border-bottom-color: #f4ede4; }
+.fp-table .btn { border-radius: 999px; font-size: .7rem; padding: 3px 10px; border-color: #d9c9b4; color: #6B0F1A; }
+.fp-table .btn.fp-danger { color: #b91c1c; border-color: #fecaca; }
+.fp-void td { opacity: .55; text-decoration: line-through; }
+@media (max-width: 600px) {
+  .fp-table thead { display: none; }
+  .fp-table, .fp-table tbody, .fp-table tr, .fp-table td { display: block; width: 100%; }
+  .fp-table tr { border: 1px solid #efe2cc; border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; background: #fffdf9; }
+  .fp-table td { border: 0 !important; padding: 2px 0 !important; }
+  .fp-box b { font-size: .88rem; }
 }
