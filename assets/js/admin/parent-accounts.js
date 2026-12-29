@@ -510,9 +510,9 @@
     const logo = new URL('../assets/images/logo.png', location.href).href;
     const site = 'www.royalcrystalacademy.com.ng/parent-login.html';
     w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${r.reset ? "Parent Portal Password Reset" : "Parent Portal Activation"}</title>
-      <style>body{font-family:Arial,sans-serif;margin:0;padding:24px;color:#111827}.slip{border:2px dashed #13306b;border-radius:10px;padding:20px;max-width:480px;margin:auto}
+      <style>body{font-family:Arial,sans-serif;margin:0;padding:24px;color:#111827}.slip{border:2px dashed #6B0F1A;border-radius:10px;padding:20px;max-width:480px;margin:auto}
       .h{display:flex;align-items:center;gap:10px;border-bottom:2px solid #c9960c;padding-bottom:8px;margin-bottom:12px}.h img{width:48px;height:48px}
-      .n{font-family:Georgia,serif;font-weight:700;color:#13306b;font-size:18px;text-transform:uppercase}.code{font-family:monospace;font-size:28px;font-weight:700;letter-spacing:.15em;text-align:center;background:#eef3fb;border-radius:8px;padding:10px;margin:10px 0}
+      .n{font-family:Georgia,serif;font-weight:700;color:#6B0F1A;font-size:18px;text-transform:uppercase}.code{font-family:monospace;font-size:28px;font-weight:700;letter-spacing:.15em;text-align:center;background:#fbf6ef;border-radius:8px;padding:10px;margin:10px 0}
       ol{font-size:13px;padding-left:18px;line-height:1.6}small{color:#6b7280;font-size:11px}</style></head><body>
       <div class="slip"><div class="h"><img src="${logo}"><div><div class="n">Royal Crystal Academy</div><small>${r.reset ? "Parent Portal Password Reset" : "Parent Portal Activation"}</small></div></div>
       <p style="font-size:13px;margin:0">Dear <strong>${esc(r.full_name)}</strong>, your ${r.reset ? "password reset" : "activation"} code is:</p>
@@ -763,12 +763,12 @@
         .slip { border: 1.5px dashed #9ca3af; padding: 9px 11px; height: 68mm; overflow: hidden; break-inside: avoid; page-break-inside: avoid; font-size: 10.5px; }
         .h { display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #c9960c; padding-bottom: 5px; margin-bottom: 6px; }
         .h img { width: 30px; height: 30px; }
-        .n { font-family: Georgia, serif; font-weight: 700; color: #13306b; font-size: 13px; text-transform: uppercase; }
+        .n { font-family: Georgia, serif; font-weight: 700; color: #6B0F1A; font-size: 13px; text-transform: uppercase; }
         .t { font-size: 9.5px; color: #6b7280; }
         .row { display: flex; gap: 6px; line-height: 1.35; margin-bottom: 2px; }
         .row span { width: 46px; flex-shrink: 0; color: #6b7280; }
         .row i { font-style: normal; color: #6b7280; font-weight: 400; }
-        .code { font-family: 'Courier New', monospace; font-size: 20px; font-weight: 700; letter-spacing: .12em; text-align: center; background: #eef3fb; border-radius: 6px; padding: 5px; margin: 5px 0; }
+        .code { font-family: 'Courier New', monospace; font-size: 20px; font-weight: 700; letter-spacing: .12em; text-align: center; background: #fbf6ef; border-radius: 6px; padding: 5px; margin: 5px 0; }
         ol { margin: 0; padding-left: 16px; line-height: 1.4; }
         .f { font-size: 8.5px; color: #6b7280; margin-top: 4px; }
         .tip { font-size: 11px; color: #6b7280; margin: 0 0 6px; }

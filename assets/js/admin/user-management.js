@@ -253,11 +253,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         .hd img { width:52px; height:52px; object-fit:contain; }
         .hd .n { font-family:Georgia, serif; font-weight:700; color:#6B0F1A; font-size:20px; text-transform:uppercase; }
         .hd .m { font-style:italic; color:#9a7a10; font-size:12px; }
-        h1 { font-size:16px; color:#13306b; margin:0 0 2px; }
+        h1 { font-size:16px; color:#6B0F1A; margin:0 0 2px; }
         .meta { color:#6b7280; margin-bottom:10px; }
         table { width:100%; border-collapse:collapse; table-layout:fixed; }
         thead { display:table-header-group; }      /* header repeats on every page */
-        th { background:#13306b; color:#fff; text-align:left; padding:6px; font-size:10px; text-transform:uppercase; }
+        th { background:#6B0F1A; color:#fff; text-align:left; padding:6px; font-size:10px; text-transform:uppercase; }
         td { padding:6px; border-bottom:1px solid #d6deeb; vertical-align:top; word-wrap:break-word; overflow-wrap:anywhere; }
         tr:nth-child(even) td { background:#f5f8fd; }
         tr { page-break-inside:avoid; break-inside:avoid; }
@@ -752,9 +752,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       const logo = new URL('../assets/images/logo.png', location.href).href;
       w.document.open();
       w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Parent Portal Login</title>
-        <style>body{font-family:Arial,sans-serif;margin:0;padding:24px;color:#111827}.slip{border:2px dashed #13306b;border-radius:10px;padding:20px;max-width:480px;margin:auto}
+        <style>body{font-family:Arial,sans-serif;margin:0;padding:24px;color:#111827}.slip{border:2px dashed #6B0F1A;border-radius:10px;padding:20px;max-width:480px;margin:auto}
         .h{display:flex;align-items:center;gap:10px;border-bottom:2px solid #c9960c;padding-bottom:8px;margin-bottom:12px}.h img{width:48px;height:48px}
-        .n{font-family:Georgia,serif;font-weight:700;color:#13306b;font-size:18px;text-transform:uppercase}.code{font-family:monospace;font-size:28px;font-weight:700;letter-spacing:.15em;text-align:center;background:#eef3fb;border-radius:8px;padding:10px;margin:10px 0}
+        .n{font-family:Georgia,serif;font-weight:700;color:#6B0F1A;font-size:18px;text-transform:uppercase}.code{font-family:monospace;font-size:28px;font-weight:700;letter-spacing:.15em;text-align:center;background:#fbf6ef;border-radius:8px;padding:10px;margin:10px 0}
         ol{font-size:13px;padding-left:18px;line-height:1.6}small{color:#6b7280;font-size:11px}</style></head><body>
         <div class="slip"><div class="h"><img src="${logo}" alt=""><div><div class="n">Royal Crystal Academy</div><small>Parent Portal Login</small></div></div>
         <p style="font-size:13px;margin:0">Dear <strong>${escH(r.full_name)}</strong>, your one-time code is:</p>

@@ -968,26 +968,26 @@
 
         .head { display:flex; align-items:center; gap:12px; padding-bottom:6px; border-bottom:3px solid #c9960c; }
         .head img { width:64px; height:64px; object-fit:contain; }
-        .name { font-family:Georgia,'Times New Roman',serif; font-size:23px; font-weight:700; color:#13306b; text-transform:uppercase; letter-spacing:.03em; line-height:1.05; }
-        .motto { font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:12px; color:#13306b; margin-top:2px; }
+        .name { font-family:Georgia,'Times New Roman',serif; font-size:23px; font-weight:700; color:#6B0F1A; text-transform:uppercase; letter-spacing:.03em; line-height:1.05; }
+        .motto { font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:12px; color:#6B0F1A; margin-top:2px; }
         .sub { font-size:9.5px; color:#374151; margin-top:3px; }
-        .banner { margin-top:7px; background:linear-gradient(90deg,#13306b,#1d4690); color:#fff; text-align:center; padding:7px 10px; border-radius:4px; }
+        .banner { margin-top:7px; background:linear-gradient(90deg,#6B0F1A,#8f1d2c); color:#fff; text-align:center; padding:7px 10px; border-radius:4px; }
         .banner h1 { margin:0; font-size:16px; letter-spacing:.06em; text-transform:uppercase; }
         .banner p { margin:2px 0 0; font-size:11px; color:#f3d98b; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
 
         table { width:100%; border-collapse:collapse; margin-top:7px; font-size:10.5px; }
         thead { display:table-header-group; }
-        th { background:#13306b; color:#fff; padding:5px 6px; border:1px solid #13306b; font-size:9.5px; letter-spacing:.04em; }
-        td { border:1px solid #b8c3d6; padding:3px 6px; vertical-align:middle; line-height:1.25; }
-        tbody.week { break-inside:avoid; page-break-inside:avoid; border-top:2px solid #13306b; }
+        th { background:#6B0F1A; color:#fff; padding:5px 6px; border:1px solid #6B0F1A; font-size:9.5px; letter-spacing:.04em; }
+        td { border:1px solid #e6dccf; padding:3px 6px; vertical-align:middle; line-height:1.25; }
+        tbody.week { break-inside:avoid; page-break-inside:avoid; border-top:2px solid #6B0F1A; }
         .c { text-align:center; } .nw { white-space:nowrap; }
-        .wk { font-weight:700; color:#13306b; background:#eef3fb; vertical-align:middle; font-size:9.5px; }
+        .wk { font-weight:700; color:#6B0F1A; background:#fbf6ef; vertical-align:middle; font-size:9.5px; }
         .day { font-weight:700; font-size:9.5px; }
         /* Weekly summary style */
         table.weekly td { border-top:none; border-bottom:none; vertical-align:top; padding:3px 7px; }
-        table.weekly tbody.week tr:last-child td { border-bottom:1px solid #b8c3d6; }
-        table.weekly tr.wk-first td { border-top:2px solid #13306b; }
-        table.weekly .wkcol { font-weight:700; color:#13306b; background:#eef3fb; text-align:center; white-space:nowrap; font-size:10px; border-bottom:1px solid #b8c3d6; }
+        table.weekly tbody.week tr:last-child td { border-bottom:1px solid #e6dccf; }
+        table.weekly tr.wk-first td { border-top:2px solid #6B0F1A; }
+        table.weekly .wkcol { font-weight:700; color:#6B0F1A; background:#fbf6ef; text-align:center; white-space:nowrap; font-size:10px; border-bottom:1px solid #e6dccf; }
         table.weekly .datecol { white-space:nowrap; }
         table.weekly .datecol.range { font-weight:700; }
         table.weekly .timecol { white-space:nowrap; text-align:center; }

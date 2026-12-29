@@ -1553,13 +1553,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       return '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px 22px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,0.05)">'
         + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">'
         + '<span style="font-size:1.4rem">' + icon + '</span>'
-        + '<h3 style="font-family:var(--font-heading);font-size:0.95rem;font-weight:700;color:#1a3a5c;margin:0">' + title + '</h3>'
+        + '<h3 style="font-family:var(--font-heading);font-size:0.95rem;font-weight:700;color:#6B0F1A;margin:0">' + title + '</h3>'
         + '</div>' + body + '</div>';
     }
     function siRow(label, value, color) {
       return '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9">'
         + '<span style="font-size:0.82rem;color:#374151">' + label + '</span>'
-        + '<span style="font-size:0.83rem;font-weight:700;color:' + (color || '#1a3a5c') + '">' + value + '</span>'
+        + '<span style="font-size:0.83rem;font-weight:700;color:' + (color || '#6B0F1A') + '">' + value + '</span>'
         + '</div>';
     }
     function siSec(txt) {
@@ -1597,9 +1597,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     uniformDays.forEach((ud, ui) => {
       uniformBody += '<div style="padding:11px 0;border-bottom:1px solid #f1f5f9">'
         + '<div style="display:flex;align-items:flex-start;gap:10px">'
-        + '<div style="min-width:24px;height:24px;border-radius:50%;background:#1a3a5c;color:#fff;font-size:0.68rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px">' + (ui + 1) + '</div>'
+        + '<div style="min-width:24px;height:24px;border-radius:50%;background:#6B0F1A;color:#F4D58A;font-size:0.68rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px">' + (ui + 1) + '</div>'
         + '<div>'
-        + '<div style="font-size:0.85rem;font-weight:700;color:#1a3a5c">' + ud[0]
+        + '<div style="font-size:0.85rem;font-weight:700;color:#6B0F1A">' + ud[0]
         + ' <span style="font-weight:500;color:#64748b;font-size:0.78rem">— ' + ud[1] + '</span></div>'
         + '<div style="font-size:0.78rem;color:#374151;margin-top:3px;line-height:1.5">' + ud[2] + '</div>'
         + '</div></div></div>';
@@ -1621,9 +1621,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       + '<div style="border-top:1px solid #f1f5f9">';
     termReqs.forEach((rq, ri) => {
       reqBody += '<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #f1f5f9">'
-        + '<div style="width:22px;height:22px;border-radius:50%;background:#1a3a5c;color:#fff;font-size:0.68rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">' + (ri + 1) + '</div>'
+        + '<div style="width:22px;height:22px;border-radius:50%;background:#6B0F1A;color:#F4D58A;font-size:0.68rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">' + (ri + 1) + '</div>'
         + '<div>'
-        + '<div style="font-size:0.85rem;font-weight:700;color:#1a3a5c">' + rq[0] + '</div>'
+        + '<div style="font-size:0.85rem;font-weight:700;color:#6B0F1A">' + rq[0] + '</div>'
         + '<div style="font-size:0.75rem;color:#64748b">' + rq[1] + '</div>'
         + '</div></div>';
     });
@@ -1644,7 +1644,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const total = Number(t.school_fees) + Number(t.utility_bill) + Number(t.lesson_fee) + Number(t.levy_amount || 0) + ictFee;
         const isBasic6Levy = t.levy_basic6_amount && Number(t.levy_basic6_amount) > 0;
         feesBody += '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin-bottom:12px">'
-          + '<div style="font-size:0.8rem;font-weight:800;color:#1a3a5c;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #e2e8f0">'
+          + '<div style="font-size:0.8rem;font-weight:800;color:#6B0F1A;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #e2e8f0">'
           + (termLabels[t.term] || t.term) + '</div>'
           + siRow('School Fees', fmt(t.school_fees))
           + siRow('Utility Bill', fmt(t.utility_bill))
@@ -1652,7 +1652,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           + (t.levy_amount > 0 ? siRow(t.levy_label || 'Levy', fmt(t.levy_amount), '#7c3aed') : '')
           + (ictFee > 0 ? siRow('ICT / Portal Fee', fmt(ictFee)) : '')
           + '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;margin-top:2px">'
-          + '<span style="font-size:0.88rem;font-weight:700;color:#1a3a5c">Total (per child)</span>'
+          + '<span style="font-size:0.88rem;font-weight:700;color:#6B0F1A">Total (per child)</span>'
           + '<span style="font-size:1rem;font-weight:700;color:#065f46">' + fmt(total) + '</span>'
           + '</div>'
           + (isBasic6Levy

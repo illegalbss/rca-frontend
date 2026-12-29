@@ -38,8 +38,8 @@
 .cr-pupil:hover { text-decoration: underline; }
 .cr-table .cr-tot { font-weight: 700; background: #faf5f5; }
 .cr-table td.cr-miss { color: #b91c1c; background: #fef2f2; font-weight: 700; }
-.cr-table .cr-sum { font-weight: 700; background: #eef3fb; }
-.cr-table thead .cr-sum { background: #13306b; }
+.cr-table .cr-sum { font-weight: 700; background: #fbf6ef; }
+.cr-table thead .cr-sum { background: #6B0F1A; }
 .cr-table tbody tr:hover td { background: #fdf6e3; }
 .cr-key { font-size: 0.72rem; color: var(--color-text-muted); margin: 8px 4px 0; }
 .cr-miss-key { color: #b91c1c; font-weight: 700; }

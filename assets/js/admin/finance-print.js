@@ -80,7 +80,7 @@
 
   /* --- Shared document chrome --- */
   const CSS = `
-    :root { --navy:#13306b; --navy-2:#1d4690; --gold:#c9960c; --ink:#1f2937; --muted:#6b7280; --line:#d6deeb; --soft:#eef3fb; }
+    :root { --navy:#6B0F1A; --navy-2:#8f1d2c; --gold:#c9960c; --ink:#1f2937; --muted:#6b7280; --line:#ece4da; --soft:#fbf6ef; }
     * { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     html, body { margin:0; background:#e5e7eb; }
     body { font-family: Arial, Helvetica, sans-serif; color:var(--ink); font-size:12px; line-height:1.4; }
@@ -198,7 +198,7 @@
 
   // An empty seal ring with the badge in the middle — the real stamp is
   // pressed on top of it by hand. Circular text via an SVG textPath.
-  function seal(c = '#13306b') {
+  function seal(c = '#6B0F1A') {
     return `
       <svg width="104" height="104" viewBox="0 0 120 120" aria-label="School seal">
         <defs><path id="sealArc" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
@@ -219,7 +219,7 @@
       </div>`;
   }
 
-  const footer = (c = '#13306b') => `
+  const footer = (c = '#6B0F1A') => `
     <div class="footer">
       <svg viewBox="0 0 800 26" preserveAspectRatio="none">
         <path d="M0,10 C200,30 420,-6 800,12 L800,26 L0,26 Z" fill="${c}"/>
@@ -551,7 +551,7 @@
           <td><b>${p}%</b>${bar(p)}</td>
           ${S ? `<td>${c.paid_count}</td><td>${c.partial_count}</td><td>${c.unpaid_count}</td>` : ''}</tr>`; }).join('')}
         </tbody>
-        <tfoot><tr style="font-weight:700;background:#eef3fb;color:#13306b">
+        <tfoot><tr style="font-weight:700;background:#fbf6ef;color:#6B0F1A">
           <td colspan="2" class="l" style="padding:7px 5px;border:1px solid #d6deeb">TOTAL</td>
           <td style="border:1px solid #d6deeb">${S ? pupils : rows.reduce((a, c) => a + c.pupils, 0)}</td>
           <td class="r" style="border:1px solid #d6deeb">${money(t.expected)}</td>

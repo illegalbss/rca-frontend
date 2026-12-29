@@ -55,7 +55,7 @@
 .rca-look .teacher-card-name { font-family: var(--font-heading, Poppins, sans-serif); color: #0f172a; overflow-wrap: anywhere; }
 .rca-look .teacher-card-role { display: inline-block; font-size: 0.74rem; font-weight: 700; color: var(--color-primary, #6B0F1A); background: rgba(107, 15, 26, 0.08); padding: 2px 10px; border-radius: 999px; margin: 2px 0 4px; }
 .rca-look .teacher-card-meta { font-size: 0.74rem; color: #94a3b8; }
-.rca-look .class-chip { border-radius: 8px; background: #eff6ff; color: #1e3a8a; border: 1px solid #dbeafe; font-weight: 600; }
+.rca-look .class-chip { border-radius: 999px; background: #fbf6ef; color: #6B0F1A; border: 1px solid #efe2cc; font-weight: 700; }
 
 /* Detail headers (one class open) */
 .rca-look .back-link { font-weight: 700; color: var(--color-primary, #6B0F1A); }

@@ -385,7 +385,7 @@
 
 .cal-day:hover { background: #f3f4f6; }
 .cal-day.other-month { color: #d1d5db; }
-.cal-day.today { background: #1d4ed8; color: #fff; font-weight: 700; }
+.cal-day.today { background: linear-gradient(135deg, #6B0F1A, #4a0a13); color: #F4D58A; font-weight: 700; }
 .cal-day.has-event::after {
   content: '';
   position: absolute;
