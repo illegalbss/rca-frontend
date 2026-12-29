@@ -319,3 +319,21 @@
   .gal-item.gal-wide { height: 160px; }
   .gallery-tab .tab-icon { display: none; }
 }
+
+/* ==== Step design (Dec 2026): Gallery in maroon & gold ==== */
+.gallery-tab { border: 1px solid #efe2cc !important; background: #fbf6ef !important; color: #6b5a4a !important; font-weight: 700; }
+.gallery-tab:hover { border-color: #E8B02A !important; color: #3b0710 !important; }
+.gallery-tab.active { background: linear-gradient(135deg, #6B0F1A, #4a0a13) !important; border-color: #4a0a13 !important; color: #F4D58A !important; box-shadow: 0 2px 8px rgba(74, 10, 19, .25); }
+.gallery-section-header { position: relative; overflow: hidden; border: 1px solid #ece4da !important; border-left: 1px solid #ece4da !important; border-radius: 18px !important; background: linear-gradient(180deg, #fbf6ef, #fff) !important; box-shadow: 0 6px 22px rgba(59, 7, 16, .07); }
+.gallery-section-header::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #E8B02A, #6B0F1A 50%, #E8B02A); }
+.gallery-section-title h2 { font-family: Georgia, 'Times New Roman', serif !important; color: #3b0710 !important; }
+.gallery-section-title p { font-family: inherit !important; color: #8a7a6a !important; }
+.gallery-section-icon { background: radial-gradient(circle at 30% 25%, #8f1d2c, #4a0a13 75%) !important; border-radius: 50% !important; box-shadow: 0 0 0 3px #fff, 0 0 0 4px #ead9b8; }
+.gallery-count { background: linear-gradient(135deg, #6B0F1A, #4a0a13) !important; color: #F4D58A !important; border-radius: 999px !important; }
+.gal-item { border-radius: 16px !important; border: 3px solid #fff; box-shadow: 0 0 0 1px #ece4da, 0 6px 18px rgba(59, 7, 16, .10) !important; }
+.gal-overlay { background: linear-gradient(180deg, transparent 40%, rgba(59, 7, 16, .88)) !important; }
+.gal-overlay span { font-family: Georgia, 'Times New Roman', serif; color: #F4D58A !important; }
+.lightbox-close, .lightbox-prev, .lightbox-next { background: rgba(107, 15, 26, .85) !important; color: #F4D58A !important; border: 1px solid rgba(244, 213, 138, .5) !important; }
+/* category buttons wrap onto more lines instead of sliding sideways */
+.gallery-tabs { flex-wrap: wrap !important; overflow: visible !important; justify-content: center; row-gap: 8px; }
+@media (max-width: 600px) { .gallery-tab { flex: 0 1 auto; } }

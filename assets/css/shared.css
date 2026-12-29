@@ -657,7 +657,7 @@
 /* ==== Step design (Dec 2026): the same finish as the staff and parent pages —
    serif headings, cards with a gold-maroon-gold strip, gold focus ring,
    maroon pill buttons with gold writing. ==== */
-.section-title, .gallery-section-title, .form-section-title, .accordion-title,
+.section-title, .gallery-section-title h2, .form-section-title, .accordion-title,
 .card h3, .info-card h3, .staff-card h3, .level-card h3, .club-card h3, .news-card h3, .form-card h2, .form-card h3 {
   font-family: Georgia, 'Times New Roman', serif !important; letter-spacing: .01em;
 }
