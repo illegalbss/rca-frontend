@@ -882,20 +882,26 @@ document.addEventListener('DOMContentLoaded', async () => {
       list.innerHTML = rows.length
         ? rows.slice(0, 8).map(p => {
             const d = p.payment_date ? new Date(p.payment_date) : null;
+            const what = p.fee_type === 'ict_fee' ? 'ICT / Portal Fee' : 'School Fees';
             return `
-              <div class="pp-recent-item">
-                <div class="pp-recent-date">
-                  <span class="day">${d ? d.getDate() : '—'}</span>
-                  <span class="month">${d ? d.toLocaleString('en', { month: 'short' }) : ''}</span>
+              <div class="pp-recent-item pp-rcpt">
+                <div class="pp-rcpt-top">
+                  <div class="pp-recent-date">
+                    <span class="day">${d ? d.getDate() : '—'}</span>
+                    <span class="month">${d ? d.toLocaleString('en', { month: 'short' }) : ''}</span>
+                  </div>
+                  <div class="pp-recent-info">
+                    <div class="pp-recent-title">${escText(TERM_LABELS[p.term] || p.term)} — ${what}</div>
+                    <div class="pp-recent-sub">${escText(child.full_name)} · ${escText(child.class_name)} · ${escText(p.payment_method || '—')}</div>
+                  </div>
+                  <div class="pp-recent-amount">
+                    <span class="amt">${fmt(p.amount)}</span>
+                    ${statusBadgeHtml(p.status === 'paid' ? 'paid' : escText(p.status || ''))}
+                  </div>
                 </div>
-                <div class="pp-recent-info">
-                  <div class="pp-recent-title">${escText(TERM_LABELS[p.term] || p.term)} — ${p.fee_type === 'ict_fee' ? 'ICT / Portal Fee' : 'School Fees'}</div>
-                  <div class="pp-recent-sub">${escText(child.full_name)} (${escText(child.class_name)}) · ${escText(p.payment_method || '—')}${p.reference ? ' · ' + escText(p.reference) : ''}</div>
-                  <a class="pp-receipt-btn" href="receipts.html?receipt=${Number(p.id)}">🧾 Receipt — view / print</a>
-                </div>
-                <div class="pp-recent-amount">
-                  <span class="amt">${fmt(p.amount)}</span>
-                  ${statusBadgeHtml(p.status === 'paid' ? 'paid' : escText(p.status || ''))}
+                <div class="pp-rcpt-foot">
+                  <span class="pp-rcpt-no">Receipt No. <b>${escText(p.reference || '—')}</b></span>
+                  <a class="pp-receipt-btn" href="receipts.html?receipt=${Number(p.id)}">🧾 View &amp; print receipt</a>
                 </div>
               </div>`;
           }).join('')

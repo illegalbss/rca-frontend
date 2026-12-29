@@ -2050,3 +2050,22 @@ strong.tone-good { color: #059669; } strong.tone-ok { color: #d97706; } strong.t
 #page-child-profile .cp-info-row span:last-child { color: #3b0710; font-weight: 600; overflow-wrap: anywhere; text-align: right; }
 #page-child-profile #cpViewResultsBtn { border-radius: 999px; background: linear-gradient(135deg, #6B0F1A, #4a0a13); color: #F4D58A; font-weight: 700; }
 #page-child-profile .cp-doc-status.yes { background: #16a34a; color: #fff; }
+
+/* ==== Recent payments as tidy receipt cards (Dec 2026) ==== */
+#page-payments .pp-recent-item.pp-rcpt { display: block !important; padding: 0 !important; overflow: hidden; }
+.pp-rcpt-top { display: flex; align-items: center; gap: 12px; padding: 14px 14px 12px; }
+.pp-rcpt-top .pp-recent-info { flex: 1; min-width: 0; }
+.pp-rcpt-top .pp-recent-sub { overflow-wrap: anywhere; }
+.pp-rcpt-top .pp-recent-amount { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.pp-rcpt-top .pp-recent-amount .amt { font-family: var(--font-heading, inherit); font-size: 1.05rem; font-weight: 800; color: #3b0710; white-space: nowrap; }
+.pp-rcpt-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px 12px; border-top: 2px dashed #e6dccf; background: #fbf6ef; position: relative; }
+.pp-rcpt-foot::before, .pp-rcpt-foot::after { content: ''; position: absolute; top: -8px; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 1px solid #efe2cc; }
+.pp-rcpt-foot::before { left: -8px; } .pp-rcpt-foot::after { right: -8px; }
+.pp-rcpt-no { font-size: .74rem; color: #8a7a6a; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+.pp-rcpt-no b { color: #3b0710; font-family: Georgia, serif; font-size: .9rem; letter-spacing: .02em; }
+#page-payments .pp-rcpt .pp-receipt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0 !important; padding: 9px 18px; border-radius: 999px; border: 0; background: linear-gradient(135deg, #6B0F1A, #4a0a13); color: #F4D58A !important; font-weight: 700; font-size: .84rem; text-decoration: none; box-shadow: 0 3px 10px rgba(74, 10, 19, .22); }
+#page-payments .pp-rcpt .pp-receipt-btn:hover { color: #fff3d1 !important; filter: brightness(1.08); }
+@media (max-width: 480px) {
+  .pp-rcpt-foot { flex-direction: column; align-items: stretch; text-align: center; }
+  #page-payments .pp-rcpt .pp-receipt-btn { width: 100%; min-height: 44px; }
+}
