@@ -653,3 +653,24 @@
     height: 65px !important;
   }
 }
+
+/* ==== Step design (Dec 2026): the same finish as the staff and parent pages —
+   serif headings, cards with a gold-maroon-gold strip, gold focus ring,
+   maroon pill buttons with gold writing. ==== */
+.section-title, .gallery-section-title, .form-section-title, .accordion-title,
+.card h3, .info-card h3, .staff-card h3, .level-card h3, .club-card h3, .news-card h3, .form-card h2, .form-card h3 {
+  font-family: Georgia, 'Times New Roman', serif !important; letter-spacing: .01em;
+}
+.card, .info-card, .staff-card, .level-card, .club-card, .news-card, .news-card-item, .form-card {
+  position: relative; border: 1px solid #ece4da; border-radius: 18px; overflow: hidden;
+}
+.card::after, .info-card::after, .staff-card::after, .level-card::after, .club-card::after, .news-card::after, .news-card-item::after, .form-card::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, #E8B02A, #6B0F1A 50%, #E8B02A);
+}
+.btn-primary { background: linear-gradient(135deg, #6B0F1A, #4a0a13); border-color: #4a0a13; color: #F4D58A; }
+.btn-primary:hover { color: #fff3d1; }
+.form-group > label { font-size: .74rem; font-weight: 700; color: #6b5a4a; text-transform: uppercase; letter-spacing: .05em; }
+.form-control { border-color: #e6dccf; border-radius: 12px; }
+.form-control:focus { outline: none; border-color: #E8B02A !important; box-shadow: 0 0 0 3px rgba(232, 176, 42, .25) !important; }
+.filter-btn.active { background: linear-gradient(135deg, #6B0F1A, #4a0a13) !important; border-color: #4a0a13 !important; color: #F4D58A !important; }
