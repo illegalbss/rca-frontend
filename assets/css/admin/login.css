@@ -544,3 +544,17 @@
 }
 .sl-new .login-btn { display: flex !important; width: 100% !important; justify-content: center; align-items: center; }
 .sl-new .sl-features + .login-brand-stats, .sl-new .login-brand-inner .login-brand-stats { margin-top: 22px; }
+
+/* ==== Step design finish (Dec 2026): serif headings, small capital labels,
+   gold focus ring, maroon pill Sign In with gold writing ==== */
+.login-logo h2, #slGreet { font-family: Georgia, 'Times New Roman', serif !important; color: #3b0710 !important; }
+.login-brand-name { font-family: Georgia, 'Times New Roman', serif !important; letter-spacing: .02em; }
+.login-card .form-group > label, .login-card .form-group .label-row label, .login-card label[for] { font-size: .72rem !important; font-weight: 700 !important; color: #6b5a4a !important; text-transform: uppercase; letter-spacing: .05em; }
+.login-card .form-control { border: 1.5px solid #e6dccf !important; border-radius: 12px !important; background: #fffdf9; min-height: 46px; }
+.login-card .form-control:focus { outline: none; border-color: #E8B02A !important; box-shadow: 0 0 0 3px rgba(232, 176, 42, .25) !important; background: #fff; }
+.login-card .login-btn, .login-card .btn-primary { border-radius: 999px !important; color: #F4D58A !important; font-weight: 700; letter-spacing: .02em; }
+.login-card .login-btn:hover:not(:disabled) { color: #fff3d1 !important; }
+.login-card .forgot-link { color: #6B0F1A !important; font-weight: 700; }
+.modal-card { border-radius: 20px !important; border-top: 4px solid #6B0F1A; }
+.modal-card h3, .modal-card h2 { font-family: Georgia, 'Times New Roman', serif; color: #3b0710; }
+.login-card .forgot-link { text-transform: none !important; letter-spacing: 0 !important; font-size: .8rem !important; }
