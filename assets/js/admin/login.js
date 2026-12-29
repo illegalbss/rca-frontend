@@ -165,7 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
     resetSuccess.style.color = ok ? '' : '#b91c1c';
     resetSuccess.textContent = (ok ? '✅ ' : '') + msg;
     sendResetBtn.disabled = false;
-    sendResetBtn.textContent = 'Send Reset Request';
+    sendResetBtn.textContent = 'Send Reset Link';
   });
 
 });
