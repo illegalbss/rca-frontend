@@ -321,7 +321,10 @@ document.addEventListener('DOMContentLoaded', () => {
       <p class="bp-small" data-left></p>`, 'Confirm');
     const f = s => m.querySelector(s), kids = [];
     let forTerm = term;
-    const total = () => kids.reduce((s, k) => s + kobo(k.school) + kobo(k.ict), 0);
+    // Each pupil has one line per term: money still owed from EARLIER terms
+    // (e.g. First Term) first, then the chosen term. One bank payment can be
+    // split between them.
+    const total = () => kids.reduce((s, k) => s + k.lines.reduce((x, l) => x + kobo(l.school) + kobo(l.ict), 0), 0);
 
     function totals() {
       const left = kobo(t.left) - total();
@@ -333,26 +336,43 @@ document.addEventListener('DOMContentLoaded', () => {
     function drawKids() {
       const box = f('[data-kids]');
       box.innerHTML = kids.map((k, i) => {
-        const fee = (key, label, owes) => `<label>${label} (₦)<input class="form-control" type="number" min="0" step="0.01" inputmode="decimal" data-i="${i}" data-k="${key}" value="${k[key] || ''}"><span class="bp-small">owes ${naira(owes)}</span></label>`;
+        const fee = (j, key, label, owes) => `<label>${label} (₦)<input class="form-control" type="number" min="0" step="0.01" inputmode="decimal" data-i="${i}" data-l="${j}" data-k="${key}" value="${k.lines[j][key] || ''}"><span class="bp-small">owes ${naira(owes)}</span></label>`;
+        const lines = k.lines.map((l, j) => `<div class="bp-term-line${l.term !== forTerm ? ' bp-old' : ''}">
+            <div class="bp-term-h">${l.term !== forTerm ? '⚠ Still owing from ' : ''}<strong>${TERMS[l.term]}</strong></div>
+            <div class="bp-kid-fees">${fee(j, 'school', 'School fees', l.school_balance)}${fee(j, 'ict', 'Result Access Fee', l.ict_balance)}</div></div>`).join('');
         return `<div class="bp-kid"><div class="bp-kid-head"><span><strong>${esc(k.full_name)}</strong><br><span class="bp-small">${esc(k.class_name)} · ${esc(k.admission_no)}</span></span>
-          <button type="button" class="bp-link" data-remove="${i}">Remove</button></div>
-          <div class="bp-kid-fees">${fee('school', 'School fees', k.school_balance)}${fee('ict', 'Result Access Fee', k.ict_balance)}</div></div>`;
+          <button type="button" class="bp-link" data-remove="${i}">Remove</button></div>${lines}</div>`;
       }).join('');
       box.querySelectorAll('[data-remove]').forEach(b => { b.onclick = () => { kids.splice(Number(b.dataset.remove), 1); drawKids(); }; });
-      box.querySelectorAll('input').forEach(x => { x.oninput = () => { kids[x.dataset.i][x.dataset.k] = Number(x.value) || 0; totals(); }; });
+      box.querySelectorAll('input').forEach(x => { x.oninput = () => { kids[x.dataset.i].lines[x.dataset.l][x.dataset.k] = Number(x.value) || 0; totals(); }; });
       f('[data-find-label]').textContent = kids.length ? 'Add a brother or sister (if the money covers them too)' : 'Which pupil?';
       totals();
     }
     async function addKid(a) {
       f('[data-err]').textContent = '';
-      let b;
-      try { b = await api('/balance?' + new URLSearchParams({ admission_no: a, term: forTerm })); }
-      catch (err) { f('[data-err]').textContent = err.message; return; }
-      if (kids.some(k => k.admission_no === b.admission_no)) return;
-      // School fees first, then the Result Access Fee; the amounts can be changed.
-      const left = Math.max(kobo(t.left) - total(), 0), school = Math.min(left, kobo(b.school_balance)), ict = Math.min(left - school, kobo(b.ict_balance));
-      kids.push({ ...b, school: school / 100, ict: ict / 100 });
-      if (!(b.school_balance > 0) && !(b.ict_balance > 0)) f('[data-err]').textContent = `${b.full_name} owes nothing for ${TERMS[forTerm]}. If this money was recorded before, press Cancel, then "Already recorded".`;
+      // Earlier terms of this school year first (old debts), then the chosen term.
+      const order = Object.keys(TERMS);
+      const terms = order.slice(0, order.indexOf(forTerm) + 1);
+      const lines = [];
+      let first = null;
+      for (const tm of terms) {
+        let b;
+        try { b = await api('/balance?' + new URLSearchParams({ admission_no: a, term: tm })); }
+        catch (err) { if (tm === forTerm) { f('[data-err]').textContent = err.message; return; } continue; }
+        first = first || b;
+        if (tm !== forTerm && !(b.school_balance > 0) && !(b.ict_balance > 0)) continue; // nothing owed from that term
+        lines.push({ term: tm, school_balance: b.school_balance, ict_balance: b.ict_balance, school: 0, ict: 0 });
+      }
+      if (!first || kids.some(k => k.admission_no === first.admission_no)) return;
+      // Fill the oldest debt first: each term's school fees, then its Result Access Fee. The amounts can be changed.
+      let left = Math.max(kobo(t.left) - total(), 0);
+      for (const l of lines) {
+        const sc = Math.min(left, kobo(l.school_balance)); left -= sc; l.school = sc / 100;
+        const ic = Math.min(left, kobo(l.ict_balance)); left -= ic; l.ict = ic / 100;
+      }
+      kids.push({ admission_no: first.admission_no, full_name: first.full_name, class_name: first.class_name, lines });
+      const owes = lines.some(l => l.school_balance > 0 || l.ict_balance > 0);
+      if (!owes) f('[data-err]').textContent = `${first.full_name} owes nothing for ${TERMS[forTerm]}. If this money was recorded before, press Cancel, then "Already recorded".`;
       drawKids();
     }
     f('[data-find]').oninput = e => {
@@ -369,7 +389,9 @@ document.addEventListener('DOMContentLoaded', () => {
       for (const a of was) await addKid(a);
     };
     f('[data-save]').onclick = async () => {
-      const items = kids.flatMap(k => [{ admission_no: k.admission_no, fee_type: 'school_fees', amount: k.school }, { admission_no: k.admission_no, fee_type: 'ict_fee', amount: k.ict }]).filter(i => i.amount > 0);
+      const items = kids.flatMap(k => k.lines.flatMap(l => [
+        { admission_no: k.admission_no, term: l.term, fee_type: 'school_fees', amount: l.school },
+        { admission_no: k.admission_no, term: l.term, fee_type: 'ict_fee', amount: l.ict }])).filter(i => i.amount > 0);
       const save = again => api(`/${t.id}/record`, { term: forTerm, items, confirm: again });
       f('[data-save]').disabled = true;
       f('[data-err]').textContent = '';
