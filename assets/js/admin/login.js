@@ -124,6 +124,20 @@ document.addEventListener('DOMContentLoaded', () => {
     form.insertBefore(note, form.firstChild);
   }
 
+  /* Green note on the login page after a reset link was asked for. */
+  function showResetNote() {
+    let note = document.getElementById('resetSentNote');
+    if (!note) {
+      note = document.createElement('div');
+      note.id = 'resetSentNote';
+      note.setAttribute('role', 'status');
+      note.style.cssText = 'background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:.86rem;line-height:1.5';
+      const form = document.getElementById('loginForm');
+      form.parentNode.insertBefore(note, form);
+    }
+    note.textContent = '📧 Check your email (and the spam folder) for a link to reset your password. The link lasts 30 minutes.';
+  }
+
   /* ---- Forgot password modal ---- */
   const forgotLink    = document.getElementById('forgotPasswordLink');
   const forgotOverlay = document.getElementById('forgotModalOverlay');
@@ -164,8 +178,21 @@ document.addEventListener('DOMContentLoaded', () => {
     resetSuccess.style.display = 'block';
     resetSuccess.style.color = ok ? '' : '#b91c1c';
     resetSuccess.textContent = (ok ? '✅ ' : '') + msg;
-    sendResetBtn.disabled = false;
-    sendResetBtn.textContent = 'Send Reset Link';
+    if (ok) {
+      // Sent: keep the button off, show the message for a moment, then close
+      // the pop-up by itself and leave a short note on the login page.
+      sendResetBtn.textContent = 'Sent ✓';
+      setTimeout(() => {
+        forgotOverlay.classList.remove('open');
+        sendResetBtn.disabled = false;
+        sendResetBtn.textContent = 'Send Reset Link';
+        resetSuccess.style.display = 'none';
+        showResetNote();
+      }, 2500);
+    } else {
+      sendResetBtn.disabled = false;
+      sendResetBtn.textContent = 'Send Reset Link';
+    }
   });
 
 });
