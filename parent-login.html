@@ -772,6 +772,7 @@ document.addEventListener('DOMContentLoaded', () => {
         saveBtn.textContent = 'Save My New Password';
         return;
       }
+      if (data.token) sessionStorage.setItem('rca_token', data.token); // the old pass ends with the old password
       try {
         const u = JSON.parse(sessionStorage.getItem('rca_user_data') || '{}');
         u.must_change_password = false;

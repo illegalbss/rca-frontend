@@ -437,10 +437,14 @@
      CHANGE PASSWORD
      ============================================ */
   async function changePassword(currentPassword, newPassword) {
-    return apiCall('/auth/change-password', {
+    const res = await apiCall('/auth/change-password', {
       method: 'POST',
       body: { currentPassword, newPassword }
     });
+    // Changing the password ends every older login; the server gives this
+    // device a fresh pass so the person stays logged in here.
+    if (res && res.token) sessionStorage.setItem('rca_token', res.token);
+    return res;
   }
 
   /* ============================================
