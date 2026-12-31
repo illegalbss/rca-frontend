@@ -12,7 +12,6 @@
   );
 
   window.RCA_CONFIG = {
-    SUPABASE_KEY: 'sb_publishable_tV5CjyAQRFCYuHk8_hF6zQ_JX9a7fKn',
 
     // The server is reached through the website's own address: vercel.json
     // forwards /api/* to rca-backend-five.vercel.app from inside Vercel.
