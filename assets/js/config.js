@@ -44,6 +44,14 @@
       const m = new Date().getMonth(); return m >= 8 ? 'term1' : m <= 3 ? 'term2' : 'term3';
     })(),
 
+    // The term fees are being paid for. From the 1st of the month a new
+    // term begins (e.g. 1 January for Second Term) payments are for that
+    // new term, even before school resumes. Money pages use this.
+    PAYMENT_TERM: (() => {
+      try { const c = JSON.parse(localStorage.getItem('rca_current_term') || 'null'); if (c && /^term[123]$/.test(c.payment_term) && Date.now() - c.at < 7 * 864e5) return c.payment_term; } catch (e) { /* ignore */ }
+      const m = new Date().getMonth(); return m >= 8 ? 'term1' : m <= 3 ? 'term2' : 'term3';
+    })(),
+
     async fetch(endpoint, options = {}) {
       const token = sessionStorage.getItem('rca_token');
       const url   = this.API_URL + endpoint;
@@ -87,7 +95,9 @@
   // page's own script, so this listener runs first and those scripts
   // read the corrected value. "All Terms" pickers are left alone.
   document.addEventListener('DOMContentLoaded', () => {
-    const term = window.RCA_CONFIG.CURRENT_TERM;
+    // Money pages open on the term fees are being paid for.
+    const moneyPage = /\/(payments|receipts|finance-reports|bank-payments|expenses|payment-evidence|daily-account|session-account)\.html/.test(location.pathname);
+    const term = moneyPage ? window.RCA_CONFIG.PAYMENT_TERM : window.RCA_CONFIG.CURRENT_TERM;
     document.querySelectorAll('select').forEach(sel => {
       const opt = sel.querySelector('option[value="term2"]');
       if (opt && opt.defaultSelected && sel.querySelector(`option[value="${term}"]`)) sel.value = term;
@@ -102,9 +112,11 @@
   try {
     window.fetch(window.RCA_CONFIG.API_URL + '/public/current-term').then(r => r.ok ? r.json() : null).then(d => {
       if (!d || !/^term[123]$/.test(d.term)) return;
-      try { localStorage.setItem('rca_current_term', JSON.stringify({ term: d.term, at: Date.now() })); } catch (e) { return; }
-      if (d.term !== window.RCA_CONFIG.CURRENT_TERM && !sessionStorage.getItem('rca_term_reloaded')) {
-        sessionStorage.setItem('rca_term_reloaded', d.term);
+      const pay = /^term[123]$/.test(d.payment_term) ? d.payment_term : d.term;
+      try { localStorage.setItem('rca_current_term', JSON.stringify({ term: d.term, payment_term: pay, at: Date.now() })); } catch (e) { return; }
+      const changed = d.term !== window.RCA_CONFIG.CURRENT_TERM || pay !== window.RCA_CONFIG.PAYMENT_TERM;
+      if (changed && sessionStorage.getItem('rca_term_reloaded') !== d.term + '|' + pay) {
+        sessionStorage.setItem('rca_term_reloaded', d.term + '|' + pay);
         window.location.reload();
       }
     }).catch(() => {});

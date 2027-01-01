@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const METHODS = ['Cash', 'Bank Transfer', 'POS', 'Cheque', 'Other'];
   const today = new Date(Date.now() + 3600000).toISOString().slice(0, 10); // Lagos
 
-  let term = window.RCA_CONFIG?.CURRENT_TERM || 'term1';
+  let term = window.RCA_CONFIG?.PAYMENT_TERM || window.RCA_CONFIG?.CURRENT_TERM || 'term1';
   let catFilter = '';
   let data = null, feesIn = null;
 

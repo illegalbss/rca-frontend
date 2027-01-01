@@ -18,6 +18,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const SESSION = window.RCA_CONFIG?.SESSION || '';   // school year (updated from the server by dashboard-shell.js)
   // The term the school is in now (from the date — see config.js).
   const CURRENT_TERM = window.RCA_CONFIG?.CURRENT_TERM || 'term1';
+  // Fees: the term being paid for (from 1 January it is Second Term, etc.).
+  const PAY_TERM = window.RCA_CONFIG?.PAYMENT_TERM || CURRENT_TERM;
 
   /* ============================================
      PAGE NAVIGATION (switches between .pp-page sections)
@@ -257,7 +259,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       // can't load, nothing is shown rather than a wrong figure.
       const arrearsP = window.RCA_API.call(`/payments/arrears?admission_no=${adm}`).catch(() => null);
       termFeesCache[child.admission_no] = Promise.all([
-        window.RCA_API.call(`/payments/lookup?admission_no=${adm}&term=${CURRENT_TERM}`), arrearsP
+        window.RCA_API.call(`/payments/lookup?admission_no=${adm}&term=${PAY_TERM}`), arrearsP
       ]).then(([l, arrears]) => {
         const accessFee = Number(l.ict_fee_amount || 0), accessPaid = Number(l.ict_fee_paid || 0);
         const schoolTotal = Number(l.grand_total || 0) - accessFee, schoolPaid = Number(l.amount_paid || 0) - accessPaid;
@@ -266,7 +268,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           schoolBalance: Math.max(schoolTotal - schoolPaid, 0),
           accessFee,
           accessBalance: Math.max(accessFee - accessPaid, 0),
-          arrears: (arrears && Array.isArray(arrears.terms) ? arrears.terms : []).filter(t => t.term !== CURRENT_TERM && Number(t.balance) > 0)
+          arrears: (arrears && Array.isArray(arrears.terms) ? arrears.terms : []).filter(t => t.term !== PAY_TERM && Number(t.balance) > 0)
         };
       });
       termFeesCache[child.admission_no].catch(() => { delete termFeesCache[child.admission_no]; });
@@ -297,7 +299,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const earlier = (f.arrears || []).map(t =>
       `<span class="pp-fee-line owing">Owing from ${TERM_LABELS[t.term] || t.term}: ${fmt(t.balance)}</span>`).join('');
     const allPaid = f.schoolBalance <= 0 && f.accessBalance <= 0;
-    const note = needed && !allPaid ? `<span class="pp-fee-note">Both must be paid to see ${TERM_LABELS[CURRENT_TERM]} results.</span>` : '';
+    const note = needed && !allPaid ? `<span class="pp-fee-note">Both must be paid to see ${TERM_LABELS[PAY_TERM]} results.</span>` : '';
     return school + access + earlier + note;
   }
 
@@ -309,7 +311,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       getTermFees(c).then(f => {
         document.querySelectorAll(`[data-fee-for="${CSS.escape(c.admission_no)}"]`).forEach(el => {
           el.innerHTML = feeStatusLines(f, needed);
-          el.setAttribute('aria-label', `${TERM_LABELS[CURRENT_TERM]} fees`);
+          el.setAttribute('aria-label', `${TERM_LABELS[PAY_TERM]} fees`);
         });
       }).catch(() => {});
     });
@@ -332,7 +334,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       <div class="pp-stat" data-tone="rose">
         <div class="pp-stat-icon">💳</div>
         <span class="pp-stat-value" id="dashBalanceValue">…</span>
-        <div class="pp-stat-label">Balance — ${TERM_LABELS[CURRENT_TERM]}</div>
+        <div class="pp-stat-label">Balance — ${TERM_LABELS[PAY_TERM]}</div>
         <span class="pp-stat-note" id="dashBalanceNote"></span>
         <span class="pp-stat-note pp-arrears-note" id="dashArrearsNote" hidden></span>
         <div class="pp-stat-links">
@@ -387,7 +389,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       } else {
         balanceEl.textContent = fmt(totalBalance);
         balanceEl.classList.add(totalBalance > 0 ? 'red' : 'green');
-        if (noteEl) noteEl.textContent = `${TERM_LABELS[CURRENT_TERM]}${sessionLabel ? ' · ' + sessionLabel + ' session' : ''}${myChildren.length > 1 ? ' · all children' : ''}`;
+        if (noteEl) noteEl.textContent = `${TERM_LABELS[PAY_TERM]}${sessionLabel ? ' · ' + sessionLabel + ' session' : ''}${myChildren.length > 1 ? ' · all children' : ''}`;
         const arrEl = document.getElementById('dashArrearsNote');
         const parts = Object.keys(arrearsByTerm).sort().map(t => `${fmt(arrearsByTerm[t])} still owing from ${TERM_LABELS[t] || t}`);
         if (arrEl && parts.length) { arrEl.textContent = '+ ' + parts.join(' · '); arrEl.hidden = false; }
@@ -725,7 +727,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     sel.innerHTML = myChildren.length
       ? myChildren.map(c => `<option value="${escText(c.admission_no)}">${escText(c.full_name)} (${escText(c.class_name)})</option>`).join('')
       : '<option value="">No child linked to your account</option>';
-    document.getElementById('evTerm').value = CURRENT_TERM;
+    document.getElementById('evTerm').value = PAY_TERM;
     document.getElementById('evDate').value = new Date().toISOString().slice(0, 10);
     const msg = (t, good) => { const m = document.getElementById('evMsg'); m.textContent = t; m.style.color = good ? '#065f46' : '#b91c1c'; };
 
@@ -772,7 +774,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const r = await window.RCA_API.call('/payment-evidence', { method: 'POST', body });
         msg('✓ ' + (r.message || 'Sent.'), true);
         form.reset(); evFileData = null; document.getElementById('evPreview').style.display = 'none';
-        document.getElementById('evTerm').value = CURRENT_TERM;
+        document.getElementById('evTerm').value = PAY_TERM;
         document.getElementById('evDate').value = new Date().toISOString().slice(0, 10);
         renderMyEvidence();
       } catch (err) {
@@ -936,7 +938,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const titleEl = document.getElementById('payFeeCategoriesTitle');
     const el = document.getElementById('payFeeCategories');
     if (!el) return;
-    const current = feeData.terms[CURRENT_TERM] || feeData.terms.term1 || feeData.terms.term2 || feeData.terms.term3;
+    const current = feeData.terms[PAY_TERM] || feeData.terms.term1 || feeData.terms.term2 || feeData.terms.term3;
     if (titleEl) titleEl.textContent = `Fee Categories (${current ? TERM_LABELS[TERMS_ORDER.find(t => feeData.terms[t] === current)] : 'Current Term'})`;
     el.innerHTML = current && current.lines.length
       ? current.lines.map(l => `<div class="pp-fee-cat-row"><span>${escText(l.label)}</span><span>${escText(fmt(l.amount))}</span></div>`).join('')
@@ -1011,17 +1013,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   document.getElementById('downloadStatementBtn')?.addEventListener('click', e => {
-    printStatement(selectedChild || myChildren[0], document.getElementById('statementTerm')?.value || CURRENT_TERM, e.currentTarget);
+    printStatement(selectedChild || myChildren[0], document.getElementById('statementTerm')?.value || PAY_TERM, e.currentTarget);
   });
 
   // Dashboard "Print Statement": the current term's statement. With one
   // child it prints straight away; with several, the Payments page lets
   // the parent pick the child and term.
   window._ppPrintStatement = function (btn) {
-    if (myChildren.length === 1) { printStatement(myChildren[0], CURRENT_TERM, btn); return; }
+    if (myChildren.length === 1) { printStatement(myChildren[0], PAY_TERM, btn); return; }
     showPage('payments');
     const sel = document.getElementById('statementTerm');
-    if (sel) { sel.value = CURRENT_TERM; sel.scrollIntoView({ behavior: 'smooth', block: 'center' }); sel.focus(); }
+    if (sel) { sel.value = PAY_TERM; sel.scrollIntoView({ behavior: 'smooth', block: 'center' }); sel.focus(); }
   };
 
   window._ppMyChildren = () => myChildren.slice();

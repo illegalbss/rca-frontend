@@ -33,7 +33,10 @@ window.RCA_appBadge = window.RCA_appBadge || function (n) {
    Runs as soon as this script loads (pages load it after their HTML), before
    the page's own script reads the dropdown. */
 (function currentTermEverywhere() {
-  const term = window.RCA_CONFIG && window.RCA_CONFIG.CURRENT_TERM;
+  // Money pages open on the term fees are being paid for (from 1 January:
+  // Second Term); every other page on the school term.
+  const moneyPage = /\/(payments|receipts|finance-reports|bank-payments|expenses|payment-evidence|daily-account|session-account)\.html/.test(location.pathname);
+  const term = window.RCA_CONFIG && (moneyPage ? (window.RCA_CONFIG.PAYMENT_TERM || window.RCA_CONFIG.CURRENT_TERM) : window.RCA_CONFIG.CURRENT_TERM);
   if (!term) return;
   document.querySelectorAll('select').forEach(sel => {
     const values = [...sel.options].map(o => o.value);

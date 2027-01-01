@@ -559,7 +559,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const BADGE = { paid: 'badge-paid', partial: 'badge-partial', unpaid: 'badge-unpaid' };
 
   // Open on the term the school is in now, not always Second Term.
-  const CUR_TERM = window.RCA_CONFIG?.CURRENT_TERM || 'term1';
+  const CUR_TERM = window.RCA_CONFIG?.PAYMENT_TERM || window.RCA_CONFIG?.CURRENT_TERM || 'term1';
   ['reportTerm', 'debtorTerm', 'paidTerm'].forEach(id => { document.getElementById(id).value = CUR_TERM; });
 
   // Populate class filter

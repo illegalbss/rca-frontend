@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const feeName = t => t === 'ict_fee' ? 'Result Access Fee' : 'School fees';
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-  let term = window.RCA_CONFIG?.CURRENT_TERM || 'term1';
+  let term = window.RCA_CONFIG?.PAYMENT_TERM || window.RCA_CONFIG?.CURRENT_TERM || 'term1';
   let tab = 'new', search = '', data = null, pupils = [], loads = 0, dir = 'in';
   const CATS = { salary: 'Salaries & Wages', borrowed: 'Borrowed / Lent Out', items: 'Items Bought', repairs: 'Repairs & Maintenance',
     utilities: 'Light, Water & Fuel', transport: 'Transport', feeding: 'Feeding & Entertainment', other: 'Other' };
@@ -650,6 +650,8 @@ function rcaText_(m) {
   $('bpSearch').oninput = e => { clearTimeout(typing); typing = setTimeout(() => { search = e.target.value.trim(); if (data) render(); }, 250); };
 
   // Open on the term today falls in (bank money is filed by its date).
-  window.RCA_API.call('/public/current-term').then(d => (TERMS[d.term] ? d.term : term), () => term).then(openTerm);
+  // Bank money coming in is for the term fees are being paid for (from
+  // 1 January: Second Term), not the school term.
+  window.RCA_API.call('/public/current-term').then(d => (TERMS[d.payment_term] ? d.payment_term : TERMS[d.term] ? d.term : term), () => term).then(openTerm);
   loadConnection();
 });
