@@ -492,6 +492,13 @@
         <button type="button" class="parent-login-btn" id="forgotSendBtn" style="margin-top:10px">Continue</button>
         <p id="forgotMsg" style="margin:8px 0 0;display:none"></p>
         <p style="margin:8px 0 0;font-size:0.75rem;color:#6b7280">Don't know these? Tap <strong>“Can't log in? WhatsApp the school”</strong> below.</p>
+        <div style="border-top:1px dashed #e6dccf;margin:12px 0 0;padding-top:12px">
+          <p style="margin:0 0 6px;color:#374151"><strong>Or</strong> — if your account has an email address, we can email you a link to choose a new password.</p>
+          <label for="forgotEmail" style="display:block;font-weight:600;font-size:0.8rem;margin-bottom:3px">Your email address</label>
+          <input type="email" id="forgotEmail" class="form-control" placeholder="you@example.com" autocomplete="email">
+          <button type="button" class="parent-login-btn" id="forgotEmailBtn" style="margin-top:10px">📧 Email me a reset link</button>
+          <p id="forgotEmailMsg" role="status" style="margin:8px 0 0;display:none"></p>
+        </div>
       </div>
     </form>
 
@@ -851,6 +858,28 @@ document.addEventListener('DOMContentLoaded', () => {
     box.style.display = box.style.display === 'none' ? '' : 'none';
     const typed = document.getElementById('parent_email')?.value || '';
     if (/\d{7,}/.test(typed.replace(/\D/g, ''))) document.getElementById('forgotPhone').value = typed;
+    if (typed.includes('@')) document.getElementById('forgotEmail').value = typed.trim();
+  });
+  // Parents with an email on their account: a reset link by email (30 minutes).
+  document.getElementById('forgotEmailBtn').addEventListener('click', async () => {
+    const email = document.getElementById('forgotEmail').value.trim();
+    const msgEl = document.getElementById('forgotEmailMsg');
+    const say = (t, good) => { msgEl.style.display = ''; msgEl.style.color = good ? '#065f46' : '#b91c1c'; msgEl.textContent = t; };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('Enter the email address on your school account.'); document.getElementById('forgotEmail').focus(); return; }
+    const b = document.getElementById('forgotEmailBtn');
+    b.disabled = true; b.textContent = 'Sending…';
+    try {
+      const apiUrl = (window.RCA_CONFIG && window.RCA_CONFIG.API_URL) || '/api';
+      const res = await fetch(apiUrl + '/auth/forgot-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+      say('📧 ' + (data.message || 'If this account has that email, a reset link has been sent.'), true);
+      b.textContent = 'Sent ✓';
+      setTimeout(() => { b.disabled = false; b.textContent = '📧 Email me a reset link'; }, 30000);
+    } catch (err) {
+      say(err.message || 'Could not reach the school server. Check your internet and try again.');
+      b.disabled = false; b.textContent = '📧 Email me a reset link';
+    }
   });
   // Self-service: phone + child's admission number + child's date of birth
   // must all match the school record; then straight to "choose your password".

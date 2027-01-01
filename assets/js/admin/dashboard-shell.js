@@ -472,14 +472,17 @@ document.addEventListener('DOMContentLoaded', () => {
       else badge.style.display = 'none';
     }
 
+    const nEsc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // Only links inside the site are followed.
+    const safeLink = l => (/^\/(?!\/)/.test(String(l || '')) || /^[a-z0-9-]+\.html/i.test(String(l || ''))) ? String(l) : '';
     function renderPanel() {
       if (!panel) return;
       const list = panel.querySelector('#notifBellList');
       list.innerHTML = items.length
         ? items.map(n => `
-            <div class="notif-bell-item${n.is_read ? '' : ' unread'}" data-id="${n.id}" data-link="${n.link || ''}" style="padding:10px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;${n.is_read ? '' : 'background:#eff6ff;'}">
-              <div style="font-size:0.82rem;font-weight:700;color:#111">${n.title}</div>
-              ${n.message ? `<div style="font-size:0.78rem;color:#4b5563;margin-top:2px">${n.message}</div>` : ''}
+            <div class="notif-bell-item${n.is_read ? '' : ' unread'}" data-id="${Number(n.id)}" data-link="${nEsc(safeLink(n.link))}" style="padding:10px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;${n.is_read ? '' : 'background:#fbf6ef;'}">
+              <div style="font-size:0.82rem;font-weight:700;color:#111">${nEsc(n.title)}</div>
+              ${n.message ? `<div style="font-size:0.78rem;color:#4b5563;margin-top:2px">${nEsc(n.message)}</div>` : ''}
               <div style="font-size:0.7rem;color:#9ca3af;margin-top:4px">${timeAgo(n.created_at)}</div>
             </div>`).join('')
         : '<p style="padding:20px;text-align:center;color:#9ca3af;font-size:0.82rem">No notifications yet.</p>';
@@ -495,7 +498,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <strong style="font-size:0.85rem;color:#111">Notifications</strong>
             <button id="notifBellMarkAll" style="background:none;border:none;color:#1d4ed8;font-size:0.75rem;font-weight:600;cursor:pointer">Mark all read</button>
           </div>
-          <div id="notifBellList"></div>`;
+          <div id="notifBellList"></div>
+          <div id="notifBellPush" style="border-top:1px solid #efe2cc;background:#fbf6ef;padding:10px 14px"></div>`;
         document.body.appendChild(panel);
 
         panel.querySelector('#notifBellMarkAll').addEventListener('click', async () => {
@@ -537,7 +541,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (left < 8) left = 8;
       panel.style.left = `${left}px`;
       panel.style.display = panel.style.display === 'none' || !panel.style.display ? 'block' : 'none';
-      if (panel.style.display === 'block') renderPanel();
+      if (panel.style.display === 'block') {
+        renderPanel();
+        if (window.RCA_pushUI) window.RCA_pushUI(panel.querySelector('#notifBellPush'));
+        // Fetch again so new notifications show without reloading the page.
+        window.RCA_API.getNotifications().then(data => { items = data.notifications || []; setBadge(data.unread_count || 0); renderPanel(); }).catch(() => {});
+      }
     }
 
     bellBtn.addEventListener('click', (e) => {
@@ -635,6 +644,58 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
     }
+
+    // The "Phone alerts" row at the bottom of the bell: always shows whether
+    // alerts work on this device and why not, with Turn on / Send a test.
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    const within = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+    async function pushStatus() {
+      if (!supported) return isIOS && !standalone ? 'ios-home' : 'unsupported';
+      if (Notification.permission === 'denied') return 'blocked';
+      let key;
+      try { key = (await window.RCA_API.call('/notifications/push/key')).publicKey; } catch (e) { return 'offline'; }
+      if (!key) return 'server';
+      if (Notification.permission !== 'granted') return 'off';
+      try {
+        const reg = await within(navigator.serviceWorker.ready, 5000);
+        return (await reg.pushManager.getSubscription()) ? 'on' : 'off';
+      } catch (e) { return 'off'; }
+    }
+    const PUSH_TEXT = {
+      'ios-home': '📱 On iPhone/iPad, alerts only work from the app icon: in Safari tap <b>Share</b> → <b>Add to Home Screen</b>, then open the school app from that icon and tap the bell again.',
+      unsupported: 'This browser can\'t show phone alerts. Please open the site in <b>Chrome</b>.',
+      blocked: '🔕 Alerts are <b>blocked</b> for this site on this device. Allow notifications for this site/app in your phone or browser settings, then come back.',
+      server: 'Phone alerts are not switched on at the school yet (the ICT Administrator needs to run the phone-alerts update).',
+      offline: 'Can\'t check phone alerts right now. Please try again.',
+      off: 'Get a buzz on this device when something new comes in.',
+      on: '✅ Alerts are <b>on</b> for this device.'
+    };
+    window.RCA_pushUI = async function (box) {
+      if (!box) return;
+      box.innerHTML = '<div style="font-size:.78rem;color:#8a7a6a">Checking phone alerts…</div>';
+      const st = await pushStatus();
+      const btn = (id, label) => `<button type="button" id="${id}" style="margin-top:6px;border:0;border-radius:999px;padding:6px 14px;font-weight:700;font-size:.76rem;cursor:pointer;background:linear-gradient(135deg,#6B0F1A,#4a0a13);color:#F4D58A">${label}</button>`;
+      box.innerHTML = `<div style="font-size:.72rem;font-weight:700;color:#6B0F1A;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px">Phone alerts</div>
+        <div style="font-size:.78rem;color:#5b4636;line-height:1.45" data-push-msg>${PUSH_TEXT[st] || ''}</div>
+        ${st === 'off' ? btn('rcaPushTurnOn', '🔔 Turn on alerts') : ''}${st === 'on' ? btn('rcaPushTest', 'Send a test alert') : ''}`;
+      const msg = box.querySelector('[data-push-msg]');
+      box.querySelector('#rcaPushTurnOn')?.addEventListener('click', async e => {
+        e.stopPropagation(); e.target.disabled = true; e.target.textContent = 'Please wait…';
+        try {
+          const perm = await Notification.requestPermission();
+          if (perm !== 'granted') { msg.innerHTML = PUSH_TEXT.blocked; e.target.remove(); return; }
+          if (!(await linkDevice())) { msg.innerHTML = PUSH_TEXT.server; e.target.remove(); return; }
+          await window.RCA_API.call('/notifications/push/test', { method: 'POST' }).catch(() => {});
+          window.RCA_pushUI(box);
+        } catch (err) { msg.textContent = 'Alerts could not be turned on right now. Please try again.'; e.target.disabled = false; e.target.textContent = '🔔 Turn on alerts'; }
+      });
+      box.querySelector('#rcaPushTest')?.addEventListener('click', async e => {
+        e.stopPropagation(); e.target.disabled = true;
+        try { await linkDevice(); await window.RCA_API.call('/notifications/push/test', { method: 'POST' }); e.target.textContent = 'Sent — check your phone'; }
+        catch (err) { e.target.textContent = 'Could not send'; }
+      });
+    };
 
     async function start() {
       if (!supported || !sessionStorage.getItem('rca_token') || !window.RCA_API?.call) return;

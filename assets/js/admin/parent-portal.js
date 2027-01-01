@@ -120,13 +120,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       return `${Math.floor(hrs / 24)}d ago`;
     }
 
+    const nEsc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // Only links inside the site are followed.
+    const safeLink = l => (/^\/(?!\/)/.test(String(l || '')) || /^[a-z0-9-]+\.html/i.test(String(l || ''))) ? String(l) : '';
     function renderPanel() {
       const list = panel.querySelector('#ppNotifList');
       list.innerHTML = items.length
         ? items.map(n => `
-            <div class="pp-notif-item" data-id="${n.id}" data-link="${n.link || ''}" style="padding:10px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;${n.is_read ? '' : 'background:#eff6ff;'}">
-              <div style="font-size:0.82rem;font-weight:700;color:#111">${n.title}</div>
-              ${n.message ? `<div style="font-size:0.78rem;color:#4b5563;margin-top:2px">${n.message}</div>` : ''}
+            <div class="pp-notif-item" data-id="${Number(n.id)}" data-link="${nEsc(safeLink(n.link))}" style="padding:10px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;${n.is_read ? '' : 'background:#fbf6ef;'}">
+              <div style="font-size:0.82rem;font-weight:700;color:#111">${nEsc(n.title)}</div>
+              ${n.message ? `<div style="font-size:0.78rem;color:#4b5563;margin-top:2px">${nEsc(n.message)}</div>` : ''}
               <div style="font-size:0.7rem;color:#9ca3af;margin-top:4px">${timeAgo(n.created_at)}</div>
             </div>`).join('')
         : '<p style="padding:20px;text-align:center;color:#9ca3af;font-size:0.82rem">No notifications yet.</p>';
@@ -141,7 +144,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             <strong style="font-size:0.85rem;color:#111">Notifications</strong>
             <button id="ppNotifMarkAll" style="background:none;border:none;color:#1d4ed8;font-size:0.75rem;font-weight:600;cursor:pointer">Mark all read</button>
           </div>
-          <div id="ppNotifList"></div>`;
+          <div id="ppNotifList"></div>
+          <div id="ppNotifPush" style="border-top:1px solid #efe2cc;background:#fbf6ef;padding:10px 14px"></div>`;
         document.body.appendChild(panel);
 
         panel.querySelector('#ppNotifMarkAll').addEventListener('click', async () => {
@@ -183,7 +187,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (left < 8) left = 8;
       panel.style.left = `${left}px`;
       panel.style.display = panel.style.display === 'none' || !panel.style.display ? 'block' : 'none';
-      if (panel.style.display === 'block') renderPanel();
+      if (panel.style.display === 'block') {
+        renderPanel();
+        if (window.RCA_pushUI) window.RCA_pushUI(panel.querySelector('#ppNotifPush'));
+        window.RCA_API.getNotifications().then(data => { items = data.notifications || []; renderPanel(); }).catch(() => {});
+      }
     }
 
     bellBtn.addEventListener('click', (e) => {
